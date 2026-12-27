@@ -97,7 +97,7 @@ object BatteryPolicyApplier {
             val idle = applyDeviceIdle(packageName, noRestrict)
             val ops = applyAppOps(packageName, noRestrict)
             Logger.alwaysInfo(
-                "电池策略[${if (noRestrict) "无限制" else "恢复默认"}] $packageName: " +
+                "AOSP 电池优化[${if (noRestrict) "加入白名单" else "移出白名单"}] $packageName: " +
                     "doze=$idle appops=$ops (vivo: 无 PowerKeeper 配置库)"
             )
             idle || ops

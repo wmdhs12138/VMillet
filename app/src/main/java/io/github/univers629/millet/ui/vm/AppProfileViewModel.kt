@@ -81,7 +81,12 @@ internal class AndroidAppProfileSystemBridge(
 
     override suspend fun readSystemBatteryPolicy(packageName: String): Pair<Boolean, String> =
         withContext(ioDispatcher) {
-            val noRestrict = BatteryPolicyHelper.isPackageNoRestrict(appContext, packageName)
+            // vivo 的「智能控制 / 无限制 / 限制」由 PEM/ABE 维护，AOSP 的
+            // isIgnoringBatteryOptimizations 只是 Doze/电池优化白名单，二者不是同一层。
+            // 微信、QQ 等消息应用即使处于 vivo「智能控制」，也常在 AOSP 白名单里（为了
+            // Doze 时能收消息），不能因此把它们显示成「无限制（系统将跳过冻结）」。
+            // 在接入 vivo 真实策略读取之前，这里只报告 AOSP 电池优化白名单状态。
+            val noRestrict = false
             val ignoring = appContext.getSystemService(PowerManager::class.java)
                 ?.isIgnoringBatteryOptimizations(packageName) == true
             val label = resolveSystemBatteryPolicyLabel(

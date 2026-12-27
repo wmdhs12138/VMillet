@@ -93,8 +93,8 @@
     <string name="settings_cleanup_residue_action">Clean up system residue (before uninstalling)</string>
     <string name="settings_cleanup_residue">Clean up system residue</string>
     <string name="settings_cleanup_description">This removes the system-side /data/system/VMillet/ logs and statistics files, reclaims legacy freeze-exemption tracking keys, and lifts the current forced Doze state.</string>
-    <string name="settings_cleanup_revert_title">Restore system power-saving policies changed by this module</string>
-    <string name="settings_cleanup_revert_none">No system power-saving policies changed by this module are currently recorded</string>
+    <string name="settings_cleanup_revert_title">Restore AOSP battery-optimization whitelist changes made by this module</string>
+    <string name="settings_cleanup_revert_none">No AOSP battery-optimization whitelist changes made by this module are currently recorded</string>
     <string name="settings_cleanup_only">Clean up only</string>
     <string name="settings_cleanup_uninstall">Clean up &amp; uninstall</string>
     <string name="settings_cleanup_list_separator">", "</string>
@@ -167,8 +167,8 @@
     <string name="settings_picker_tab_wheel">Palette</string>
     <string name="settings_apply">Apply</string>
     <plurals name="settings_cleanup_revert_tracked">
-        <item quantity="one">Original policy recorded for %1$d app before modification; entries you set yourself are kept on restore</item>
-        <item quantity="other">Original policies recorded for %1$d apps before modification; entries you set yourself are kept on restore</item>
+        <item quantity="one">Original whitelist state recorded for %1$d app before modification; entries you set yourself are kept on restore</item>
+        <item quantity="other">Original whitelist states recorded for %1$d apps before modification; entries you set yourself are kept on restore</item>
     </plurals>
     <plurals name="settings_cleanup_files">
         <item quantity="one">Cleaned %1$d system file</item>
@@ -179,7 +179,7 @@
         <item quantity="other">Reclaimed %1$d legacy freeze-exemption keys</item>
     </plurals>
     <plurals name="settings_cleanup_reverted">
-        <item quantity="one">Restored %1$d power-saving policy</item>
-        <item quantity="other">Restored %1$d power-saving policies</item>
+        <item quantity="one">Restored %1$d battery-optimization whitelist entry</item>
+        <item quantity="other">Restored %1$d battery-optimization whitelist entries</item>
     </plurals>
 </resources>

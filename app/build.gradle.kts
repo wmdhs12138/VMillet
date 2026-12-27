@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.univers629.vmillet"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1612
-        versionName = "1.6.1-vivo.3"
+        versionCode = 1613
+        versionName = "1.6.1-vivo.4"
 
         ndk {
             abiFilters += listOf("arm64-v8a")

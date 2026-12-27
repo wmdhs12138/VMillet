@@ -161,36 +161,9 @@ object AppFreezeDiagnoser {
             )
         }
 
-        val inForceFreeze = AppUidUtils.containsAnyPolicyTarget(prefs.forceFreezeSet, allPackages, uid)
-        val noRestrict = runCatching {
-            val ctx = SystemState.systemContext
-            ctx != null && allPackages.any {
-                val pm = ctx.getSystemService(android.os.PowerManager::class.java)
-                pm?.isIgnoringBatteryOptimizations(it) == true
-            }
-        }.getOrDefault(false)
-        if (noRestrict) {
-            if (inForceFreeze) {
-                items.add(
-                    AppFreezeDiagnosisItem(
-                        code = "no_restrict_bypassed",
-                        severity = DiagnosisSeverity.INFO,
-                        title = Tx.of("diag_no_restrict_bypassed_title"),
-                        detail = Tx.of("diag_no_restrict_bypassed_detail"),
-                    )
-                )
-            } else {
-                items.add(
-                    AppFreezeDiagnosisItem(
-                        code = "no_restrict_app",
-                        severity = DiagnosisSeverity.BLOCKER,
-                        title = Tx.of("diag_no_restrict_title"),
-                        detail = Tx.of("diag_no_restrict_detail"),
-                        suggestion = Tx.of("diag_no_restrict_suggestion"),
-                    )
-                )
-            }
-        }
+        // 不再用 PowerManager.isIgnoringBatteryOptimizations 判断「vivo 省电策略 = 无限制」：
+        // 微信、QQ 等应用处于 vivo「智能控制」时也可能在 AOSP 电池优化白名单中（为了 Doze 收消息），
+        // 而 vivo 的冻结由自己的 PEM/ABE 策略决定，AOSP 白名单不能作为「未冻结」的原因。
 
         return AppFreezeDiagnosisReport(
             uid = uid,

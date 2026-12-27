@@ -93,8 +93,8 @@
     <string name="settings_cleanup_residue_action">清理系统残留（卸载前）</string>
     <string name="settings_cleanup_residue">清理系统残留</string>
     <string name="settings_cleanup_description">此操作将清除系统侧 /data/system/VMillet/ 日志与统计文件、回收旧版免冻结记账键，并解除当前强制 Doze 状态。</string>
-    <string name="settings_cleanup_revert_title">还原经由本模块修改的系统省电策略</string>
-    <string name="settings_cleanup_revert_none">当前未记录经由本模块改动过的系统省电策略</string>
+    <string name="settings_cleanup_revert_title">还原经由本模块修改的 AOSP 电池优化白名单</string>
+    <string name="settings_cleanup_revert_none">当前未记录经由本模块改动过的 AOSP 电池优化白名单</string>
     <string name="settings_cleanup_only">仅执行清理</string>
     <string name="settings_cleanup_uninstall">清理并卸载</string>
     <string name="settings_cleanup_list_separator">，</string>
@@ -167,7 +167,7 @@
     <string name="settings_picker_tab_wheel">调色盘</string>
     <string name="settings_apply">应用</string>
     <plurals name="settings_cleanup_revert_tracked">
-        <item quantity="other">已记录 %1$d 个应用的修改前原始策略，还原时保留用户自行设置的条目</item>
+        <item quantity="other">已记录 %1$d 个应用的修改前白名单状态，还原时保留用户自行设置的条目</item>
     </plurals>
     <plurals name="settings_cleanup_files">
         <item quantity="other">清理系统文件 %1$d 项</item>
@@ -176,6 +176,6 @@
         <item quantity="other">回收旧版免冻键 %1$d 项</item>
     </plurals>
     <plurals name="settings_cleanup_reverted">
-        <item quantity="other">还原省电策略 %1$d 项</item>
+        <item quantity="other">还原电池优化白名单 %1$d 项</item>
     </plurals>
 </resources>

@@ -7,11 +7,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 系统级省电策略与电池优化（HyperOS / MIUI / AOSP）辅助工具：
- * - 当在 XMillet 中开启“免冻结白名单”时，同步将该应用在系统设置里的省电策略设为「无限制」；
- * - 当在 XMillet 中关闭“免冻结白名单”时，同步将该应用在系统设置里的省电策略恢复为「智能推荐」；
- * - 结合 DeviceIdleController 白名单、appops RUN_ANY_IN_BACKGROUND、
- *   PowerKeeper userTable (bgControl) 以及 MILLET_NO_RESTRICT_APP 全链路协同写入。
+ * AOSP 电池优化白名单辅助工具（vivo 版）：
+ * - 开启“免冻结白名单”时把应用加入 AOSP 电池优化 / Doze 白名单，并放开后台运行 AppOps；
+ * - 关闭时移出 AOSP 白名单并恢复 AppOps 默认值；
+ * - 不触碰 vivo 的「智能控制 / 无限制 / 限制」后台耗电策略。
  *
  * 优先走模块 IPC：system_server 里的模块直接调用上面几个内部入口，不需要 Root、也不会弹授权提示。
  * 只有模块没启用（Binder 拿不到）时，才退回 Root 脚本兜底 —— 那时把多条命令拼成一段脚本一次执行，
@@ -20,7 +19,7 @@ import kotlinx.coroutines.withContext
 object SystemBatteryOptimizationHelper {
 
     /**
-     * 将指定应用在系统设置里设置为“忽略电池优化 / 省电策略无限制”。
+     * 将指定应用加入 AOSP 电池优化白名单（忽略电池优化）。
      *
      * @return 是否成功（模块 IPC 与 Root 兜底都失败时为 false）
      */
@@ -44,7 +43,7 @@ object SystemBatteryOptimizationHelper {
             if (recordJournal) {
                 BatteryPolicyJournal.recordApplied(context, packageName, previousNoRestrict, newNoRestrict = true)
             }
-            Logger.info("省电策略已由模块写入无限制: $packageName")
+            Logger.info("AOSP 电池优化白名单已由模块写入: $packageName")
             return@withContext true
         }
 
@@ -61,7 +60,7 @@ object SystemBatteryOptimizationHelper {
             BatteryPolicyJournal.recordApplied(context, packageName, previousNoRestrict, newNoRestrict = true)
         }
         if (!viaRoot) {
-            Logger.warn("写入系统省电策略失败（模块未接管且 Root 授权不可用）: $packageName")
+            Logger.warn("写入 AOSP 电池优化白名单失败（模块未接管且 Root 授权不可用）: $packageName")
         }
         viaRoot
     }
@@ -88,7 +87,7 @@ object SystemBatteryOptimizationHelper {
             if (recordJournal) {
                 BatteryPolicyJournal.recordApplied(context, packageName, previousNoRestrict, newNoRestrict = false)
             }
-            Logger.info("省电策略已由模块恢复默认: $packageName")
+            Logger.info("AOSP 电池优化白名单已由模块移出: $packageName")
             return@withContext true
         }
 
@@ -104,7 +103,7 @@ object SystemBatteryOptimizationHelper {
             BatteryPolicyJournal.recordApplied(context, packageName, previousNoRestrict, newNoRestrict = false)
         }
         if (!viaRoot) {
-            Logger.warn("恢复系统省电策略失败（模块未接管且 Root 授权不可用）: $packageName")
+            Logger.warn("恢复 AOSP 电池优化白名单失败（模块未接管且 Root 授权不可用）: $packageName")
         }
         viaRoot
     }
