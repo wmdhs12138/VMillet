@@ -37,6 +37,9 @@
     <string name="policy_sys_battery_message_doze">AOSP 白名单：深睡网络可达（不影响 vivo 墓碑冻结）</string>
     <string name="policy_sys_battery_ignoring_opt">AOSP 电池优化：已忽略（白名单）</string>
     <string name="policy_sys_battery_smart">AOSP 电池优化：未忽略</string>
+    <string name="policy_sys_battery_vivo_smart">智能控制</string>
+    <string name="policy_sys_battery_vivo_allow">允许后台耗电</string>
+    <string name="policy_sys_battery_vivo_restrict">限制后台耗电</string>
     <string name="policy_sys_battery_loading">读取中…</string>
     <string name="policy_diagnosis_error_unreachable">无法连接到系统服务诊断接口：请确认模块已激活且 system_server 已重载到最新版本。</string>
     <string name="policy_diagnosis_error_exception">诊断异常：%1$s</string>
@@ -100,9 +103,9 @@
     <string name="policy_profile_forbid_sync_summary">拦截 Sync Binder 与 MilletHandler what=13 唤醒；勾选后 Check Binder 保护性解冻也会被拦，调用方可能等待 5 秒超时</string>
     <string name="policy_profile_ignore_network_title">忽略网络唤醒</string>
     <string name="policy_profile_ignore_network_summary">不再因推送、网络变化唤醒该应用，冻结会一直保持到手动打开（与设为消息应用互斥；代价是消息延迟送达）</string>
-    <string name="policy_profile_section_system_battery">AOSP 电池优化</string>
-    <string name="policy_profile_current_policy">电池优化白名单</string>
-    <string name="policy_profile_current_policy_dual">%1$s；AOSP 白名单按包名共享，不能为双开独立设置；模块名单可按实例独立设置</string>
+    <string name="policy_profile_section_system_battery">vivo 后台耗电管理</string>
+    <string name="policy_profile_current_policy">当前模式</string>
+    <string name="policy_profile_current_policy_dual">%1$s；vivo 后台耗电管理按包名共享，不能为双开独立设置；模块名单可按实例独立设置</string>
     <string name="policy_list_separator">；</string>
     <string name="policy_battery_sync_requirement">（需要模块在线或 Root 授权）</string>
     <string name="policy_xposed_service_not_connected">Xposed 服务未连接</string>

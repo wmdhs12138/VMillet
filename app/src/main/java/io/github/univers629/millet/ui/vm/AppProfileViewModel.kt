@@ -17,6 +17,7 @@ import io.github.univers629.millet.core.PrefsSnapshot
 import io.github.univers629.millet.core.RootHelper
 import io.github.univers629.millet.core.SystemBatteryOptimizationHelper
 import io.github.univers629.millet.core.Tx
+import io.github.univers629.millet.core.VivoPowerPolicy
 import io.github.univers629.millet.ipc.PowerKeeperBinderClient
 import io.github.univers629.millet.ui.data.PolicyRepository
 import io.github.univers629.millet.ui.data.RuntimeAndAppsRepository
@@ -45,12 +46,18 @@ internal fun resolveSystemBatteryPolicyLabel(
     noRestrict: Boolean,
     ignoringBatteryOptimizations: Boolean,
     isMessageDozeActive: Boolean,
-): String = when {
-    noRestrict -> Tx.of("policy_sys_battery_no_restrict")
-    ignoringBatteryOptimizations && isMessageDozeActive ->
-        Tx.of("policy_sys_battery_message_doze")
-    ignoringBatteryOptimizations -> Tx.of("policy_sys_battery_ignoring_opt")
-    else -> Tx.of("policy_sys_battery_smart")
+    vivoMode: Int = VivoPowerPolicy.UNKNOWN,
+): String = when (vivoMode) {
+    VivoPowerPolicy.SMART_CONTROL -> Tx.of("policy_sys_battery_vivo_smart")
+    VivoPowerPolicy.ALLOW_BACKGROUND -> Tx.of("policy_sys_battery_vivo_allow")
+    VivoPowerPolicy.RESTRICT_BACKGROUND -> Tx.of("policy_sys_battery_vivo_restrict")
+    else -> when {
+        noRestrict -> Tx.of("policy_sys_battery_no_restrict")
+        ignoringBatteryOptimizations && isMessageDozeActive ->
+            Tx.of("policy_sys_battery_message_doze")
+        ignoringBatteryOptimizations -> Tx.of("policy_sys_battery_ignoring_opt")
+        else -> Tx.of("policy_sys_battery_smart")
+    }
 }
 
 /**
@@ -59,6 +66,7 @@ internal fun resolveSystemBatteryPolicyLabel(
 interface AppProfileSystemBridge {
     suspend fun scanAppProcesses(uid: Int): List<RootHelper.ProcessRawEntry>?
     suspend fun readSystemBatteryPolicy(packageName: String): Pair<Boolean, String>
+    suspend fun readVivoPowerPolicyMode(packageName: String): Int = VivoPowerPolicy.UNKNOWN
     suspend fun isIgnoringBatteryOptimizations(packageName: String): Boolean = false
     suspend fun setIgnoringBatteryOptimization(packageName: String): Boolean
     suspend fun restoreBatteryOptimization(packageName: String): Boolean
@@ -95,6 +103,11 @@ internal class AndroidAppProfileSystemBridge(
                 isMessageDozeActive = false,
             )
             noRestrict to label
+        }
+
+    override suspend fun readVivoPowerPolicyMode(packageName: String): Int =
+        withContext(ioDispatcher) {
+            PowerKeeperBinderClient.queryVivoPowerMode(packageName) ?: VivoPowerPolicy.UNKNOWN
         }
 
     override suspend fun isIgnoringBatteryOptimizations(packageName: String): Boolean =
@@ -172,6 +185,7 @@ private data class LocalProfileState(
     val systemPolicyLoaded: Boolean = false,
     val systemUnrestricted: Boolean = false,
     val systemIgnoringBatteryOpt: Boolean = false,
+    val systemVivoPowerMode: Int = VivoPowerPolicy.UNKNOWN,
     val systemPolicyLabel: String = Tx.of("policy_sys_battery_loading"),
     val isDiagnosingFreeze: Boolean = false,
     val freezeDiagnosisReport: AppFreezeDiagnosisReport? = null,
@@ -396,14 +410,16 @@ class AppProfileViewModel(
         runCatching {
             val (unrestricted, label) = bridge.readSystemBatteryPolicy(packageName)
             val ignoring = bridge.isIgnoringBatteryOptimizations(packageName)
-            Triple(unrestricted, ignoring, label)
-        }.onSuccess { (unrestricted, ignoring, label) ->
+            val vivoMode = bridge.readVivoPowerPolicyMode(packageName)
+            SystemPolicySnapshot(unrestricted, ignoring, vivoMode, label)
+        }.onSuccess { snapshot ->
             localState.update {
                 it.copy(
                     systemPolicyLoaded = true,
-                    systemUnrestricted = unrestricted,
-                    systemIgnoringBatteryOpt = ignoring,
-                    systemPolicyLabel = label,
+                    systemUnrestricted = snapshot.unrestricted,
+                    systemIgnoringBatteryOpt = snapshot.ignoring,
+                    systemVivoPowerMode = snapshot.vivoMode,
+                    systemPolicyLabel = snapshot.label,
                 )
             }
         }
@@ -416,16 +432,21 @@ class AppProfileViewModel(
         repoFrozen: Boolean = false,
     ): AppProfileUiState {
         val isMessageDozeActive = packageName in HookDecisions.resolveMessageDozePackages(prefs)
-        val resolvedPolicyLabel = if (
-            local.systemPolicyLoaded && !local.systemUnrestricted && local.systemIgnoringBatteryOpt
-        ) {
-            resolveSystemBatteryPolicyLabel(
-                noRestrict = false,
-                ignoringBatteryOptimizations = true,
-                isMessageDozeActive = isMessageDozeActive,
-            )
-        } else {
-            local.systemPolicyLabel
+        val resolvedPolicyLabel = when {
+            VivoPowerPolicy.isKnown(local.systemVivoPowerMode) ->
+                resolveSystemBatteryPolicyLabel(
+                    noRestrict = false,
+                    ignoringBatteryOptimizations = local.systemIgnoringBatteryOpt,
+                    isMessageDozeActive = isMessageDozeActive,
+                    vivoMode = local.systemVivoPowerMode,
+                )
+            local.systemPolicyLoaded && !local.systemUnrestricted && local.systemIgnoringBatteryOpt ->
+                resolveSystemBatteryPolicyLabel(
+                    noRestrict = false,
+                    ignoringBatteryOptimizations = true,
+                    isMessageDozeActive = isMessageDozeActive,
+                )
+            else -> local.systemPolicyLabel
         }
         val isAppFrozen = when {
             local.appProcesses.isNotEmpty() ->
@@ -468,6 +489,13 @@ class AppProfileViewModel(
         const val PROCESS_SCAN_DELAY_MS = 460L
     }
 }
+
+private data class SystemPolicySnapshot(
+    val unrestricted: Boolean,
+    val ignoring: Boolean,
+    val vivoMode: Int,
+    val label: String,
+)
 
 private object AppProcessSnapshotCache {
     private const val MAX_ENTRIES = 8

@@ -37,6 +37,9 @@
     <string name="policy_sys_battery_message_doze">AOSP whitelist: network reachable in Doze (vivo tombstone freezing unaffected)</string>
     <string name="policy_sys_battery_ignoring_opt">AOSP battery optimization: ignored (whitelist)</string>
     <string name="policy_sys_battery_smart">AOSP battery optimization: not ignored</string>
+    <string name="policy_sys_battery_vivo_smart">Smart control</string>
+    <string name="policy_sys_battery_vivo_allow">Allow background power usage</string>
+    <string name="policy_sys_battery_vivo_restrict">Restrict background power usage</string>
     <string name="policy_sys_battery_loading">Loading…</string>
     <string name="policy_diagnosis_error_unreachable">Can\'t reach the system service diagnosis interface: make sure the module is active and system_server has been reloaded with the latest version.</string>
     <string name="policy_diagnosis_error_exception">Diagnosis error: %1$s</string>
@@ -100,9 +103,9 @@
     <string name="policy_profile_forbid_sync_summary">Intercepts Sync Binder and MilletHandler what=13 wakeups; when checked, Check Binder protective unfreezes are blocked too and callers may wait up to a 5-second timeout</string>
     <string name="policy_profile_ignore_network_title">Ignore network wakeups</string>
     <string name="policy_profile_ignore_network_summary">Pushes and network changes no longer wake this app; it stays frozen until opened manually (mutually exclusive with Set as messaging app; messages are delivered late)</string>
-    <string name="policy_profile_section_system_battery">AOSP battery optimization</string>
-    <string name="policy_profile_current_policy">Battery optimization whitelist</string>
-    <string name="policy_profile_current_policy_dual">%1$s; the AOSP whitelist is shared per package and can\'t be set separately for dual apps; module lists can be set per instance</string>
+    <string name="policy_profile_section_system_battery">vivo background power management</string>
+    <string name="policy_profile_current_policy">Current mode</string>
+    <string name="policy_profile_current_policy_dual">%1$s; vivo background power management is shared per package and can\'t be set separately for dual apps; module lists can be set per instance</string>
     <string name="policy_list_separator">;\u0020</string>
     <string name="policy_battery_sync_requirement">\u0020(the module must be online or Root granted)</string>
     <string name="policy_xposed_service_not_connected">Xposed service not connected</string>

@@ -29,6 +29,7 @@ import io.github.univers629.millet.system.KernelFreezerDetector
 import io.github.univers629.millet.system.ModuleCleanupManager
 import io.github.univers629.millet.system.ProcessSnapshotProvider
 import io.github.univers629.millet.system.SystemState
+import io.github.univers629.millet.system.VivoPowerPolicyReader
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -317,6 +318,15 @@ class SystemBinderService : Binder() {
                     val report = AppFreezeDiagnoser.diagnose(uid, pkg)
                     reply?.writeNoException()
                     reply?.writeString(AppFreezeDiagnosisCodec.encode(report))
+                    true
+                }
+
+                MilletIpcContract.TX_QUERY_VIVO_POWER_MODE -> {
+                    data.enforceInterface(MilletIpcContract.DESCRIPTOR_SYSTEM_SERVICE)
+                    val pkg = data.readString().orEmpty()
+                    val mode = VivoPowerPolicyReader.query(pkg)
+                    reply?.writeNoException()
+                    reply?.writeInt(mode)
                     true
                 }
 

@@ -47,6 +47,7 @@ object MilletIpcContract {
     const val TX_CLEANUP_RESIDUE = 21        // 卸载前清理残留（释放 Doze、回收旧键、按需还原省电策略、删除 /data/system/XMillet）
     const val TX_ENSURE_POWER_KEEPER = 22    // 启用并拉起电量与性能 -> 位掩码 int（见 ENSURE_PK_BIT_*）
     const val TX_DIAGNOSE_APP_FREEZE = 23    // 按需诊断单应用「为什么未冻结」(uid, packageName) -> String (AppFreezeDiagnosisCodec v1)
+    const val TX_QUERY_VIVO_POWER_MODE = 24  // 查询 vivo 后台耗电管理模式(packageName) -> int(VivoPowerPolicy.*)
 
     /** `TX_ENSURE_POWER_KEEPER` 返回位掩码：本次改写了组件启用状态。 */
     const val ENSURE_PK_BIT_ENABLED = 1

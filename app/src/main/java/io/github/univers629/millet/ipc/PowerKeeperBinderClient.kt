@@ -866,6 +866,35 @@ object PowerKeeperBinderClient {
     }
 
     /**
+     * 查询 vivo 后台耗电管理模式（事务码 24）。
+     *
+     * @return VivoPowerPolicy 常量；模块未连接、旧版模块不支持或读取失败返回 null
+     */
+    fun queryVivoPowerMode(packageName: String): Int? {
+        val binder = remoteSystemBinder ?: return null
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        return try {
+            data.writeInterfaceToken(MilletIpcContract.DESCRIPTOR_SYSTEM_SERVICE)
+            data.writeString(packageName)
+            if (!binder.transact(MilletIpcContract.TX_QUERY_VIVO_POWER_MODE, data, reply, 0) ||
+                reply.dataAvail() < 4
+            ) {
+                return null
+            }
+            reply.readException()
+            if (reply.dataAvail() < 4) return null
+            reply.readInt()
+        } catch (t: Throwable) {
+            Logger.error("queryVivoPowerMode($packageName) failed", t)
+            null
+        } finally {
+            reply.recycle()
+            data.recycle()
+        }
+    }
+
+    /**
      * 读取 system_server 实时运行状态与当前冻结 UID 列表（事务码 10）。
      */
     fun queryRuntimeStatus(): RuntimeStatusSnapshot {
