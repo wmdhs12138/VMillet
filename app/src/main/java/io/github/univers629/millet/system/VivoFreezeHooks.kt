@@ -61,23 +61,6 @@ object VivoFreezeHooks {
 
     // ==================== Hook 规格 ====================
 
-    /** V1: 捕获 FreezerManager 单例（同时兜底触达后续安装流程）。 */
-    fun buildManagerGetInstanceHook(): HookSpec = HookSpec(
-        id = "V1",
-        name = "FreezerManager#getInstance",
-        targetClass = CLS_MANAGER,
-        methodName = "getInstance",
-        paramTypes = emptyList(),
-        mode = HookMode.AFTER,
-        after = { param ->
-            val mgr = param.result
-            if (mgr != null) {
-                SystemState.onVivoFreezerManager(mgr)
-                onFrameworkReadyMaybe()
-            }
-        },
-    )
-
     /** V2: FreezerManager.freeze(Owner, Params, uid, pkg, duration, resFlags) */
     fun buildFreezeHook(): HookSpec = HookSpec(
         id = "V2",
@@ -428,7 +411,6 @@ object VivoFreezeHooks {
     )
 
     fun buildSpecs(): List<HookSpec> = listOf(
-        buildManagerGetInstanceHook(),
         buildFreezeHook(),
         buildForceFreezeHook(),
         buildFreezeProcessHook(),

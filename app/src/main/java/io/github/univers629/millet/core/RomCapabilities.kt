@@ -150,7 +150,7 @@ object RomCapabilities {
 
     /** vivo 冻结栈核心 Hook 编号（与 VivoFreezeHooks 保持一致）。 */
     internal val VIVO_FREEZE_HOOK_IDS = setOf(
-        "V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"
+        "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"
     )
 
     /**

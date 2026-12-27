@@ -23,7 +23,7 @@ import io.github.univers629.millet.ipc.SystemBinderService
 /**
  * system_server 作用域全部安装点总装入口（vivo / OriginOS 版）。
  *
- * 冻结栈：VivoFreezeHooks（V1–V12）+ 通用 AOSP Hook（广播/Doze/进程/查杀/OOM/延迟等）。
+ * 冻结栈：VivoFreezeHooks（V2–V12 + S21 + S71/S72）+ 通用 AOSP Hook（广播/Doze/进程/查杀/OOM/延迟等）。
  * 原 XMillet 的 Greeze/Aurogon/PowerKeeper 专属点位在 vivo 上不存在，已整体替换。
  */
 object SystemHooks {
@@ -212,13 +212,13 @@ object SystemHooks {
             FrozenJobAndSyncDeferral.onStandbyExited(reason)
         }
 
-        // 1. vivo 冻结栈核心 Hook（V1–V12）
+        // 1. vivo 冻结栈核心 Hook（V2–V12）
         ModernHookInstaller.installAll(
             xposed,
             classLoader,
             RomCapabilities.filterInstallable(VivoFreezeHooks.buildSpecs(), classLoader, "vivo 冻结栈")
         )
-        // 立即尝试获取 FreezerManager 单例（也可由 V1 Hook 在首次 getInstance 时捕获）
+        // 立即获取 FreezerManager 单例（不 hook getInstance，避免其被高频调用时产生额外开销）
         VivoFreezer.acquire(classLoader)?.let { SystemState.onVivoFreezerManager(it) }
 
         // 2. 握手通道 + AOSP 通用 Hook

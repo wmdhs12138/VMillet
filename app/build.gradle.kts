@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.univers629.vmillet"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1610
-        versionName = "1.6.1-vivo"
+        versionCode = 1611
+        versionName = "1.6.1-vivo.2"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -121,4 +121,3 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }
-

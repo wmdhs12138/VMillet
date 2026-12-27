@@ -68,9 +68,12 @@ object SystemState {
      */
     fun onVivoFreezerManager(mgr: Any?) {
         if (mgr == null) return
+        val changed = greezeService !== mgr
         VivoFreezer.attach(mgr)
         greezeService = mgr
-        Logger.alwaysWarn("vivo FreezerManager 已捕获: ${mgr.javaClass.name}")
+        if (changed) {
+            Logger.alwaysWarn("vivo FreezerManager 已捕获: ${mgr.javaClass.name}")
+        }
     }
 
     private val lastToFrontPackageRef = AtomicReference("")
