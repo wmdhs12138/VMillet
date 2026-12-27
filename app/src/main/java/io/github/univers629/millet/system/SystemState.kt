@@ -61,15 +61,16 @@ object SystemState {
     @Volatile
     var deviceIdleController: Any? = null
 
-    /** 绑定 vivo FreezerManager 单例：置就绪并复用 greezeService 槽位保存句柄。 */
+    /**
+     * 绑定 vivo FreezerManager 单例：复用 greezeService 槽位保存句柄。
+     * isGreezeReady 只在系统启动完成（boot phase 1000）后才允许置 true，
+     * 避免各模块在系统服务发布前提前访问 Context/系统服务。
+     */
     fun onVivoFreezerManager(mgr: Any?) {
         if (mgr == null) return
         VivoFreezer.attach(mgr)
         greezeService = mgr
-        if (!isGreezeReady) {
-            isGreezeReady = true
-            Logger.alwaysWarn("vivo FreezerManager 已就绪: ${mgr.javaClass.name}")
-        }
+        Logger.alwaysWarn("vivo FreezerManager 已捕获: ${mgr.javaClass.name}")
     }
 
     private val lastToFrontPackageRef = AtomicReference("")
@@ -602,6 +603,9 @@ object SystemState {
     /** 后台刷新当前生效的动态壁纸包名集合（桌面与锁屏），避免在钩子线程做跨服务查询。 */
     fun refreshLiveWallpaperCacheAsync(force: Boolean = false) {
         if (hotReloading) return
+        // 软重启时 servicemanager 可能短暂残留旧 system_server 的 wallpaper 注册，
+        // 仅凭 getService("wallpaper") 非空不可靠；必须等本次 system_server 启动完成。
+        if (!VivoFreezeHooks.isBootCompleted()) return
         // 必须在 WallpaperManagerService 发布后再访问 WallpaperManager：它会将
         // IWallpaperManager 缓存进 WallpaperManager.Globals，过早初始化为 null 会让
         // NotificationManagerService 在 phase 600 抛 NPE 并导致 system_server 反复崩溃。
@@ -644,6 +648,7 @@ object SystemState {
 
     /** 返回当前检测到的动态壁纸包名集合（合并 ROM 内存字段与异步 WallpaperManager 快照）。 */
     fun getActiveLiveWallpaperPackages(): Set<String> {
+        if (!VivoFreezeHooks.isBootCompleted()) return emptySet()
         refreshLiveWallpaperCacheAsync()
         val result = LinkedHashSet<String>()
         result.addAll(cachedLiveWallpaperPackages)
@@ -665,6 +670,7 @@ object SystemState {
      * 并结合后台刷新的 `WallpaperManager` 快照覆盖未及时同步的场景。
      */
     fun isActiveLiveWallpaper(uid: Int, packageName: String?): Boolean {
+        if (!VivoFreezeHooks.isBootCompleted()) return false
         if (!AppUidUtils.isManagedAppUid(uid) || packageName.isNullOrEmpty()) return false
         val aurogon = aurogonService
         if (aurogon != null) {
@@ -695,6 +701,7 @@ object SystemState {
      * 服务端要求 `Binder.getCallingUid() == SYSTEM_UID`，调用前清除调用身份并做短时缓存。
      */
     fun isWidgetApp(uid: Int, packageName: String?): Boolean {
+        if (!VivoFreezeHooks.isBootCompleted()) return false
         if (!AppUidUtils.isManagedAppUid(uid) || packageName.isNullOrEmpty()) return false
         if (!isSystemServicePublished("appwidget")) return false
         val userId = AppUidUtils.userIdOf(uid)
@@ -838,6 +845,7 @@ object SystemState {
     fun getPackagesForUid(uid: Int): List<String> {
         if (uid <= 0) return emptyList()
         UidPackageCache.lookupAll(uid)?.let { return it }
+        if (!VivoFreezeHooks.isBootCompleted()) return emptyList()
         UidPackageCache.requestResolve(uid, systemContext)
         return emptyList()
     }
@@ -862,12 +870,14 @@ object SystemState {
     fun getPackagesForUidBlocking(uid: Int): List<String> {
         if (uid <= 0) return emptyList()
         UidPackageCache.lookupAll(uid)?.takeIf { it.isNotEmpty() }?.let { return it }
+        if (!VivoFreezeHooks.isBootCompleted()) return emptyList()
         return UidPackageCache.resolveAllBlocking(systemContext, uid)
     }
 
     /** 统计仅归属到完整 UID 的唯一包名；共享 UID、查询失败或未知归属返回 null。 */
     fun getUniquePackageNameForStatsUid(uid: Int): String? {
         if (uid <= 0) return null
+        if (!VivoFreezeHooks.isBootCompleted()) return null
         val ctx = systemContext ?: return null
         val token = android.os.Binder.clearCallingIdentity()
         return try {
@@ -883,6 +893,7 @@ object SystemState {
      * 根据包名查询 UID（失败时返回 -1）。
      */
     fun getPackageUid(packageName: String): Int {
+        if (!VivoFreezeHooks.isBootCompleted()) return -1
         val ctx = systemContext ?: return -1
         return try {
             @Suppress("DEPRECATION")
@@ -897,6 +908,7 @@ object SystemState {
      */
     fun isSystemAppUid(uid: Int): Boolean {
         if (uid < 10000) return true
+        if (!VivoFreezeHooks.isBootCompleted()) return false
         val ctx = systemContext ?: return false
         return try {
             val pkg = ctx.packageManager.getPackagesForUid(uid)?.firstOrNull() ?: return false
@@ -928,6 +940,7 @@ object SystemState {
         appLabelCache[uid]?.let { (label, ts) ->
             if (now - ts < APP_LABEL_CACHE_TTL_MS) return label
         }
+        if (!VivoFreezeHooks.isBootCompleted()) return null
         val ctx = systemContext ?: return null
         val token = android.os.Binder.clearCallingIdentity()
         val label = try {

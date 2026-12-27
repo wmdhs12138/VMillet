@@ -69,7 +69,7 @@ object BackgroundServiceWakeGate {
         successLog = "后台跨包 startService 拦截钩子注册成功",
         before = { param ->
             val prefs = PrefReader.systemPrefs
-            if (!prefs.blockBgWake || !SystemState.isGreezeReady || SystemState.greezeService == null) {
+            if (!prefs.blockBgWake || !VivoFreezeHooks.isOperationalReady()) {
                 return@HookSpec
             }
             val intent = param.args.getOrNull(1) as? Intent ?: return@HookSpec
@@ -117,7 +117,7 @@ object BackgroundServiceWakeGate {
         successLog = "后台跨包 bindService 拦截钩子注册成功",
         before = { param ->
             val prefs = PrefReader.systemPrefs
-            if (!prefs.blockBgWake || !SystemState.isGreezeReady || SystemState.greezeService == null) {
+            if (!prefs.blockBgWake || !VivoFreezeHooks.isOperationalReady()) {
                 return@HookSpec
             }
             val args = param.args
@@ -150,6 +150,7 @@ object BackgroundServiceWakeGate {
     ): Boolean {
         val prefs = PrefReader.systemPrefs
         if (!prefs.blockBgWake || fgRequired) return false
+        if (!VivoFreezeHooks.isOperationalReady()) return false
         if (callingUid < BackgroundServiceWakePolicy.FIRST_APPLICATION_UID) return false
         if (callingPackage.isNullOrEmpty()) return false
         if (BackgroundServiceWakePolicy.isTrustedCallerPackage(callingPackage)) return false

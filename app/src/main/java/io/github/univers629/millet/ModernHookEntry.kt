@@ -164,8 +164,8 @@ class ModernHookEntry : XposedModule() {
             // 4. 安装 system_server 侧全部安装点
             SystemHooks.installAllModern(this, classLoader)
 
-            // 5. 补一次启动期副作用（S2_Gate 等价物）：管理器就绪而 systemContext 已可用时立即注册接收器
-            VivoFreezeHooks.onFrameworkReadyMaybe()
+            // 5. 热重载时进程已启动完成，允许立即执行启动期副作用；冷启动等待 boot phase 1000 钩子。
+            VivoFreezeHooks.onFrameworkReadyMaybe(alreadyBootCompleted = scene == "热重载")
         } catch (t: Throwable) {
             Logger.error("Modern Hook bootstrapSystemServer Failure [$scene]: ${t.message}", t)
         }

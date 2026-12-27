@@ -452,18 +452,27 @@ object VivoFreezeHooks {
      * 注册亮灭屏/统计接收器、回填 /proc 冻结状态、刷新策略快照等。
      * 可能被 V1 与 S11（AMS setSystemProcess）多次触发，内部用标志保证只执行一次。
      */
-    fun onFrameworkReadyMaybe() {
-        if (!SystemState.isGreezeReady) return
-        if (!bootCompleted && VersionGate.getSystemProperty("sys.boot_completed", "0") == "1") {
+    fun onFrameworkReadyMaybe(alreadyBootCompleted: Boolean = false) {
+        if (VivoFreezer.manager == null) return
+        // 冷启动必须等 startBootPhase(1000)；热重载场景由 ModernHookEntry 显式传入 true。
+        // 注意：sys.boot_completed 在软重启时不会清零，不能用来判断本次 system_server 是否已启动完成。
+        if (alreadyBootCompleted) {
             bootCompleted = true
         }
-        if (bootCompleted) scheduleSideEffects()
+        if (!bootCompleted) return
+        if (!SystemState.isGreezeReady) {
+            SystemState.isGreezeReady = true
+        }
+        scheduleSideEffects()
     }
 
     private fun onBootCompleted() {
         if (!bootCompleted) {
             bootCompleted = true
             Logger.alwaysWarn("系统启动完成阶段命中，安排 vivo 冻结器副作用")
+        }
+        if (VivoFreezer.manager != null && !SystemState.isGreezeReady) {
+            SystemState.isGreezeReady = true
         }
         scheduleSideEffects()
     }
@@ -479,11 +488,13 @@ object VivoFreezeHooks {
             runSideEffectsNow()
         }
         val looper = Looper.getMainLooper()
-        if (looper != null) {
-            Handler(looper).post(action)
-        } else {
-            Thread(action, "VMillet-BootSideEffects").start()
+        // 主 Looper 尚未创建时不能另开线程立即执行（那会在系统服务全部发布前跑副作用，
+        // 曾导致 WallpaperManager.Globals 被过早初始化而 system_server 启动崩溃）。
+        if (looper == null) {
+            sideEffectsScheduled.set(false)
+            return
         }
+        Handler(looper).post(action)
     }
 
     private fun runSideEffectsNow() {
@@ -531,17 +542,11 @@ object VivoFreezeHooks {
     }
 
     /**
-     * 闸门总开关：冷启动时等 boot phase 1000 且副作用跑完才启用，
-     * 避免在系统服务全部发布前触碰任何系统服务。
-     * 热重载（已开机）通过 sys.boot_completed 立即恢复。
+     * 闸门总开关：冷启动时等 boot phase 1000 且副作用跑完才启用；
+     * 热重载通过 ModernHookEntry 传入 alreadyBootCompleted=true 重新武装。
      */
     fun isOperationalReady(): Boolean {
-        if (!SystemState.isGreezeReady) return false
-        if (!bootCompleted && VersionGate.getSystemProperty("sys.boot_completed", "0") == "1") {
-            bootCompleted = true
-            scheduleSideEffects()
-        }
-        return bootCompleted && gateArmed
+        return bootCompleted && SystemState.isGreezeReady && gateArmed
     }
 
     /** 是否已跨过 PHASE_BOOT_COMPLETED：给启动期副作用/广播注册做门禁。 */

@@ -114,6 +114,9 @@ object ForegroundState {
      */
     fun requestRefresh() {
         if (hotReloading) return
+        // 启动期禁止提前获取 ActivityManager 等系统服务：软重启时旧 system_server 的
+        // 残留服务代理会被 ContextImpl 缓存，导致后续系统启动失败。
+        if (!VivoFreezeHooks.isBootCompleted()) return
         val now = nowProvider()
         synchronized(lock) {
             if (hotReloading) return
@@ -138,6 +141,7 @@ object ForegroundState {
     fun isForeground(packageName: String?): Boolean? {
         if (packageName.isNullOrEmpty()) return null
         if (screenOn == false) return false
+        if (!VivoFreezeHooks.isBootCompleted()) return null
         val fresh = freshSnapshot() ?: run {
             requestRefresh()
             return null
@@ -152,6 +156,7 @@ object ForegroundState {
      */
     fun isUidVisible(uid: Int): Boolean? {
         if (screenOn == false) return false
+        if (!VivoFreezeHooks.isBootCompleted()) return null
         val fresh = freshSnapshot() ?: run {
             requestRefresh()
             return null
