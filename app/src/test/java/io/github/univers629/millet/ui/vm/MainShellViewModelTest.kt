@@ -508,10 +508,10 @@ class MainShellViewModelTest {
             HotReloadReminderPolicy.evaluate(frameworkStateWith(sysReloading, pkStale), 1603, null),
         )
 
-        // 签名与目标列表顺序无关；已忽略的签名不重复弹窗。
-        val sigA = HotReloadReminderPolicy.buildSignature(1603, listOf(sysStale, pkStale))
-        val sigB = HotReloadReminderPolicy.buildSignature(1603, listOf(pkStale, sysStale))
-        assertEquals(sigA, sigB)
+        // vivo 版非核心目标（powerkeeper）不参与签名；版本号变化会生成不同签名。
+        val sigA = HotReloadReminderPolicy.buildSignature(1603, listOf(sysStale))
+        val sigOtherVersion = HotReloadReminderPolicy.buildSignature(1699, listOf(sysStale))
+        assertTrue(sigA != sigOtherVersion)
 
         val prompt = HotReloadReminderPolicy.evaluate(frameworkStateWith(sysStale, pkStale), 1603, null)
         assertTrue(prompt is HotReloadReminderDecision.Prompt)

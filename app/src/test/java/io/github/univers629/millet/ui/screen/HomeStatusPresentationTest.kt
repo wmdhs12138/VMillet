@@ -167,7 +167,7 @@ class HomeStatusPresentationTest {
         assertEquals(Tx.of("main_home_status_error"), noRemote.title)
         assertEquals(Tx.of("main_home_mode_no_remote_prefs"), noRemote.modeLabel)
 
-        val missingScope = resolveHomeStatusPresentation(
+        val systemOnly = resolveHomeStatusPresentation(
             runtimeStatus = healthyRuntime(),
             kernelReport = healthyKernelReport(),
             frameworkState = XposedPrefsBridge.XposedFrameworkState(
@@ -176,6 +176,20 @@ class HomeStatusPresentationTest {
                 supportsSystemHook = true,
                 supportsRemotePrefs = true,
                 scope = listOf("system"),
+            ),
+            romRecognized = true,
+        )
+        assertEquals(HomeStatusLevel.WORKING, systemOnly.level)
+
+        val missingScope = resolveHomeStatusPresentation(
+            runtimeStatus = healthyRuntime(),
+            kernelReport = healthyKernelReport(),
+            frameworkState = XposedPrefsBridge.XposedFrameworkState(
+                isServiceConnected = true,
+                apiVersion = 102,
+                supportsSystemHook = true,
+                supportsRemotePrefs = true,
+                scope = listOf("com.android.systemui"),
             ),
             romRecognized = true,
         )

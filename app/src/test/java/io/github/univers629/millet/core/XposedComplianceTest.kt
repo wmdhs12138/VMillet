@@ -27,10 +27,16 @@ class XposedComplianceTest {
             )
         )
         assertTrue(stateMissingPk.hasSystemScope)
-        assertFalse(stateMissingPk.hasPowerKeeperScope)
-        assertEquals(listOf("com.miui.powerkeeper"), stateMissingPk.missingScopes)
+        // vivo 版只有 system 作用域；powerkeeper 仅作为兼容属性保留，不再计入缺失作用域。
+        assertTrue(stateMissingPk.hasPowerKeeperScope)
+        assertTrue(stateMissingPk.missingScopes.isEmpty())
         assertEquals(1, stateMissingPk.staleTargets.size)
-        assertFalse(LsposedHelper.hasExpectedScope(stateMissingPk))
+        assertTrue(LsposedHelper.hasExpectedScope(stateMissingPk))
+
+        val stateMissingSystem = stateMissingPk.copy(scope = listOf("com.android.systemui"))
+        assertFalse(stateMissingSystem.hasSystemScope)
+        assertEquals(listOf("system"), stateMissingSystem.missingScopes)
+        assertFalse(LsposedHelper.hasExpectedScope(stateMissingSystem))
 
         val completeState = stateMissingPk.copy(scope = listOf("system", "com.miui.powerkeeper"))
         assertTrue(completeState.hasSystemScope)
@@ -46,7 +52,8 @@ class XposedComplianceTest {
                 XposedPrefsBridge.HookTargetSnapshot("com.miui.powerkeeper:ui", 1000, 5242, XposedPrefsBridge.HookTargetState.FAILED, 1469),
             )
         )
-        assertEquals(2, stateWithFailedUiSubprocess.coreTargets.size)
+        // vivo 版核心目标只保留 system / android / system_server，powerkeeper 进程已被过滤。
+        assertEquals(1, stateWithFailedUiSubprocess.coreTargets.size)
         assertTrue(stateWithFailedUiSubprocess.staleTargets.isEmpty())
         assertTrue(stateWithFailedUiSubprocess.failedTargets.isEmpty())
         val runtime = PowerKeeperBinderClient.RuntimeStatusSnapshot(
