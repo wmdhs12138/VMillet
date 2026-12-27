@@ -239,7 +239,6 @@ object SystemHooks {
         FrozenSocketRetention.install(xposed, classLoader)
 
         // 5. 消息应用切网短解冻与通知观测
-        MessageAppWakeWindow.installNetworkMonitor()
         MessageAppWakeWindow.installNotificationHook(xposed, classLoader)
 
         VivoFreezeHooks.onFrameworkReadyMaybe()

@@ -30,6 +30,13 @@ import java.util.concurrent.locks.ReentrantLock
  */
 object SystemState {
 
+    /** 只查询 ServiceManager，不经过 ContextImpl 的 service 缓存，避免过早初始化系统服务客户端。 */
+    private fun isSystemServicePublished(name: String): Boolean = runCatching {
+        val sm = Class.forName("android.os.ServiceManager")
+        val getService = sm.getDeclaredMethod("getService", String::class.java)
+        getService.invoke(null, name) != null
+    }.getOrDefault(false)
+
     /** 全局初始化总闸门：GreezeManagerService 构造完成后才置为 true，此前所有干预逻辑不生效 */
     @Volatile
     var isGreezeReady: Boolean = false
@@ -595,6 +602,10 @@ object SystemState {
     /** 后台刷新当前生效的动态壁纸包名集合（桌面与锁屏），避免在钩子线程做跨服务查询。 */
     fun refreshLiveWallpaperCacheAsync(force: Boolean = false) {
         if (hotReloading) return
+        // 必须在 WallpaperManagerService 发布后再访问 WallpaperManager：它会将
+        // IWallpaperManager 缓存进 WallpaperManager.Globals，过早初始化为 null 会让
+        // NotificationManagerService 在 phase 600 抛 NPE 并导致 system_server 反复崩溃。
+        if (!isSystemServicePublished("wallpaper")) return
         val ctx = systemContext ?: return
         val now = android.os.SystemClock.uptimeMillis()
         if (!force && lastLiveWallpaperRefreshMs > 0L && now - lastLiveWallpaperRefreshMs in 0..LIVE_WALLPAPER_CACHE_TTL_MS) {
@@ -685,6 +696,7 @@ object SystemState {
      */
     fun isWidgetApp(uid: Int, packageName: String?): Boolean {
         if (!AppUidUtils.isManagedAppUid(uid) || packageName.isNullOrEmpty()) return false
+        if (!isSystemServicePublished("appwidget")) return false
         val userId = AppUidUtils.userIdOf(uid)
         val key = "$userId:$packageName"
         val now = android.os.SystemClock.uptimeMillis()

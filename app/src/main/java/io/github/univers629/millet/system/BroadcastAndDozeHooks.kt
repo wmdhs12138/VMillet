@@ -646,11 +646,15 @@ object BroadcastAndDozeHooks {
                 synchronized(BroadcastAndDozeHooks::class.java) {
                     if (SystemState.deviceIdleController == null) {
                         SystemState.deviceIdleController = controller
-                        initIdleShell(controller)
+                        if (VivoFreezeHooks.isBootCompleted()) {
+                            initIdleShell(controller)
+                        }
                     }
                 }
             }
-            applyStartupSync()
+            if (VivoFreezeHooks.isBootCompleted()) {
+                applyStartupSync()
+            }
         }
     )
 
@@ -1837,7 +1841,7 @@ object BroadcastAndDozeHooks {
      * `DeviceIdleController` / `AppOps` / PowerKeeper 配置库 / 系统无限制名单，不再维护自建集合。
      */
     fun applyStartupSync() {
-        if (hotReloading || !SystemState.isGreezeReady) return
+        if (hotReloading || !SystemState.isGreezeReady || !VivoFreezeHooks.isBootCompleted()) return
         withDozeLock {
             if (!hotReloading && idleShellInstance == null) {
                 SystemState.deviceIdleController?.let(::initIdleShell)

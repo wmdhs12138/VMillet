@@ -2,6 +2,8 @@ package io.github.univers629.millet.system
 
 import android.os.Process
 import android.os.SystemClock
+import android.os.Handler
+import android.os.Looper
 import io.github.univers629.millet.core.ActiveImeTracker
 import io.github.univers629.millet.core.AppGateContext
 import io.github.univers629.millet.core.AppUidUtils
@@ -17,6 +19,7 @@ import io.github.univers629.millet.core.PrefReader
 import io.github.univers629.millet.core.ServiceRoleProtection
 import io.github.univers629.millet.core.ThawGateVerdict
 import io.github.univers629.millet.core.UnifiedHookParam
+import io.github.univers629.millet.core.VersionGate
 import io.github.univers629.millet.core.XReflect
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -44,12 +47,17 @@ object VivoFreezeHooks {
     private const val CLS_PROCESS_INFO = "com.vivo.services.rms.appmng.ProcessInfo"
     private const val CLS_PROCESS = "android.os.Process"
     private const val CLS_RMS_KILL_SKIP = "com.vivo.services.rms.RmsKillingSkipServer"
+    private const val CLS_SYSTEM_SERVICE_MANAGER = "com.android.server.SystemServiceManager"
+    private const val CLASS_AMS = "com.android.server.am.ActivityManagerService"
 
     private const val INT = "int"
     private const val LONG = "long"
     private const val BOOL = "boolean"
 
     private val sideEffectsDone = AtomicBoolean(false)
+    private val sideEffectsScheduled = AtomicBoolean(false)
+    @Volatile private var bootCompleted = false
+    @Volatile private var gateArmed = false
 
     // ==================== Hook 规格 ====================
 
@@ -276,6 +284,7 @@ object VivoFreezeHooks {
             val frozen = param.args.getOrNull(2) as? Boolean ?: return@HookSpec
             VivoFreezer.onProcessFrozen(pid, uid, frozen)
             if (uid < 10000) return@HookSpec
+            if (!isOperationalReady()) return@HookSpec
             val pkg = resolvePkgByPid(pid) ?: SystemState.getPackageNameForUid(uid)
             val reason = VivoFreezer.currentThawReason()
                 ?: if (frozen) (VivoFreezer.currentOwnerName() ?: "vivo_freeze") else "vivo_thaw"
@@ -335,7 +344,7 @@ object VivoFreezeHooks {
         paramTypes = listOf(String::class.java, Int::class.javaPrimitiveType!!),
         mode = HookMode.BEFORE,
         before = { param ->
-            if (!SystemState.isGreezeReady) return@HookSpec
+            if (!isOperationalReady()) return@HookSpec
             val pkg = param.args.getOrNull(0) as? String ?: return@HookSpec
             val uid = VivoFreezer.uidOfPackage(pkg)
             if (uid < 10000) return@HookSpec
@@ -369,6 +378,7 @@ object VivoFreezeHooks {
         mode = HookMode.BEFORE,
         before = { param ->
             if ((param.method as? java.lang.reflect.Method)?.returnType != Void.TYPE) return@HookSpec
+            if (!isOperationalReady()) return@HookSpec
             val uid = param.args.getOrNull(7) as? Int ?: return@HookSpec
             if (uid > 10000 && SystemState.isUidFrozen(uid)) {
                 param.result = null
@@ -377,6 +387,44 @@ object VivoFreezeHooks {
                 }
             }
         },
+    )
+
+    /**
+     * S71：SystemServiceManager#startBootPhase 达到 PHASE_BOOT_COMPLETED(1000) 时
+     * 才执行启动期副作用。onSystemServerStarting 阶段所有系统服务尚未注册，
+     * 早期访问 WallpaperManager / PowerManager 等会污染进程级 service cache。
+     */
+    fun buildBootPhaseHook(): HookSpec = HookSpec(
+        id = "S71_BOOT_PHASE",
+        name = "SystemServiceManager#startBootPhase",
+        targetClass = CLS_SYSTEM_SERVICE_MANAGER,
+        methodName = "startBootPhase",
+        paramTypes = emptyList(),
+        paramResolver = { _, clazz ->
+            clazz.declaredMethods
+                .filter { it.name == "startBootPhase" }
+                .maxByOrNull { it.parameterCount }
+                ?.parameterTypes
+                ?.toList()
+        },
+        mode = HookMode.AFTER,
+        successLog = "系统启动完成阶段观测点注册成功",
+        after = { param ->
+            val phase = param.args.lastOrNull() as? Int ?: return@HookSpec
+            if (phase == 1000) onBootCompleted()
+        },
+    )
+
+    /** S72：finishBooting 兜底触发启动期副作用（若 S71 因 ROM 改动未命中）。 */
+    fun buildFinishBootingHook(): HookSpec = HookSpec(
+        id = "S72_FINISH_BOOTING",
+        name = "ActivityManagerService#finishBooting",
+        targetClass = CLASS_AMS,
+        methodName = "finishBooting",
+        paramTypes = emptyList(),
+        mode = HookMode.AFTER,
+        successLog = "系统启动完成兜底观测点注册成功",
+        after = { onBootCompleted() },
     )
 
     fun buildSpecs(): List<HookSpec> = listOf(
@@ -393,6 +441,8 @@ object VivoFreezeHooks {
         buildRecordDoThawHook(),
         buildRmsKillSkipHook(),
         buildWakeLockHook(),
+        buildBootPhaseHook(),
+        buildFinishBootingHook(),
     )
 
     // ==================== 就绪副作用 ====================
@@ -404,6 +454,40 @@ object VivoFreezeHooks {
      */
     fun onFrameworkReadyMaybe() {
         if (!SystemState.isGreezeReady) return
+        if (!bootCompleted && VersionGate.getSystemProperty("sys.boot_completed", "0") == "1") {
+            bootCompleted = true
+        }
+        if (bootCompleted) scheduleSideEffects()
+    }
+
+    private fun onBootCompleted() {
+        if (!bootCompleted) {
+            bootCompleted = true
+            Logger.alwaysWarn("系统启动完成阶段命中，安排 vivo 冻结器副作用")
+        }
+        scheduleSideEffects()
+    }
+
+    /** 仅 boot phase 1000 之后、且 FreezerManager 已就绪时安排启动期副作用。 */
+    private fun scheduleSideEffects() {
+        if (!SystemState.isGreezeReady) return
+        if (!bootCompleted) return
+        if (sideEffectsDone.get()) return
+        if (!sideEffectsScheduled.compareAndSet(false, true)) return
+        val action = Runnable {
+            sideEffectsScheduled.set(false)
+            runSideEffectsNow()
+        }
+        val looper = Looper.getMainLooper()
+        if (looper != null) {
+            Handler(looper).post(action)
+        } else {
+            Thread(action, "VMillet-BootSideEffects").start()
+        }
+    }
+
+    private fun runSideEffectsNow() {
+        if (!SystemState.isGreezeReady || !bootCompleted) return
         val ctx = SystemState.systemContext ?: return
         if (!sideEffectsDone.compareAndSet(false, true)) return
         runCatching { BroadcastAndDozeHooks.registerScreenStatusReceiver(ctx) }
@@ -429,17 +513,39 @@ object VivoFreezeHooks {
         runCatching { SystemState.refreshLiveWallpaperCacheAsync(force = true) }
         runCatching { BroadcastAndDozeHooks.applyStartupSync() }
         runCatching { BroadcastAndDozeHooks.scheduleMessageDozeSync() }
+        runCatching { MessageAppWakeWindow.installNetworkMonitor() }
         runCatching { ForceFreezeBridge.applyAsync(force = true) }
         runCatching { OomRetentionController.onConfigReloaded(PrefReader.systemPrefs) }
         runCatching { MessageAppNetworkWake.syncAsync() }
         runCatching { SystemState.syncUserWhiteListToListAppsManager() }
         runCatching { VivoFreezer.reseedFromProcAsync() }
+        gateArmed = true
         Logger.alwaysWarn("vivo 冻结器就绪: manager=${VivoFreezer.manager?.javaClass?.name}")
     }
 
     fun onHotReloading() {
         sideEffectsDone.set(false)
+        sideEffectsScheduled.set(false)
+        gateArmed = false
+        bootCompleted = false
     }
+
+    /**
+     * 闸门总开关：冷启动时等 boot phase 1000 且副作用跑完才启用，
+     * 避免在系统服务全部发布前触碰任何系统服务。
+     * 热重载（已开机）通过 sys.boot_completed 立即恢复。
+     */
+    fun isOperationalReady(): Boolean {
+        if (!SystemState.isGreezeReady) return false
+        if (!bootCompleted && VersionGate.getSystemProperty("sys.boot_completed", "0") == "1") {
+            bootCompleted = true
+            scheduleSideEffects()
+        }
+        return bootCompleted && gateArmed
+    }
+
+    /** 是否已跨过 PHASE_BOOT_COMPLETED：给启动期副作用/广播注册做门禁。 */
+    fun isBootCompleted(): Boolean = bootCompleted
 
     // ==================== 闸门与记账 ====================
 
@@ -493,7 +599,7 @@ object VivoFreezeHooks {
     }
 
     private fun blockedFreeze(uid: Int, pkg: String?, reason: String): GateReason? {
-        if (!SystemState.isGreezeReady || uid < 10000) return null
+        if (!isOperationalReady() || uid < 10000) return null
         val prefs = PrefReader.systemPrefs
         val gate = try {
             GateDecision.decideFreeze(buildSystemGateContext(uid, pkg), prefs, checkFgs = true)
@@ -515,7 +621,7 @@ object VivoFreezeHooks {
     }
 
     private fun blockedThaw(uid: Int, pkg: String?, reason: String): InterceptRule? {
-        if (!SystemState.isGreezeReady || uid < 10000) return null
+        if (!isOperationalReady() || uid < 10000) return null
         if (VivoFreezer.isInternalThawBypass()) return null
         val prefs = PrefReader.systemPrefs
         val verdict = try {
@@ -549,14 +655,14 @@ object VivoFreezeHooks {
     }
 
     private fun onUidFrozen(uid: Int) {
-        if (uid < 10000) return
+        if (uid < 10000 || !isOperationalReady()) return
         SystemState.clearLastToFrontIfMatches(listOf(uid))
         runCatching { OomRetentionController.onUidsFrozen(listOf(uid)) }
         runCatching { PostFreezeCompactor.onUidsFrozen(listOf(uid)) }
     }
 
     private fun onUidThawed(uid: Int) {
-        if (uid < 10000) return
+        if (uid < 10000 || !isOperationalReady()) return
         runCatching { OomRetentionController.onUidsThawed(listOf(uid)) }
         runCatching { PostFreezeCompactor.onUidsThawed(listOf(uid)) }
         runCatching { FrozenAlarmDeferral.onUidThawed(uid) }
