@@ -2,24 +2,71 @@
 
 面向 **vivo OriginOS** 官方后台冻结（fast_freezer / 墓碑）机制的 LSPosed 控制与统计面板。
 
-VMillet 是 [XMillet](https://github.com/univers629/XMillet) 的 vivo 移植版（GPLv3，保留原项目版权与许可）。
-XMillet 的冻结闸门、统计、Doze/广播治理、UI 与 IPC 架构保留；所有小米私有 Hook 点位
-（GreezeManagerService / AurogonImmobulusMode / com.miui.powerkeeper）替换为 vivo-services.jar 的
-`com.vivo.services.freezer.*` 冻结栈。
+VMillet 是独立维护的 vivo 专用移植版，基于 XMillet 的冻结闸门、统计、Doze/广播治理与 UI 架构（GPLv3，保留原项目版权与许可）。
+原项目：[XMillet](https://github.com/univers629/XMillet)。
 
-## 适配的 vivo 冻结栈（OriginOS 7 / Android 17）
+仓库：`https://github.com/wmdhs12138/VMillet`
+
+## 下载与更新
+
+- GitHub Releases：`https://github.com/wmdhs12138/VMillet/releases`
+- 模块内置更新检查读取本仓库的 latest release，发布使用带 versionCode 前缀的 tag
+  （例如 `1619-1.6.1-vivo.10`），APK 优先选择文件名含 `arm64` 或 `VMillet` 的资产。
+
+## 安装
+
+1. 安装 GitHub Releases 中的 APK。
+2. 在 LSPosed / Vector 中启用 VMillet。
+3. 作用域至少勾选 `system` 与 `com.vivo.pem`；两个作用域都必需。
+4. 软重启或重启系统框架后，打开 VMillet 完成初始化并确认 Hook 覆盖。
+
+适配基线为 OriginOS / Android 17（minSdk 33），需要支持 LibXposed API 102 的框架。
+本项目会修改系统冻结、Doze、电池策略与后台唤醒行为，请先在可恢复环境验证并保持备份。
+详细适配范围与剩余项见[整体适配报告](docs/vivo-xmillet-parity-report.md)。
+
+## 适配的 vivo 冻结栈（OriginOS / Android 17）
 
 - `com.vivo.services.freezer.FreezerManager`：`freeze / forceFreeze / freezeProcess / thaw / forceThaw / thawProcess`
 - `com.vivo.services.freezer.FreezeRecord`：`doFreeze / doThaw`（`isFrozen` / `thawReason` / `frozenPids` 等记录字段）
 - `com.vivo.services.freezer.FreezerHandle$Owner`：`SUPERVISOR / TEST / FAST / PEM / RMS / SCENE`
-- `com.android.server.am.*` AOSP 通用入口：DeviceIdleController / BroadcastSkipPolicy / AlarmManagerService /
-  JobSchedulerService / OomAdjuster / CachedAppOptimizer / ActiveServices / Autofill / BatteryStatsService 等
+- `com.vivo.services.freezer.FreezeStateSupervisor`：同步 Binder 自动解冻监管
+- `android.os.Process#setProcessFrozen`：所有冻结路径的最终落点与统计源
 - `com.vivo.services.rms.RmsKillingSkipServer`：查杀跳过闸门
-- `com.vivo.services.rms.appmng.AppManager`：进程状态（`ProcessInfo.isVisible/hasFgService`）
+- `com.vivo.services.rms.appmng.AppManager` / `ProcessInfo`：进程可见性与前台服务状态
+- AOSP 通用入口：`DeviceIdleController`、`BroadcastSkipPolicy`、`AlarmManagerService`、
+  `JobSchedulerService`、`OomAdjuster`、`CachedAppOptimizer`、`ActiveServices`、`Autofill`、
+  `BatteryStatsService` 等
 
 ## 作用域
 
-只需要 **系统框架 (`system`)**。vivo 冻结器运行在 system_server 内，不需要额外作用域。
+需要 **系统框架 (`system`)** 与 **`com.vivo.pem`** 两个作用域。vivo 冻结器运行在 system_server 内；
+官方云名单在 system_server 侧读取 UEPP 配置并捕获运行期下发，同时 PEM 的 `FreezeApp`
+在自己的进程里读取 `white_list`，屏蔽这份名单需要进入 `com.vivo.pem` 进程。
+
+## 官方云名单
+
+- 只读展示：PEM `FreezeApp` 的 `/freeze`（`white_list` / `unfreeze_list` / `force_freeze_list`）、
+  `DozeWhiteAppPlugin` 的云 Doze 名单，以及 system_server 运行期收到的免冻来源
+  （`FrozenConfig.updateNonFreezableList` 的 `abe_allowed` / `config_file` 等）；
+  另外捕获 `VivoBackgroundActivityController` 通过 ABE 统一配置读取的后台启动白/黑名单
+  （`BackgroundActivityWhite` / `BackgroundActivityBlack`，只读）。
+- 可选屏蔽：`blockCloudDozeWhitelist` 拦截 `DeviceIdleController` 的 `pem_doze_exempt_list`
+  更新；`blockCloudFrozenWhitelist` 同时拦截 system_server 的 `abe_allowed` / `config_file`
+  免冻写入，以及 PEM 进程 `FreezeApp` 内存中的 `white_list`（VP2）。两个开关默认开启，
+  可在「vivo 官方云名单」页面关闭；关闭后 system_server 会回填最近一次名单，PEM 会从最近
+  一次插件配置重新加载 `white_list`。
+- 省电白名单保护：独立开关 `blockAddPowerSaveWhitelistApps`（默认开启）拦截 PEM
+  `DozeWhiteAppPlugin` 后台增删 AOSP 省电白名单，保留用户在系统设置中的手动修改。
+- 保活与查杀：`V16` 保护 `VivoAmsImpl.forceStopPackageByRms`；PEM `VP3` 拦截
+  `ForceStopUtils` 的后台 `force_stop`（放行高温/口袋模式）；`VivoKeepAliveSync`
+  把消息应用投影到 `FrozenConfig` 的 `alarm_app` / `job_app` 与 `FrozenImApp` 的
+  `im_push` 名单；`V17` 过滤 RMS 批量 PID 强杀。`VP4/VP5` 在独立的白名单保护开关开启时
+  阻止 PEM 直接增删 AOSP Doze 白名单。
+- 电池策略：`BatteryPolicyApplier` 同时写 AOSP Doze/AppOps 与 vivo ABE
+  `highpower.provider/malicelist` 的「允许后台耗电 / 智能控制」模式；App 侧
+  `VivoPowerPolicyJournal` 记录原值并在清理时回滚。单应用诊断会显示 vivo 原生
+  `type_request_dpms_persistent` 与企业/用户策略的区别。
+- Hook 覆盖：system_server 与 PEM 两个作用域的安装账本均上报并合并显示（含 VP1–VP5）。
 
 ## 构建
 
@@ -29,6 +76,20 @@ XMillet 的冻结闸门、统计、Doze/广播治理、UI 与 IPC 架构保留�
 ./gradlew :app:assembleDebug
 ```
 
+## 测试
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+## 文档
+
+- [vivo 冻结栈与适配架构](docs/vivo-freezer-stack.md)
+- [Hook 点位矩阵](docs/hook-points-matrix.md)
+- [整体适配报告](docs/vivo-xmillet-parity-report.md)
+- [Doze 与唤醒治理](docs/doze-and-wake-governance.md)
+- [vivo 侧补齐 XMillet 私有策略调查](docs/vivo-xmillet-parity-plan.md)
+
 ## 许可
 
-GPLv3（继承自 XMillet）。原项目：<https://github.com/univers629/XMillet>
+GPLv3。原项目版权与许可详见 `LICENSE` 与源码文件头。

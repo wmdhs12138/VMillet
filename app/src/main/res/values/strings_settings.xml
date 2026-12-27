@@ -32,21 +32,21 @@
     <string name="settings_theme_settings">Theme settings</string>
     <string name="settings_theme_settings_summary">More appearance customization options</string>
     <string name="settings_section_global_policy">Global policies</string>
-    <string name="settings_millet_policy">Millet tombstone policy</string>
+    <string name="settings_millet_policy">vivo freeze policy</string>
     <string name="settings_enabled_count">%1$d/%2$d enabled</string>
     <string name="settings_disable_kill_title">Block screen-off and nightly background cleanup</string>
-    <string name="settings_disable_kill_summary">Intercept automatic background kills by PowerCheckerController and PowerStateMachine</string>
+    <string name="settings_disable_kill_summary">Intercept automatic background cleanup while the screen is off or at night</string>
     <string name="settings_disable_charge_title">Block full unfreeze when charging</string>
-    <string name="settings_disable_charge_summary">Intercept the plug-in unfreeze from MilletBrightHandler what=16 and Greezer</string>
+    <string name="settings_disable_charge_summary">Intercept bulk unfreezes while charging</string>
     <string name="settings_screen_on_thaw_title">Keep frozen when screen turns on</string>
     <string name="settings_screen_on_thaw_summary">Prevent the system from bulk-unfreezing background apps when the screen turns on. This does not control whether the phone enters deep sleep</string>
     <string name="settings_block_whitelist_title">Block power-saving whitelist tampering</string>
     <string name="settings_block_whitelist_summary">Intercept automatic additions/removals to the power-saving whitelist by Battery &amp; performance in the background (your manual changes in system settings are kept)</string>
     <string name="settings_dual_app_title">Control dual app freezing</string>
-    <string name="settings_dual_app_summary">Take over freezing in the dual app space (user 999) with per-app policies; native package-level lists may still be shared</string>
+    <string name="settings_dual_app_summary">Take over freezing for dual-app instances with per-instance policies; native package-level policies may still be shared</string>
     <string name="settings_post_freeze_compact_title">Native memory compaction after freeze</string>
     <string name="settings_post_freeze_compact_summary">4 seconds after a process is frozen, call the system\'s native compaction to push cold pages into ZRAM (no polling)</string>
-    <string name="settings_greeze_policy">Greeze wakeup policy</string>
+    <string name="settings_freeze_wakeup_policy">Freeze &amp; wakeup policy</string>
     <string name="settings_block_bg_wake_title">Block background cross-launching and redundant broadcasts</string>
     <string name="settings_block_bg_wake_summary_14">Prevent background apps from waking frozen apps via services or static broadcasts, and filter heartbeat broadcasts from third-party push SDKs and messaging apps; official push, network changes and foreground interactions are kept</string>
     <string name="settings_block_bg_wake_summary_legacy">Prevent background apps from waking frozen apps via services, and filter self-sent heartbeats from messaging apps and unrelated system broadcasts; official push, network changes and foreground interactions are kept</string>
@@ -92,7 +92,7 @@
     <string name="settings_export_downloads">Export to Downloads</string>
     <string name="settings_cleanup_residue_action">Clean up system residue (before uninstalling)</string>
     <string name="settings_cleanup_residue">Clean up system residue</string>
-    <string name="settings_cleanup_description">This removes the system-side /data/system/VMillet/ logs and statistics files, reclaims legacy freeze-exemption tracking keys, and lifts the current forced Doze state.</string>
+    <string name="settings_cleanup_description">Removes system-side /data/system/VMillet/ logs and statistics and lifts any forced Doze state.</string>
     <string name="settings_cleanup_revert_title">Restore AOSP battery-optimization whitelist changes made by this module</string>
     <string name="settings_cleanup_revert_none">No AOSP battery-optimization whitelist changes made by this module are currently recorded</string>
     <string name="settings_cleanup_only">Clean up only</string>

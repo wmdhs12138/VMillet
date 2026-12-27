@@ -1,0 +1,711 @@
+package io.github.wmdhs12138.millet.ui.screen
+import top.yukonga.miuix.kmp.basic.InputField
+import io.github.wmdhs12138.millet.ui.util.MilletRefreshTexts
+import io.github.wmdhs12138.millet.ui.util.MilletListPopup
+import io.github.wmdhs12138.millet.ui.component.MilletDropdownPreference
+import io.github.wmdhs12138.millet.ui.util.MilletTopAppBar
+import io.github.wmdhs12138.millet.ui.util.BarIconButton
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.wmdhs12138.millet.R
+import io.github.wmdhs12138.millet.ui.util.txt
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.wmdhs12138.millet.ui.component.AppIconImage
+import io.github.wmdhs12138.millet.ui.component.FlatSquircleRowCard
+import io.github.wmdhs12138.millet.ui.component.ListLoadingIndicator
+import io.github.wmdhs12138.millet.ui.component.StatusTagMiuix
+import io.github.wmdhs12138.millet.ui.component.rememberListRevealAlpha
+import io.github.wmdhs12138.millet.ui.component.rememberTransitionSettledListReady
+import io.github.wmdhs12138.millet.ui.di.appUiContainer
+import io.github.wmdhs12138.millet.ui.model.AppIconSource
+import io.github.wmdhs12138.millet.ui.theme.LocalEnableBlur
+import io.github.wmdhs12138.millet.ui.theme.isInDarkTheme
+import io.github.wmdhs12138.millet.ui.util.BlurredBar
+import io.github.wmdhs12138.millet.ui.util.rememberBlurBackdrop
+import io.github.wmdhs12138.millet.ui.vm.AppsUiState
+import io.github.wmdhs12138.millet.ui.vm.AppsViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Card
+import io.github.wmdhs12138.millet.ui.util.MilletMenuItem
+import top.yukonga.miuix.kmp.basic.Icon
+import io.github.wmdhs12138.millet.ui.util.rememberMenuAnchor
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.basic.PullToRefresh
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.CloudFill
+import top.yukonga.miuix.kmp.icon.symbol.ListView
+import top.yukonga.miuix.kmp.icon.symbol.MoreCircle
+import top.yukonga.miuix.kmp.icon.symbol.Next
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+
+@Immutable
+data class InstalledAppUiModel(
+    val appName: String,
+    val packageName: String,
+    val uid: Int,
+    val versionName: String,
+    val versionCode: Long,
+    val isSystem: Boolean,
+    val iconSource: AppIconSource? = null,
+    val inWhiteSet: Boolean,
+    val inMessageSet: Boolean,
+    val inForceFreezeSet: Boolean,
+    val inBlockThawSet: Boolean,
+    val inForbidSyncSet: Boolean,
+    val inNotFreezeFgsSet: Boolean,
+    val inBatteryWhiteSet: Boolean,
+    /** 命中 vivo 官方云免冻名单（UEPP white_list 或 system_server 运行期免冻来源）。 */
+    val inCloudFreezeWhite: Boolean = false,
+    /** 命中 vivo 官方云 Doze 名单（doze_white / doze_exempt_list / pem_doze_exempt_list）。 */
+    val inCloudDozeWhite: Boolean = false,
+    /** 命中 vivo 后台启动云白名单（BackgroundActivityWhite）。 */
+    val inCloudBackgroundWhite: Boolean = false,
+    /** 命中 vivo 后台启动云黑名单（BackgroundActivityBlack）。 */
+    val inCloudBackgroundBlack: Boolean = false,
+    /** 冻结态后台 OOM 优先级留存目标值（`500` / `200`），未开启时为 null。 */
+    val oomProtectAdj: Int? = null,
+    /** 按需下载网速防误冻。 */
+    val inDownloadProtectSet: Boolean = false,
+) {
+    val isDualApp: Boolean
+        get() = io.github.wmdhs12138.millet.core.AppUidUtils.isDualAppUid(uid)
+
+    val hasAnyConfig: Boolean
+        get() = inWhiteSet || inMessageSet || inForceFreezeSet || inBlockThawSet ||
+            inForbidSyncSet || inNotFreezeFgsSet || inBatteryWhiteSet ||
+            oomProtectAdj != null || inDownloadProtectSet
+
+    val hasAnyTag: Boolean
+        get() = hasAnyConfig || isDualApp || isSystem ||
+            inCloudFreezeWhite || inCloudDozeWhite ||
+            inCloudBackgroundWhite || inCloudBackgroundBlack
+}
+
+/**
+ * 策略分类筛选。
+ *
+ * 按「用户意图」分档，不再把同一件事按实现层拆成多档：
+ * - 勾选免冻白名单会自动写入电池白名单，并把系统省电策略设为无限制，
+ *   电池白名单本身也只是系统 Doze 白名单的一部分，两者合并为「不受限制」；
+ * - 系统侧「电池未优化」不再单独成档或成标签：它在打开应用配置页时被读入
+ *   （见 `AppProfileScreenMiuix` 的初始同步），之后以开关状态呈现，
+ *   避免一个只读状态和应用自己的配置并列在一起；
+ * - 禁止解冻 / 禁止同步 依附于强制冻结，合并进「强力冻结」；
+ */
+enum class AppCategoryFilter(@StringRes val titleRes: Int) {
+    ALL(R.string.main_filter_all),
+    CONFIGURED(R.string.main_configured),
+    CLOUD(R.string.main_apps_cat_cloud),
+    UNRESTRICTED(R.string.main_apps_cat_unrestricted),
+    MESSAGE(R.string.main_apps_cat_message),
+    FGS_KEEP(R.string.main_fgs_keep),
+    FORCE_FREEZE(R.string.main_apps_cat_force_freeze);
+
+    fun matches(app: InstalledAppUiModel): Boolean = when (this) {
+        ALL -> true
+        CONFIGURED -> app.hasAnyConfig
+        CLOUD -> app.inCloudFreezeWhite || app.inCloudDozeWhite ||
+            app.inCloudBackgroundWhite || app.inCloudBackgroundBlack
+        UNRESTRICTED -> app.inWhiteSet || app.inBatteryWhiteSet
+        MESSAGE -> app.inMessageSet
+        FGS_KEEP -> app.inNotFreezeFgsSet
+        FORCE_FREEZE -> app.inForceFreezeSet || app.inBlockThawSet || app.inForbidSyncSet
+    }
+}
+
+/**
+ * 应用策略页（策略中枢）：顶部是「策略模板」与「官方云白名单」并排入口卡片，下方保留按分类筛选的应用列表。
+ *
+ * @param policyVersion 策略集合变化后由宿主递增，确保仅修改「忽略网络唤醒」等不在模型里的字段时也能刷新汇总
+ * @param templateVersion 自定义模板增删改后由宿主递增，用于刷新模板数量
+ * @param cloudLists PowerKeeper 上报或兜底读到的三条云端名单；未就绪时为 null
+ */
+/**
+ * 应用策略页入口：连接 [AppsViewModel] 与纯展示 [AppsContent]。
+ */
+@Composable
+fun AppsRoute(
+    isCurrentPage: Boolean,
+    bottomInnerPadding: Dp,
+    onOpenAppProfile: (InstalledAppUiModel) -> Unit,
+    onOpenTemplates: () -> Unit,
+    onOpenCloudLists: () -> Unit,
+    onBack: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val container = remember(context) { context.appUiContainer }
+    val vm: AppsViewModel = viewModel {
+        AppsViewModel(
+            policyRepo = container.policyRepository,
+            runtimeRepo = container.runtimeAndAppsRepository,
+        )
+    }
+    val uiState by vm.uiState.collectAsStateWithLifecycle()
+
+    AppsContent(
+        uiState = uiState.copy(
+            isRefreshing = uiState.isRefreshing && isCurrentPage,
+            isInitialLoading = uiState.isInitialLoading && isCurrentPage,
+        ),
+        bottomInnerPadding = bottomInnerPadding,
+        onSearchQueryChange = vm::setSearchQuery,
+        onSelectedCategoryIndexChange = vm::setSelectedCategoryIndex,
+        onToggleShowSystemApps = vm::toggleShowSystemApps,
+        onResetFilters = vm::resetFilters,
+        onRefresh = vm::refresh,
+        onOpenAppProfile = onOpenAppProfile,
+        onBack = onBack,
+        onOpenTemplates = onOpenTemplates,
+        onOpenCloudLists = onOpenCloudLists,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AppsContent(
+    uiState: AppsUiState,
+    bottomInnerPadding: Dp,
+    onSearchQueryChange: (String) -> Unit,
+    onSelectedCategoryIndexChange: (Int) -> Unit,
+    onToggleShowSystemApps: () -> Unit,
+    onResetFilters: () -> Unit,
+    onRefresh: () -> Unit,
+    onOpenAppProfile: (InstalledAppUiModel) -> Unit,
+    onOpenTemplates: () -> Unit = {},
+    onOpenCloudLists: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
+) {
+    val scrollBehavior = MiuixScrollBehavior()
+    val pageListState = rememberLazyListState()
+    val enableBlur = LocalEnableBlur.current
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.surface
+    val showTopPopup = remember { mutableStateOf(false) }
+    val menuAnchor = rememberMenuAnchor()
+    val nextIconPainter = rememberSymbolPainter(MiuixIcons.Symbol.Next)
+
+    val filteredApps = uiState.filteredApps
+    val categoryCounts = uiState.categoryCounts
+    val searchQuery = uiState.searchQuery
+    val selectedCategoryIndex = uiState.selectedCategoryIndex
+    val showSystemApps = uiState.showSystemApps
+    val isRefreshing = uiState.isRefreshing
+    val listReady = rememberTransitionSettledListReady()
+    val listAlpha = rememberListRevealAlpha(listReady)
+
+    val pullToRefreshState = rememberPullToRefreshState()
+
+    Scaffold(
+        topBar = {
+            BlurredBar(backdrop, blurActive) {
+                MilletTopAppBar(
+                    color = barColor,
+                    title = stringResource(R.string.main_apps_title, filteredApps.size),
+                    navigationIcon = {
+                        if (onBack != null) {
+                            BarIconButton(
+                                icon = MiuixIcons.Symbol.Back,
+                                contentDescription = stringResource(R.string.main_back),
+                                onClick = onBack,
+                            )
+                        }
+                    },
+                    actions = {
+                        BarIconButton(
+                            icon = MiuixIcons.Symbol.MoreCircle,
+                            contentDescription = stringResource(R.string.main_more_options),
+                            onClick = { showTopPopup.value = true },
+                            holdDownState = showTopPopup.value,
+                            anchor = menuAnchor,
+                        )
+                    },
+                    scrollBehavior = scrollBehavior,
+                    contentScrolledSignal = { pageListState.canScrollBackward },
+                )
+                MilletListPopup(
+                    show = showTopPopup.value,
+                    anchor = menuAnchor,
+                    onDismissRequest = {
+                        showTopPopup.value = false
+                    },
+                    content = {
+                        MilletMenuItem(
+                            text = stringResource(R.string.main_show_system_apps),
+                            isSelected = showSystemApps,
+                            optionSize = 1,
+                            onSelectedIndexChange = {
+                                onToggleShowSystemApps()
+                                showTopPopup.value = false
+                            },
+                            index = 0
+                        )
+                    }
+                )
+            }
+        },
+        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
+    ) { innerPadding ->
+        Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+            PullToRefresh(
+                isRefreshing = isRefreshing,
+                pullToRefreshState = pullToRefreshState,
+                onRefresh = onRefresh,
+                refreshTexts = MilletRefreshTexts,
+                contentPadding = PaddingValues(
+                    top = innerPadding.calculateTopPadding() + 6.dp
+                ),
+            ) {
+                LazyColumn(
+                    state = pageListState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .scrollEndHaptic()
+                        .overScrollVertical()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    contentPadding = PaddingValues(
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = bottomInnerPadding
+                    ),
+                    overscrollEffect = null
+                ) {
+                    // 1. Miuix 胶囊搜索栏
+                    item {
+                        MiuixCapsuleSearchBar(
+                            query = searchQuery,
+                            onQueryChange = onSearchQueryChange,
+                            placeholder = stringResource(R.string.main_apps_search_placeholder)
+                        )
+                    }
+
+                    // 策略中枢：左右两张入口卡（策略模板 / 官方云白名单）；搜索时收起，把空间留给结果。
+                    if (searchQuery.isBlank()) {
+                        item(key = "policy_hub") {
+                            PolicyHubCards(
+                                templateCount = uiState.templateCount,
+                                summary = uiState.hubSummary,
+                                cloudLoaded = uiState.cloudListsLoaded,
+                                cloudInstalledCount = uiState.cloudInstalledCount,
+                                onOpenTemplates = onOpenTemplates,
+                                onOpenCloudLists = onOpenCloudLists,
+                                                    )
+                        }
+                    }
+
+                    // 2. 策略分类：下拉选择代替横向胶囊条，不再与左右切页手势争抢横向拖动
+                    item(key = "category_filter") {
+                        val categoryTitles = AppCategoryFilter.entries.map { stringResource(it.titleRes) }
+                        val categoryItems = remember(categoryCounts, categoryTitles) {
+                            categoryTitles.mapIndexed { i, title ->
+                                "$title (${categoryCounts.getOrElse(i) { 0 }})"
+                            }
+                        }
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .padding(top = 4.dp, bottom = 10.dp)
+                        ) {
+                            MilletDropdownPreference(
+                                title = stringResource(R.string.main_apps_category_title),
+                                items = categoryItems,
+                                selectedIndex = selectedCategoryIndex.coerceIn(0, AppCategoryFilter.entries.lastIndex),
+                                onSelectedIndexChange = onSelectedCategoryIndexChange,
+                            )
+                        }
+                    }
+
+                    if (!listReady || uiState.isInitialLoading) {
+                        item(key = "apps_loading", contentType = "loading") {
+                            ListLoadingIndicator(
+                                label = if (uiState.isInitialLoading) stringResource(R.string.main_apps_loading) else null,
+                            )
+                        }
+                    } else if (filteredApps.isEmpty()) {
+                        item(key = "empty_apps") {
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                onClick = onResetFilters,
+                                showIndication = true
+                            ) {
+                                BasicComponent(
+                                    title = stringResource(R.string.main_apps_empty_title),
+                                    summary = stringResource(R.string.main_apps_empty_summary)
+                                )
+                            }
+                        }
+                    } else {
+                        items(
+                            items = filteredApps,
+                            key = { "${it.packageName}:${it.uid}" },
+                            contentType = { if (it.hasAnyTag) "app_card_tagged" else "app_card_plain" },
+                        ) { app ->
+                            AppItemCardMiuix(
+                                app = app,
+                                nextIconPainter = nextIconPainter,
+                                alphaProvider = { listAlpha.value },
+                                onClick = { onOpenAppProfile(app) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MiuixCapsuleSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    horizontalPadding: Dp = 12.dp,
+    topPadding: Dp = 8.dp,
+    bottomPadding: Dp = 4.dp,
+) {
+    // Miuix InputField 只要 expanded == true 就会无条件 requestFocus（见 SearchBar 里的
+    // LaunchedEffect(expanded)）。把 expanded 存进 rememberSaveable 且只允许置 true 时，
+    // 列表把搜索栏滑出视口再滑回来会恢复成 true → 抢焦点 → 弹键盘 + bring-into-view 吸附。
+    // 同时在本地同步持有输入文本，避免异步 StateFlow 回传导致 legacy BasicTextField(String) 光标跳回第 0 格；
+    // 仅当外部主动重置 query（例如清空或重置筛选）时同步回输入框。
+    var expanded by remember { mutableStateOf(false) }
+    var localQuery by remember { mutableStateOf(query) }
+    var lastObservedQuery by remember { mutableStateOf(query) }
+    if (query != lastObservedQuery) {
+        lastObservedQuery = query
+        if (query.isEmpty() && localQuery.isNotEmpty()) {
+            localQuery = ""
+        }
+    }
+    InputField(
+        query = localQuery,
+        onQueryChange = { value ->
+            // 折叠时 Miuix 会回调 onQueryChange("") 清空文本，这种被动清空要忽略，
+            // 否则列表页的查询结果会在搜索框收起后被一起清掉；用户手动删空时 expanded 仍为 true。
+            if (value.isNotEmpty() || expanded) {
+                localQuery = value
+                onQueryChange(value)
+            }
+        },
+        onSearch = { },
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+        label = placeholder.removeSuffix("...").removeSuffix("…"),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = horizontalPadding)
+            .padding(top = topPadding, bottom = bottomPadding),
+    )
+}
+
+private val AppItemCardInsideMargin = PaddingValues(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp)
+
+@Immutable
+private data class AppTagMeta(
+    val label: String,
+    val bg: Color,
+    val fg: Color,
+    val fontSizeSp: Float = 8f,
+    val border: Color? = null,
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AppItemCardMiuix(
+    app: InstalledAppUiModel,
+    nextIconPainter: Painter,
+    alphaProvider: () -> Float = { 1f },
+    onClick: () -> Unit,
+) {
+    val isDark = isInDarkTheme()
+    val scheme = colorScheme
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val tags = remember(app, isDark, scheme, context) {
+        if (!app.hasAnyTag) {
+            emptyList()
+        } else {
+            buildList(4) {
+                if (app.isDualApp) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_dual), scheme.tertiaryContainer, scheme.onTertiaryContainer))
+                }
+                if (app.inBatteryWhiteSet) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_battery_whitelist), scheme.primary, scheme.onPrimary, fontSizeSp = 9f))
+                }
+                if (app.inCloudFreezeWhite) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_cloud_freeze), scheme.tertiaryContainer, scheme.onTertiaryContainer, fontSizeSp = 9f))
+                }
+                if (app.inCloudDozeWhite) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_cloud_doze), scheme.secondaryContainerVariant, scheme.onSecondaryContainerVariant, fontSizeSp = 9f))
+                }
+                if (app.inCloudBackgroundWhite) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_cloud_bg_white), scheme.primary.copy(alpha = 0.14f), scheme.primary, fontSizeSp = 9f))
+                }
+                if (app.inCloudBackgroundBlack) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_cloud_bg_black), scheme.error.copy(alpha = 0.14f), scheme.error, fontSizeSp = 9f))
+                }
+                if (app.isSystem) {
+                    add(AppTagMeta("SYSTEM", scheme.secondaryContainerVariant, scheme.onSecondaryContainerVariant))
+                }
+                if (app.inWhiteSet) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_freeze_whitelist), scheme.primary, scheme.onPrimary, fontSizeSp = 9f))
+                }
+                if (app.inMessageSet) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_message_app), scheme.tertiaryContainer, scheme.onTertiaryContainer, fontSizeSp = 9f))
+                }
+                if (app.inForceFreezeSet) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_force_freeze), scheme.error, scheme.onError, fontSizeSp = 9f))
+                }
+                if (app.inNotFreezeFgsSet) {
+                    add(AppTagMeta(resources.getString(R.string.main_fgs_keep), Color.Transparent, scheme.primary, border = scheme.primary))
+                }
+                app.oomProtectAdj?.let { adj ->
+                    add(
+                        AppTagMeta(
+                            label = context.txt(io.github.wmdhs12138.millet.core.OomProtectLevel.fromAdj(adj).shortLabel),
+                            bg = Color.Transparent,
+                            fg = scheme.primary,
+                            border = scheme.primary,
+                        )
+                    )
+                }
+                if (app.inDownloadProtectSet) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_download_protect), Color.Transparent, scheme.primary, border = scheme.primary))
+                }
+                if (app.inBlockThawSet) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_block_thaw), Color.Transparent, scheme.error, border = scheme.error))
+                }
+                if (app.inForbidSyncSet) {
+                    add(AppTagMeta(resources.getString(R.string.main_tag_forbid_sync), Color.Transparent, scheme.error, border = scheme.error))
+                }
+            }
+        }
+    }
+    FlatSquircleRowCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 10.dp)
+            .graphicsLayer { alpha = alphaProvider() },
+        onClick = onClick,
+        insideMargin = AppItemCardInsideMargin,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AppIconImage(
+                iconSource = app.iconSource,
+                label = app.appName,
+                modifier = Modifier
+                    .padding(end = 12.dp)
+                    .size(48.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+            ) {
+                Text(
+                    text = app.appName,
+                    fontWeight = FontWeight(550),
+                    color = scheme.onSurface,
+                    maxLines = 1
+                )
+                Text(
+                    text = if (app.isDualApp) "${app.packageName} · UID: ${app.uid}" else app.packageName,
+                    fontSize = 12.sp,
+                    color = scheme.onSurfaceVariantSummary,
+                    maxLines = 1
+                )
+                if (tags.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        for (tag in tags) {
+                            StatusTagMiuix(
+                                label = tag.label,
+                                backgroundColor = tag.bg,
+                                contentColor = tag.fg,
+                                fontSize = tag.fontSizeSp.sp,
+                                borderColor = tag.border,
+                            )
+                        }
+                    }
+                }
+            }
+            Icon(
+                painter = nextIconPainter,
+                contentDescription = null,
+                tint = scheme.onSurfaceVariantActions,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+    }
+}
+
+@Immutable
+data class PolicyHubSummary(
+    /** 模板 ID → 当前完全匹配该模板的应用数 */
+    val usageByTemplate: Map<String, Int>,
+    /** 匹配任一模板的应用数（按包名 + UID 去重） */
+    val appliedApps: Int,
+)
+
+@Composable
+private fun PolicyHubCards(
+    templateCount: Int,
+    summary: PolicyHubSummary,
+    cloudLoaded: Boolean,
+    cloudInstalledCount: Int,
+    onOpenTemplates: () -> Unit,
+    onOpenCloudLists: () -> Unit,
+) {
+    val templatesText = pluralStringResource(R.plurals.main_hub_templates, templateCount, templateCount)
+    val templateSubtitle = if (summary.appliedApps > 0) {
+        stringResource(R.string.main_hub_templates_in_use, templatesText, summary.appliedApps)
+    } else {
+        templatesText
+    }
+    val cloudSubtitle = when {
+        cloudInstalledCount > 0 -> stringResource(R.string.main_hub_cloud_count, cloudInstalledCount)
+        cloudLoaded -> stringResource(R.string.main_hub_cloud_no_match)
+        else -> stringResource(R.string.main_hub_cloud_not_loaded)
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .padding(top = 6.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        PolicyEntryCard(
+            icon = MiuixIcons.Symbol.ListView,
+            title = stringResource(R.string.main_hub_templates_title),
+            subtitle = templateSubtitle,
+            onClick = onOpenTemplates,
+            modifier = Modifier.weight(1f),
+        )
+        PolicyEntryCard(
+            icon = MiuixIcons.Symbol.CloudFill,
+            title = stringResource(R.string.main_official_cloud_whitelist),
+            subtitle = cloudSubtitle,
+            onClick = onOpenCloudLists,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun PolicyEntryCard(
+    icon: VariableSymbol,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier,
+        onClick = onClick,
+        showIndication = true,
+        pressFeedbackType = PressFeedbackType.Tilt,
+        insideMargin = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Icon(
+                    painter = rememberSymbolPainter(icon),
+                    contentDescription = null,
+                    tint = colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+                Icon(
+                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Next),
+                    contentDescription = null,
+                    tint = colorScheme.onSurfaceVariantActions,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.onSurface,
+                    maxLines = 1,
+                )
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = colorScheme.onSurfaceVariantSummary,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}

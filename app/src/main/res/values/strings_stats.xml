@@ -137,7 +137,7 @@
     <string name="stats_raw_reason_keycode">Key code</string>
     <string name="stats_raw_reason_launch_mode">Temporary freeze restore on app switch</string>
     <string name="stats_raw_reason_media_button">Media button</string>
-    <string name="stats_raw_reason_mipush">Xiaomi push</string>
+    <string name="stats_raw_reason_push">System push</string>
     <string name="stats_raw_reason_multitask">Multitasking switch</string>
     <string name="stats_raw_reason_net_change">Network change</string>
     <string name="stats_raw_reason_network_connect">Network connection</string>

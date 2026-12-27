@@ -5,17 +5,17 @@ plugins {
 }
 
 android {
-    namespace = "io.github.univers629.millet"
+    namespace = "io.github.wmdhs12138.millet"
     compileSdk = 37
     // miuix 0.9.5-rc06 的 AAR 元数据要求 minCompileSdk=37 + minCompileMinorSdk=2，AGP 9.4 起会校验次版本
     compileSdkMinor = 2
 
     defaultConfig {
-        applicationId = "io.github.univers629.vmillet"
+        applicationId = "io.github.wmdhs12138.vmillet"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1614
-        versionName = "1.6.1-vivo.5"
+        versionCode = 1619
+        versionName = "1.6.1-vivo.10"
 
         ndk {
             abiFilters += listOf("arm64-v8a")

@@ -32,21 +32,21 @@
     <string name="settings_theme_settings">主题设置</string>
     <string name="settings_theme_settings_summary">更多外观个性化选项</string>
     <string name="settings_section_global_policy">全局策略</string>
-    <string name="settings_millet_policy">Millet 墓碑策略</string>
+    <string name="settings_millet_policy">vivo 冻结策略</string>
     <string name="settings_enabled_count">已开启 %1$d/%2$d 项</string>
     <string name="settings_disable_kill_title">禁止息屏与夜间清理后台</string>
-    <string name="settings_disable_kill_summary">拦截 PowerCheckerController 与 PowerStateMachine自动杀后台</string>
+    <string name="settings_disable_kill_summary">拦截系统息屏与夜间自动清理后台</string>
     <string name="settings_disable_charge_title">禁止插电时全量解冻</string>
-    <string name="settings_disable_charge_summary">拦截 MilletBrightHandler what=16 与 Greezer 的插电解冻</string>
+    <string name="settings_disable_charge_summary">拦截系统插电时的批量解冻</string>
     <string name="settings_screen_on_thaw_title">亮屏时保持冻结</string>
     <string name="settings_screen_on_thaw_summary">屏幕亮起时，不让系统批量解冻后台应用。此项不控制手机进入深度睡眠</string>
     <string name="settings_block_whitelist_title">禁止篡改省电白名单</string>
     <string name="settings_block_whitelist_summary">拦截电量与性能后台自动增删省电白名单（保留你在系统设置里的手动修改）</string>
     <string name="settings_dual_app_title">控制双开应用冻结</string>
-    <string name="settings_dual_app_summary">接管双开空间（用户 999）的冻结，应用策略单独设置；原生包名级名单仍可能共享</string>
+    <string name="settings_dual_app_summary">接管双开空间实例的冻结，应用策略单独设置；原生包名级策略仍可能共享</string>
     <string name="settings_post_freeze_compact_title">冻结后原生内存压缩</string>
     <string name="settings_post_freeze_compact_summary">进程冻结 4 秒后调用系统原生压缩将冷页压入 ZRAM（零轮询）</string>
-    <string name="settings_greeze_policy">Greeze 唤醒策略</string>
+    <string name="settings_freeze_wakeup_policy">冻结唤醒策略</string>
     <string name="settings_block_bg_wake_title">拦截后台互拉与冗余广播</string>
     <string name="settings_block_bg_wake_summary_14">阻止后台应用通过服务或静态广播互拉已冻结应用，并过滤第三方推送 SDK 与消息应用自发心跳广播；保留官方推送、网络切换和前台交互</string>
     <string name="settings_block_bg_wake_summary_legacy">阻止后台应用通过服务互拉已冻结应用，并过滤消息应用自发心跳与无关系统广播；保留官方推送、网络切换和前台交互</string>
@@ -92,7 +92,7 @@
     <string name="settings_export_downloads">导出到下载目录</string>
     <string name="settings_cleanup_residue_action">清理系统残留（卸载前）</string>
     <string name="settings_cleanup_residue">清理系统残留</string>
-    <string name="settings_cleanup_description">此操作将清除系统侧 /data/system/VMillet/ 日志与统计文件、回收旧版免冻结记账键，并解除当前强制 Doze 状态。</string>
+    <string name="settings_cleanup_description">此操作将清除系统侧 /data/system/VMillet/ 日志与统计文件，并解除当前强制 Doze 状态。</string>
     <string name="settings_cleanup_revert_title">还原经由本模块修改的 AOSP 电池优化白名单</string>
     <string name="settings_cleanup_revert_none">当前未记录经由本模块改动过的 AOSP 电池优化白名单</string>
     <string name="settings_cleanup_only">仅执行清理</string>

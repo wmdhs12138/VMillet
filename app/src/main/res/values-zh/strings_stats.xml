@@ -137,7 +137,7 @@
     <string name="stats_raw_reason_keycode">按键代码</string>
     <string name="stats_raw_reason_launch_mode">切应用临时冻结恢复</string>
     <string name="stats_raw_reason_media_button">媒体按键</string>
-    <string name="stats_raw_reason_mipush">小米推送</string>
+    <string name="stats_raw_reason_push">系统推送</string>
     <string name="stats_raw_reason_multitask">多任务切换</string>
     <string name="stats_raw_reason_net_change">网络变化</string>
     <string name="stats_raw_reason_network_connect">网络连接</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">VMillet</string>
-    <string name="xposed_description">Vivo OriginOS background-freeze (fast_freezer) control and statistics panel — VMillet port</string>
+    <string name="xposed_description">vivo OriginOS background-freeze (fast_freezer) control and statistics panel — VMillet port</string>
 </resources>
