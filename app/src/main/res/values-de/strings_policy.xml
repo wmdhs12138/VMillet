@@ -75,7 +75,7 @@
     <string name="policy_profile_proc_uptime_wchan">Laufzeit: %1$s · Kernel-Wartekanal: %2$s</string>
     <string name="policy_profile_services_none">Gebundene Dienste: kein aktiver Dienst</string>
     <string name="policy_profile_section_exemption">Einfrier-Ausnahmen &amp; Aktiv-Halten</string>
-    <string name="policy_profile_white_title">Zur XMillet-Einfrier-Whitelist hinzufügen</string>
+    <string name="policy_profile_white_title">Zur VMillet-Einfrier-Whitelist hinzufügen</string>
     <string name="policy_profile_white_summary_dual">Fügt diese Dual-App-Instanz der Einfrier-Whitelist des Moduls hinzu und deaktiviert widersprüchliche Richtlinien; die paketweite System-Energiesparrichtlinie bleibt unverändert</string>
     <string name="policy_profile_white_summary">Diese App nie einfrieren (deaktiviert beim Einschalten „Messaging-App“ und „Zwangseinfrieren“ und setzt das System-Energiesparen auf „Keine Einschränkungen“)</string>
     <string name="policy_profile_message_title">Als Messaging-App festlegen</string>

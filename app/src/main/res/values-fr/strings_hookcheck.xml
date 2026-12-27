@@ -2,7 +2,7 @@
 <resources>
     <string name="hookcheck_sheet_title">Vérification de l\'environnement et des services</string>
     <string name="hookcheck_copy_results">Copier les résultats</string>
-    <string name="hookcheck_clip_label">Rapport de diagnostic XMillet</string>
+    <string name="hookcheck_clip_label">Rapport de diagnostic VMillet</string>
     <string name="hookcheck_toast_copied">Rapport de diagnostic complet copié</string>
     <string name="hookcheck_close">Fermer</string>
     <string name="hookcheck_button_hot_reload">Rechargement à chaud</string>
@@ -24,7 +24,7 @@
     <string name="hookcheck_empty_waiting">En attente du premier résultat…</string>
     <string name="hookcheck_empty_idle">Appuyez sur « Revérifier » pour commencer</string>
     <string name="hookcheck_suggestion_label">Conseil</string>
-    <string name="hookcheck_report_header">XMillet – vérification de l\'environnement et des services</string>
+    <string name="hookcheck_report_header">VMillet – vérification de l\'environnement et des services</string>
     <string name="hookcheck_report_target">Cible : %1$s</string>
     <string name="hookcheck_report_suggestion">Conseil : %1$s</string>
     <string name="hookcheck_overall_title_passed">Toutes les vérifications requises sont confirmées</string>
@@ -119,14 +119,14 @@
     <string name="hookcheck_conflict_handshake_suffix">" ; %1$s également détecté (signature typique d\'un module complémentaire de mise en sommeil)"</string>
     <string name="hookcheck_conflict_props_suggestion">Désinstallez d\'abord les modules Root qui modifient les propriétés, comme « Module complémentaire de mise en sommeil (lib_tombstone) ». Une désinstallation ou un redémarrage logiciel n\'efface pas les résidus persist.sys.* persistants : exécutez « %1$s » en Root (sans resetprop, faites setprop &lt;clé&gt; true pour chacune), puis redémarrez complètement l\'appareil</string>
     <string name="hookcheck_conflict_cfreezer_detail">Mise en sommeil tierce autonome (gel direct via cgroup) ; l\'activer en même temps que Millet officiel les met en concurrence pour le gel des processus</string>
-    <string name="hookcheck_conflict_cfreezer_suggestion">Avec XMillet, désactivez CFreezer dans LSPosed et désinstallez son module complémentaire</string>
+    <string name="hookcheck_conflict_cfreezer_suggestion">Avec VMillet, désactivez CFreezer dans LSPosed et désinstallez son module complémentaire</string>
     <string name="hookcheck_conflict_cirno_detail">Mise en sommeil tierce autonome (écrit directement cgroup.freeze) ; l\'activer en même temps que Millet officiel les met en concurrence pour le gel des processus</string>
-    <string name="hookcheck_conflict_cirno_suggestion">Avec XMillet, désactivez Cirno dans LSPosed et vérifiez qu\'aucun module complémentaire de mise en sommeil ne subsiste</string>
+    <string name="hookcheck_conflict_cirno_suggestion">Avec VMillet, désactivez Cirno dans LSPosed et vérifiez qu\'aucun module complémentaire de mise en sommeil ne subsiste</string>
     <string name="hookcheck_conflict_noactive_detail">Mise en sommeil tierce autonome (prend le contrôle via GreezeHook et gèle elle-même les processus) ; incompatible avec Millet officiel</string>
-    <string name="hookcheck_conflict_noactive_suggestion">Avec XMillet, désactivez NoActive dans LSPosed et vérifiez l\'absence de module complémentaire de mise en sommeil résiduel</string>
+    <string name="hookcheck_conflict_noactive_suggestion">Avec VMillet, désactivez NoActive dans LSPosed et vérifiez l\'absence de module complémentaire de mise en sommeil résiduel</string>
     <string name="hookcheck_conflict_freezeit_name">Freezeit</string>
     <string name="hookcheck_conflict_freezeit_detail">Contrôleur de mise en sommeil tiers autonome ; avec son démon de gel, il désactive et remplace Millet officiel</string>
-    <string name="hookcheck_conflict_freezeit_suggestion">Avec XMillet, désactivez ou désinstallez Freezeit et son module Root</string>
+    <string name="hookcheck_conflict_freezeit_suggestion">Avec VMillet, désactivez ou désinstallez Freezeit et son module Root</string>
     <string name="hookcheck_conflict_lib_tombstone_name">Module complémentaire de mise en sommeil (lib_tombstone)</string>
     <string name="hookcheck_conflict_lib_tombstone_detail">Force la désactivation de persist.sys.gz.enable / powmillet / brightmillet / freezebinder via resetprop au démarrage, ce qui arrête complètement Millet officiel</string>
     <string name="hookcheck_conflict_lib_tombstone_suggestion">Désinstallez ou désactivez ce module dans Magisk / KernelSU / APatch, puis redémarrez l\'appareil</string>
@@ -136,7 +136,7 @@
     <string name="hookcheck_conflict_frozen_root_name">Module Root FrozenVS</string>
     <string name="hookcheck_conflict_frozen_root_detail">Un démon natif autonome prend directement en charge le gel cgroup et désactive Millet officiel ; incompatible avec Millet officiel</string>
     <string name="hookcheck_conflict_frozen_root_suggestion">Désactivez ou désinstallez le module Frozen dans votre gestionnaire Root, puis redémarrez l\'appareil</string>
-    <string name="hookcheck_conflict_gms_doze_detail">Modifie de façon persistante la configuration de liste blanche Doze du système et deviceidle.xml, en conflit avec la gestion Doze en mémoire de XMillet</string>
+    <string name="hookcheck_conflict_gms_doze_detail">Modifie de façon persistante la configuration de liste blanche Doze du système et deviceidle.xml, en conflit avec la gestion Doze en mémoire de VMillet</string>
     <string name="hookcheck_conflict_gms_doze_suggestion">En cas de problème de veille profonde ou de notifications push, désactivez ce module puis redémarrez</string>
     <string name="hookcheck_conflict_detail_with_script_hits">%1$s ; propriétés désactivées dans les scripts : %2$s</string>
     <string name="hookcheck_conflict_title_with_id">%1$s [%2$s]</string>
@@ -145,7 +145,7 @@
     <string name="hookcheck_conflict_script_module_detail">Les scripts de démarrage ou le fichier de propriétés du module désactivent les interrupteurs de gel officiels : %1$s</string>
     <string name="hookcheck_conflict_script_module_suggestion">Désactivez ou désinstallez « %1$s » dans Magisk / KernelSU / APatch, puis redémarrez l\'appareil</string>
     <string name="hookcheck_conflict_unverified_lsposed_detail">Ce module de mise en sommeil LSPosed est installé, mais sans Root impossible de vérifier s\'il est désactivé dans LSPosed</string>
-    <string name="hookcheck_conflict_unverified_lsposed_suggestion">Ignorez ceci s\'il est déjà désactivé dans LSPosed sans module complémentaire résiduel ; sinon accordez le Root à XMillet dans votre gestionnaire Root et appuyez sur « Revérifier »</string>
+    <string name="hookcheck_conflict_unverified_lsposed_suggestion">Ignorez ceci s\'il est déjà désactivé dans LSPosed sans module complémentaire résiduel ; sinon accordez le Root à VMillet dans votre gestionnaire Root et appuyez sur « Revérifier »</string>
     <string name="hookcheck_gap_sys_binder">Binder system_server non établi</string>
     <string name="hookcheck_gap_sys_greeze_not_ready">Instance GreezeManagerService pas encore prête (greezeReady=false)</string>
     <string name="hookcheck_gap_sys_greeze_unconfirmed">Hooks clés Greeze non confirmés (greeze_reg=%1$s)</string>
@@ -158,11 +158,11 @@
     <string name="hookcheck_sys_detail_warning">SystemBinderService a établi un canal, mais l\'instance Greeze ou l\'enregistrement des hooks clés n\'est pas confirmé. Un Binder en ligne ne signifie pas que la chaîne de gel fonctionne.</string>
     <string name="hookcheck_sys_detail_failed_no_scope">XposedService indique que « system (Framework système) » n\'est pas coché dans la portée. Appuyez sur « Autoriser la portée » ci-dessous pour le cocher ; le framework système n\'est injecté qu\'au prochain redémarrage. Cette étape dépend de LSPosed, aucune autre action n\'est requise côté module.</string>
     <string name="hookcheck_sys_detail_failed_no_service">Connexion à XposedService impossible : vérifiez que LSPosed est activé, que le module n\'est pas désactivé et que le mode sans échec n\'est pas actif. Une fois activé, system_server est injecté au prochain démarrage.</string>
-    <string name="hookcheck_sys_detail_failed_not_injected">La portée inclut le framework système, mais l\'injection dans system_server n\'est pas terminée. Appuyez sur « Rechargement à chaud » ci-dessous pour réinstaller les hooks immédiatement (sans redémarrage) ; en cas d\'échec, consultez les erreurs d\'injection dans /data/system/XMillet/log.</string>
+    <string name="hookcheck_sys_detail_failed_not_injected">La portée inclut le framework système, mais l\'injection dans system_server n\'est pas terminée. Appuyez sur « Rechargement à chaud » ci-dessous pour réinstaller les hooks immédiatement (sans redémarrage) ; en cas d\'échec, consultez les erreurs d\'injection dans /data/system/VMillet/log.</string>
     <string name="hookcheck_sys_suggestion_grant_scope">Appuyez sur « Autoriser la portée » ci-dessous ; une fois cochée, LSPosed termine l\'injection au prochain redémarrage</string>
     <string name="hookcheck_sys_suggestion_enable">Vérifiez que LSPosed et le module sont tous deux activés</string>
     <string name="hookcheck_sys_suggestion_hot_reload">Appuyez sur « Rechargement à chaud » ci-dessous pour réinstaller les hooks system_server sans redémarrer</string>
-    <string name="hookcheck_sys_suggestion_check_log">Consultez la ligne « Résultat d\'installation des hooks » dans /data/system/XMillet/log pour repérer les hooks en échec</string>
+    <string name="hookcheck_sys_suggestion_check_log">Consultez la ligne « Résultat d\'installation des hooks » dans /data/system/VMillet/log pour repérer les hooks en échec</string>
     <string name="hookcheck_pk_target_no_hooks">com.miui.powerkeeper (aucun hook millet / KillProcessController sur cette version)</string>
     <string name="hookcheck_pk_target_caps_unreported">com.miui.powerkeeper (bits de capacité de l\'hôte non signalés)</string>
     <string name="hookcheck_gap_pk_no_system_server">system_server non connecté, impossible de recevoir la liaison PowerKeeper</string>
@@ -206,7 +206,7 @@
     <string name="hookcheck_coverage_detail_all_registered">. Tous les hooks signalés sont enregistrés ; leur comportement à l\'exécution n\'a pas été vérifié.</string>
     <string name="hookcheck_coverage_detail_incomplete">. Les registres des deux côtés sont incomplets, ont des nombres invalides ou aucun enregistrement valide : cela ne peut pas être considéré comme entièrement réussi.</string>
     <string name="hookcheck_coverage_summary">%1$s/%2$s hooks enregistrés</string>
-    <string name="hookcheck_coverage_suggestion_failed">Hooks avec erreurs d\'installation : %1$s ; copiez le rapport via le bouton en haut à gauche ou consultez /data/system/XMillet/log</string>
+    <string name="hookcheck_coverage_suggestion_failed">Hooks avec erreurs d\'installation : %1$s ; copiez le rapport via le bouton en haut à gauche ou consultez /data/system/VMillet/log</string>
     <string name="hookcheck_coverage_suggestion_incomplete">Vérifiez les registres d\'installation complets côté système et côté Batterie et performances (si l\'application vient d\'être installée, utilisez le rechargement à chaud ou arrêtez Batterie et performances pour reconnecter)</string>
     <string name="hookcheck_greeze_title">Service du pilote de mise en sommeil Greeze de Xiaomi</string>
     <string name="hookcheck_greeze_summary_passed">Handle et hooks enregistrés</string>

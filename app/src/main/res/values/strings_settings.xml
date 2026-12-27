@@ -82,7 +82,7 @@
     <string name="settings_update_failed">Check failed, tap to retry</string>
     <string name="settings_update_idle">Check GitHub Releases for a new version</string>
     <string name="settings_check_update">Check for updates</string>
-    <string name="settings_about_app">About XMillet</string>
+    <string name="settings_about_app">About VMillet</string>
     <string name="settings_share_backup_chooser">Share configuration backup</string>
     <string name="settings_toast_exported">Exported to Downloads: %1$s</string>
     <string name="settings_toast_export_failed">Export failed: %1$s</string>
@@ -92,7 +92,7 @@
     <string name="settings_export_downloads">Export to Downloads</string>
     <string name="settings_cleanup_residue_action">Clean up system residue (before uninstalling)</string>
     <string name="settings_cleanup_residue">Clean up system residue</string>
-    <string name="settings_cleanup_description">This removes the system-side /data/system/XMillet/ logs and statistics files, reclaims legacy freeze-exemption tracking keys, and lifts the current forced Doze state.</string>
+    <string name="settings_cleanup_description">This removes the system-side /data/system/VMillet/ logs and statistics files, reclaims legacy freeze-exemption tracking keys, and lifts the current forced Doze state.</string>
     <string name="settings_cleanup_revert_title">Restore system power-saving policies changed by this module</string>
     <string name="settings_cleanup_revert_none">No system power-saving policies changed by this module are currently recorded</string>
     <string name="settings_cleanup_only">Clean up only</string>
@@ -152,7 +152,7 @@
     <string name="settings_theme_tomb_sections">Tombstone stats sections</string>
     <string name="settings_theme_tomb_sections_shown">Showing %1$d/%2$d sections</string>
     <string name="settings_theme_launcher_icon">Show launcher icon</string>
-    <string name="settings_theme_launcher_icon_summary">When off, XMillet can be opened from the module settings in the LSPosed manager</string>
+    <string name="settings_theme_launcher_icon_summary">When off, VMillet can be opened from the module settings in the LSPosed manager</string>
     <string name="settings_theme_section_back">Back &amp; motion</string>
     <string name="settings_theme_predictive_back">Enable predictive back gesture support</string>
     <string name="settings_theme_predictive_back_summary">Use the system predictive back animation</string>

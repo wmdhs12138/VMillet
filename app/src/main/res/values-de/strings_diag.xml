@@ -97,8 +97,8 @@
     <string name="diag_frozen_mismatch_detail">Der offizielle Greeze vermerkt diese UID als eingefroren, doch der Prozess-Snapshot kann nicht eingefrorene Kindprozesse, ein kurzzeitiges Auftauen oder einen veralteten Stand enthalten.</string>
     <string name="diag_frozen_mismatch_suggestion">Auf dieser Seite auf „Prozessstatus aktualisieren“ tippen, um den Einfrierstatus jedes Prozesses erneut zu prüfen</string>
     <string name="diag_dual_app_disabled_title">„Einfrieren von Dual-Apps steuern“ ist aus</string>
-    <string name="diag_dual_app_disabled_detail">Das Ziel ist eine Dual-App-Instanz (Benutzer 999) und der Dual-App-Schalter von XMillet ist aus; offiziell werden Dual-App-UIDs standardmäßig nicht eingefroren.</string>
-    <string name="diag_dual_app_disabled_suggestion">„Einfrieren von Dual-Apps steuern“ in den XMillet-Einstellungen aktivieren</string>
+    <string name="diag_dual_app_disabled_detail">Das Ziel ist eine Dual-App-Instanz (Benutzer 999) und der Dual-App-Schalter von VMillet ist aus; offiziell werden Dual-App-UIDs standardmäßig nicht eingefroren.</string>
+    <string name="diag_dual_app_disabled_suggestion">„Einfrieren von Dual-Apps steuern“ in den VMillet-Einstellungen aktivieren</string>
     <string name="diag_gate_suggestion_white_list">Zum erneuten Einfrieren den Schalter „Einfrier-Whitelist“ auf dieser Seite ausschalten</string>
     <string name="diag_gate_suggestion_foreground_service">Um Apps mit Vordergrunddienst einzufrieren, „Bei Vordergrunddienst nicht einfrieren“ ausschalten oder „Zwangseinfrieren“ aktivieren</string>
     <string name="diag_gate_suggestion_low_latency_codec">Das Einfrieren wird nach Ende von Remote-Desktop, Cloud-Gaming oder Live-Videoanrufen automatisch fortgesetzt; die App wegwischen, um sofort Energie freizugeben</string>
@@ -106,7 +106,7 @@
     <string name="diag_gate_suggestion_autofill_session">Das Einfrieren wird automatisch fortgesetzt, sobald die aktuelle Autofill-, Passwortmanager- oder Passkey-Sitzung endet</string>
     <string name="diag_gate_suggestion_core_protect">Dies ist ein harter Schutz für zentrale Systeminteraktion; Einfrieren wird nicht empfohlen, um Hänger zu vermeiden</string>
     <string name="diag_gate_detail_low_latency_codec">Diese App hält einen Hardware-Videodecoder mit niedriger Latenz (%1$s). Ein Einfrieren jetzt könnte verhindern, dass der Mediendienst die CPU-Mindestfrequenzsperre freigibt, daher hat das Modul das Einfrieren aufgeschoben.</string>
-    <string name="diag_gate_detail_intercepted">XMillet hat eine Einfrieranfrage für diese App aktiv blockiert (Grund: %1$s).</string>
+    <string name="diag_gate_detail_intercepted">VMillet hat eine Einfrieranfrage für diese App aktiv blockiert (Grund: %1$s).</string>
     <string name="diag_gate_detail_network_transfer">Diese App steht unter dem Übertragungsschutz von „Download-Schutz“ oder in der Basis-Schonfrist; das Einfrieren wird aufgeschoben, um Hintergrund-Downloads nicht abzubrechen.</string>
     <string name="diag_gate_detail_autofill_session">Diese App ist an einer aktiven Autofill- oder Anmeldedaten-/Passkey-Sitzung beteiligt; das Einfrieren wird aufgeschoben, um Zeitüberschreitungen bei der Verifizierung zu vermeiden.</string>
     <string name="diag_gate_title">Einfrier-Sperre des Moduls: %1$s</string>
@@ -150,10 +150,10 @@
     <string name="diag_charging_detail">Beim Laden lockert die offizielle Richtlinie das Einfrieren oder löst ein Auftauen beim Einstecken aus.</string>
     <string name="diag_charging_suggestion">Damit Apps beim Laden eingefroren bleiben, in den Einstellungen „Vollständiges Auftauen beim Laden blockieren“ aktivieren</string>
     <string name="diag_recent_gate_title">Letzter Modulschutz: %1$s</string>
-    <string name="diag_recent_gate_detail">Die Einfrier-Sperre von XMillet hat kürzlich eine Einfrieranfrage für diese App blockiert (Grund: %1$s).</string>
-    <string name="diag_recent_gate_detail_source">Die Einfrier-Sperre von XMillet hat kürzlich eine Einfrieranfrage für diese App blockiert (Grund: %1$s) (Quelle: %2$s)</string>
-    <string name="diag_recent_gate_detail_age">Die Einfrier-Sperre von XMillet hat kürzlich eine Einfrieranfrage für diese App blockiert (Grund: %1$s) (%2$s)</string>
-    <string name="diag_recent_gate_detail_source_age">Die Einfrier-Sperre von XMillet hat kürzlich eine Einfrieranfrage für diese App blockiert (Grund: %1$s) (Quelle: %2$s · %3$s)</string>
+    <string name="diag_recent_gate_detail">Die Einfrier-Sperre von VMillet hat kürzlich eine Einfrieranfrage für diese App blockiert (Grund: %1$s).</string>
+    <string name="diag_recent_gate_detail_source">Die Einfrier-Sperre von VMillet hat kürzlich eine Einfrieranfrage für diese App blockiert (Grund: %1$s) (Quelle: %2$s)</string>
+    <string name="diag_recent_gate_detail_age">Die Einfrier-Sperre von VMillet hat kürzlich eine Einfrieranfrage für diese App blockiert (Grund: %1$s) (%2$s)</string>
+    <string name="diag_recent_gate_detail_source_age">Die Einfrier-Sperre von VMillet hat kürzlich eine Einfrieranfrage für diese App blockiert (Grund: %1$s) (Quelle: %2$s · %3$s)</string>
     <string name="diag_detail">%1$s</string>
     <string name="diag_detail_source">%1$s (Quelle: %2$s)</string>
     <string name="diag_detail_age">%1$s (%2$s)</string>

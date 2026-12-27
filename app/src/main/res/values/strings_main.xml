@@ -23,7 +23,7 @@
     <string name="main_cloud_frozen_short">Cloud no-freeze</string>
     <string name="main_cloud_launch_short">Cloud launch allow</string>
     <string name="main_shared_app">Shared app</string>
-    <string name="main_home_pk_ensure_no_service">Not connected to the XMillet system service. Check the LSPosed scope.</string>
+    <string name="main_home_pk_ensure_no_service">Not connected to the VMillet system service. Check the LSPosed scope.</string>
     <string name="main_home_pk_ensure_failed">Failed to enable or launch Battery &amp; performance. Check the system log.</string>
     <string name="main_home_pk_ensure_connected">Battery &amp; performance connected</string>
     <string name="main_home_pk_ensure_reenabled">Battery &amp; performance re-enabled and launch requested</string>
@@ -40,8 +40,8 @@
     <string name="main_home_warn_pk_scope_missing">The LSPosed scope does not include “Battery &amp; performance (com.miui.powerkeeper)”. Tap here to request the scope.</string>
     <string name="main_home_warn_pk_disabled">“Battery &amp; performance (PowerKeeper)” is disabled, so the module cannot inject its PowerKeeper-side hooks. Tap here to have the system service re-enable and launch it.</string>
     <string name="main_home_warn_pk_not_connected">“Battery &amp; performance (PowerKeeper)” is not connected to the system service yet. Tap here to try launching it, or restart the Battery &amp; performance process or turn the screen off and on once to wait for the two-way handshake.</string>
-    <string name="main_home_warn_service_not_connected">XMillet system service is not connected. Make sure XMillet is enabled in LSPosed (scope: System Framework + Battery &amp; performance) and reboot.</string>
-    <string name="main_home_about">About XMillet</string>
+    <string name="main_home_warn_service_not_connected">VMillet system service is not connected. Enable VMillet and the System Framework (system) scope in LSPosed, then restart.</string>
+    <string name="main_home_about">About VMillet</string>
     <string name="main_home_status_working">Working</string>
     <string name="main_home_status_inactive">Not active</string>
     <string name="main_home_status_service_disconnected">Service not connected</string>

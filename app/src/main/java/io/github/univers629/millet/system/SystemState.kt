@@ -54,6 +54,17 @@ object SystemState {
     @Volatile
     var deviceIdleController: Any? = null
 
+    /** 绑定 vivo FreezerManager 单例：置就绪并复用 greezeService 槽位保存句柄。 */
+    fun onVivoFreezerManager(mgr: Any?) {
+        if (mgr == null) return
+        VivoFreezer.attach(mgr)
+        greezeService = mgr
+        if (!isGreezeReady) {
+            isGreezeReady = true
+            Logger.alwaysWarn("vivo FreezerManager 已就绪: ${mgr.javaClass.name}")
+        }
+    }
+
     private val lastToFrontPackageRef = AtomicReference("")
 
     /** S20 记录最近一次因 toFront/Activity Start 解冻的应用包名（用于配合 screen on 例外放行） */
@@ -218,24 +229,10 @@ object SystemState {
      */
     fun isUidGreezeForegroundForThaw(uid: Int): Boolean {
         if (uid < 10000) return false
-        val greeze = greezeService ?: return false
-        val clazz = greeze.javaClass
-        val fields = greezeForegroundFields?.takeIf { it.owner === clazz } ?: GreezeForegroundFields(
-            owner = clazz,
-            screenOn = XReflect.findFieldOrNull(clazz, "mScreenOnOff")
-                ?: XReflect.findFieldOrNull(clazz, "mScreenOn"),
-            topAppUid = XReflect.findFieldOrNull(clazz, "mTopAppUid"),
-            launchingAppUid = XReflect.findFieldOrNull(clazz, "mLaunchingAppUid"),
-        ).also { greezeForegroundFields = it }
-        val isScreenOn = runCatching { fields.screenOn?.getBoolean(greeze) }.getOrNull()
-        val topAppUid = runCatching { fields.topAppUid?.getInt(greeze) }.getOrNull() ?: -1
-        val launchingAppUid = runCatching { fields.launchingAppUid?.getInt(greeze) }.getOrNull() ?: -1
-        return isGreezeForegroundUid(
-            uid = uid,
-            screenOn = isScreenOn,
-            topAppUid = topAppUid,
-            launchingAppUid = launchingAppUid,
-        )
+        if (ForegroundState.isScreenOff) return false
+        if (VivoFreezer.isUidForeground(uid)) return true
+        val packages = getPackagesForUid(uid)
+        return packages.any { ForegroundState.isForeground(it) == true }
     }
 
     private class LaunchModeMethodHolder(
@@ -343,52 +340,20 @@ object SystemState {
      * 热路径优先走 LibXposed API 102 `Invoker.Type.ORIGIN` 缓存调用器。
      */
     fun isUidFrozen(uid: Int): Boolean {
-        val service = greezeService ?: return false
-        return try {
-            val cached = isUidFrozenMethod
-            val method = if (cached != null && cached.declaringClass.isInstance(service)) {
-                cached
-            } else {
-                XReflect.findMethodExact(service.javaClass, "isUidFrozen", Int::class.javaPrimitiveType!!)
-                    .also { isUidFrozenMethod = it }
-            }
-            (io.github.univers629.millet.core.ModernInvokerCache.invokeOrigin(method, service, uid) as? Boolean) ?: false
-        } catch (t: Throwable) {
-            Logger.error("call isUidFrozen($uid) failed", t)
-            false
-        }
+        return VivoFreezer.isUidFrozen(uid)
     }
 
     /**
      * 获取当前所有已冻结的 uid 原始整型数组。
      */
     fun getFrozenUidsArray(): IntArray {
-        val service = greezeService ?: return IntArray(0)
-        return try {
-            val raw = XReflect.callMethod(service, "getFrozenUids", 9999)
-            when (raw) {
-                is IntArray -> raw
-                is Collection<*> -> raw.mapNotNull { it as? Int }.toIntArray()
-                else -> IntArray(0)
-            }
-        } catch (_: Throwable) {
-            IntArray(0)
-        }
+        return VivoFreezer.getFrozenUidsArray()
     }
 
     /** 查询失败或返回类型不兼容时返回 null，成功时保留合法空数组。 */
     fun getFrozenUidsArrayOrNull(): IntArray? {
-        val service = greezeService ?: return null
-        return try {
-            val raw = XReflect.callMethod(service, "getFrozenUids", 9999)
-            when (raw) {
-                is IntArray -> raw
-                is Collection<*> -> raw.map { it as? Int ?: return null }.toIntArray()
-                else -> null
-            }
-        } catch (_: Throwable) {
-            null
-        }
+        if (!isGreezeReady || VivoFreezer.manager == null) return null
+        return VivoFreezer.getFrozenUidsArray()
     }
 
     /**
@@ -396,16 +361,19 @@ object SystemState {
      * @return 触发解冻的 UID 数量
      */
     fun thawAllFrozenUids(): Int {
-        val service = greezeService ?: return 0
+        if (!isGreezeReady || VivoFreezer.manager == null) return 0
         val uids = getFrozenUidsArray()
         if (uids.isEmpty()) return 0
         return FreezeStatsRecorder.withModuleBatch(uids.toList()) { accepted ->
             var count = 0
             for (uid in uids) {
                 try {
-                    val result = XReflect.callMethod(service, "thawUid", uid, 1000, "toFrontActivity")
-                    if (result == true) accepted.add(uid)
-                    count++
+                    val pkg = getPackagesForUidBlocking(uid).firstOrNull()
+                        ?: getPackageNameForUid(uid) ?: continue
+                    if (VivoFreezer.thawUid(uid, pkg, "toFrontActivity")) {
+                        accepted.add(uid)
+                        count++
+                    }
                 } catch (_: Throwable) {
                 }
             }
@@ -420,8 +388,7 @@ object SystemState {
      * 已停留在 cgroup freezer 中的进程（含同 cgroup 子进程）不会自动解冻；在此主动补解冻。
      */
     fun thawWhitelistedFrozenUids(whiteAppSet: Set<String>): Int {
-        if (!isGreezeReady || whiteAppSet.isEmpty()) return 0
-        val service = greezeService ?: return 0
+        if (!isGreezeReady || whiteAppSet.isEmpty() || VivoFreezer.manager == null) return 0
         val frozenUids = getFrozenUidsArray()
         if (frozenUids.isEmpty()) return 0
         val targets = ArrayList<Int>()
@@ -437,8 +404,9 @@ object SystemState {
             var count = 0
             for (uid in targets) {
                 try {
-                    val result = XReflect.callMethod(service, "thawUid", uid, 1000, "XMillet white list")
-                    if (result == true) {
+                    val pkg = getPackagesForUidBlocking(uid).firstOrNull()
+                        ?: getPackageNameForUid(uid) ?: continue
+                    if (VivoFreezer.thawUid(uid, pkg, "XMillet white list")) {
                         accepted.add(uid)
                         count++
                     }
@@ -565,17 +533,7 @@ object SystemState {
      * 该方法仅存在于 AurogonImmobulusMode，不可在 GreezeManagerService 上调用。
      */
     fun checkAppFgService(uid: Int): Boolean {
-        val aurogon = aurogonService
-        if (aurogon == null) {
-            Logger.error("判断fgs: aurogonService instance is null")
-            return false
-        }
-        return try {
-            (XReflect.callMethod(aurogon, "checkAppFgService", uid) as? Boolean) ?: false
-        } catch (t: Throwable) {
-            Logger.error("call checkAppFgService($uid) failed", t)
-            false
-        }
+        return VivoFreezer.hasForegroundService(uid)
     }
 
     /**
@@ -585,14 +543,21 @@ object SystemState {
      * 低版本 ROM 无此方法时返回 false。
      */
     fun isForegroundBinderBound(uid: Int): Boolean {
-        if (!AppUidUtils.isManagedAppUid(uid)) return false
-        val service = greezeService ?: return false
-        if (!RomCapabilities.hasMethod(service.javaClass, "isInFgBinderApp")) return false
-        return try {
-            (XReflect.callMethod(service, "isInFgBinderApp", uid) as? Boolean) ?: false
-        } catch (_: Throwable) {
-            false
-        }
+        // vivo 冻结器不暴露 BInder 关联查询；返回 false 保持保守策略（不因未知而放行）。
+        return false
+    }
+
+    /**
+     * 由模块主动解冻单个 UID（使用 vivo FreezerManager 的 SUPERVISOR forceThaw 权限）。
+     * 只能在非冻结器持锁的路径（后台线程 / IPC）调用。
+     */
+    fun thawFrozenUid(uid: Int, reason: String, pkgHint: String? = null): Boolean {
+        if (!isGreezeReady || VivoFreezer.manager == null) return false
+        val pkg = pkgHint?.takeIf { it.isNotEmpty() }
+            ?: getPackagesForUidBlocking(uid).firstOrNull()
+            ?: getPackageNameForUid(uid)
+            ?: return false
+        return VivoFreezer.thawUid(uid, pkg, reason)
     }
 
     private const val LIVE_WALLPAPER_CACHE_TTL_MS = 60_000L
@@ -1287,7 +1252,7 @@ object SystemState {
      *
      * @return true 表示至少拿回了 greeze 句柄
      */
-    fun reacquireFrameworkServices(): Boolean {
+    fun reacquireFrameworkServices(loader: ClassLoader? = null): Boolean {
         if (amsInstance == null) {
             amsInstance = resolveSystemService("activity")
                 ?: runCatching {
@@ -1296,31 +1261,20 @@ object SystemState {
                         .invoke(null)
                 }.getOrNull()
         }
-        if (greezeService == null) {
-            greezeService = resolveSystemService("greezer")
-        }
-        val greeze = greezeService ?: run {
-            isGreezeReady = false
-            return false
-        }
-        isGreezeReady = true
-        if (aurogonService == null) {
-            aurogonService = findInstanceOfType(greeze, CLASS_AUROGON_MODE)
-        }
         if (deviceIdleController == null) {
             deviceIdleController = unwrapServiceImplementation(
                 resolveSystemService("deviceidle") ?: resolveSystemService("device_idle"),
                 CLASS_DEVICE_IDLE_CONTROLLER,
             )
         }
-        aurogonService?.let { aurogon ->
-            hasAurogonIsUidValid = io.github.univers629.millet.core.RomCapabilities.hasMethod(
-                CLASS_AUROGON_MODE,
-                "isUidValid",
-                aurogon.javaClass.classLoader
-            )
-            syncDualAppSupportToAurogon(io.github.univers629.millet.core.PrefReader.systemPrefs.freezeDualApp)
+        val mgr = VivoFreezer.manager ?: VivoFreezer.acquire(
+            loader ?: greezeService?.javaClass?.classLoader ?: VivoFreezer.managerClassLoader
+        )
+        if (mgr == null) {
+            isGreezeReady = false
+            return false
         }
+        onVivoFreezerManager(mgr)
         ForegroundState.start(systemContext)
         return true
     }
@@ -1429,14 +1383,7 @@ object SystemState {
     }
 
     fun isGreezeScreenOff(greezeObj: Any): Boolean? {
-        val clazz = greezeObj.javaClass
-        return when {
-            io.github.univers629.millet.core.RomCapabilities.hasField(clazz, "mScreenOnOff") ->
-                runCatching { !XReflect.findField(clazz, "mScreenOnOff").getBoolean(greezeObj) }.getOrNull()
-            io.github.univers629.millet.core.RomCapabilities.hasField(clazz, "mScreenOn") ->
-                runCatching { !XReflect.findField(clazz, "mScreenOn").getBoolean(greezeObj) }.getOrNull()
-            else -> null
-        }
+        return ForegroundState.isScreenOff
     }
 
     @Suppress("UNCHECKED_CAST")

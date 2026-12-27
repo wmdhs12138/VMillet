@@ -82,7 +82,7 @@
     <string name="settings_update_failed">Échec de la vérification, appuyez pour réessayer</string>
     <string name="settings_update_idle">Rechercher une nouvelle version sur GitHub Releases</string>
     <string name="settings_check_update">Rechercher des mises à jour</string>
-    <string name="settings_about_app">À propos de XMillet</string>
+    <string name="settings_about_app">À propos de VMillet</string>
     <string name="settings_share_backup_chooser">Partager la sauvegarde de la configuration</string>
     <string name="settings_toast_exported">Exporté dans Téléchargements : %1$s</string>
     <string name="settings_toast_export_failed">Échec de l\'exportation : %1$s</string>
@@ -92,7 +92,7 @@
     <string name="settings_export_downloads">Exporter dans Téléchargements</string>
     <string name="settings_cleanup_residue_action">Nettoyer les résidus système (avant désinstallation)</string>
     <string name="settings_cleanup_residue">Nettoyer les résidus système</string>
-    <string name="settings_cleanup_description">Cette opération supprime les journaux et fichiers de statistiques côté système dans /data/system/XMillet/, récupère les anciennes clés de suivi d\'exemption de gel et lève l\'état Doze forcé actuel.</string>
+    <string name="settings_cleanup_description">Cette opération supprime les journaux et fichiers de statistiques côté système dans /data/system/VMillet/, récupère les anciennes clés de suivi d\'exemption de gel et lève l\'état Doze forcé actuel.</string>
     <string name="settings_cleanup_revert_title">Restaurer les stratégies d\'économie d\'énergie modifiées par ce module</string>
     <string name="settings_cleanup_revert_none">Aucune stratégie d\'économie d\'énergie modifiée par ce module n\'est actuellement enregistrée</string>
     <string name="settings_cleanup_only">Nettoyer uniquement</string>
@@ -152,7 +152,7 @@
     <string name="settings_theme_tomb_sections">Sections des statistiques de mise en sommeil</string>
     <string name="settings_theme_tomb_sections_shown">%1$d/%2$d sections affichées</string>
     <string name="settings_theme_launcher_icon">Afficher l\'icône du lanceur</string>
-    <string name="settings_theme_launcher_icon_summary">Une fois désactivé, XMillet peut être ouvert depuis les paramètres du module dans le gestionnaire LSPosed</string>
+    <string name="settings_theme_launcher_icon_summary">Une fois désactivé, VMillet peut être ouvert depuis les paramètres du module dans le gestionnaire LSPosed</string>
     <string name="settings_theme_section_back">Retour et animations</string>
     <string name="settings_theme_predictive_back">Activer la prise en charge du geste de retour prédictif</string>
     <string name="settings_theme_predictive_back_summary">Utilise l\'animation de retour prédictif du système</string>

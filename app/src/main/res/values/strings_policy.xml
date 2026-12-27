@@ -75,7 +75,7 @@
     <string name="policy_profile_proc_uptime_wchan">Uptime: %1$s · Kernel wait channel: %2$s</string>
     <string name="policy_profile_services_none">Bound services: no active service</string>
     <string name="policy_profile_section_exemption">Freeze exemptions &amp; keep-alive</string>
-    <string name="policy_profile_white_title">Add to XMillet freeze whitelist</string>
+    <string name="policy_profile_white_title">Add to VMillet freeze whitelist</string>
     <string name="policy_profile_white_summary_dual">Adds this dual-app instance to the module\'s freeze whitelist and turns off conflicting policies; the package-level system battery saver policy is not changed</string>
     <string name="policy_profile_white_summary">Never freeze this app (turning it on disables Messaging app and Force freeze, and sets the system battery saver to No restrictions)</string>
     <string name="policy_profile_message_title">Set as messaging app</string>

@@ -17,7 +17,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.XMillet">
+        android:theme="@style/Theme.VMillet">
 
         <!-- 模块设置入口：LSPosed 管理器按 MAIN + MODULE_SETTINGS 解析，
              因此这里必须同时声明 MAIN，否则隐藏桌面图标后管理器里就没有入口 -->
@@ -25,7 +25,7 @@
             android:name=".ui.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.XMillet">
+            android:theme="@style/Theme.VMillet">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />

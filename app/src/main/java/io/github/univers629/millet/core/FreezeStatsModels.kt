@@ -211,7 +211,9 @@ object FreezeReasonClassifier {
 
     fun isSyncBinderThawReason(reason: String): Boolean {
         val norm = normalizeReason(reason)
-        return norm.startsWith("sync binder") || norm.startsWith("check binder")
+        return norm.startsWith("sync binder") ||
+            norm.startsWith("check binder") ||
+            norm.startsWith("executing sync binder")
     }
 
     fun isAllowedThawReason(reason: String): Boolean {
@@ -282,7 +284,9 @@ object FreezeReasonClassifier {
     }
 
     private fun isSyncBinderNormalized(norm: String): Boolean =
-        norm.startsWith("sync binder") || norm.startsWith("check binder")
+        norm.startsWith("sync binder") ||
+            norm.startsWith("check binder") ||
+            norm.startsWith("executing sync binder")
 
     private fun isToFrontNormalized(norm: String): Boolean =
         norm.contains("tofront") ||

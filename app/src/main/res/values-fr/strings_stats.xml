@@ -183,7 +183,7 @@
     <string name="stats_search_no_match">Aucune appli correspondante</string>
     <string name="stats_search_rank">Rechercher dans le classement</string>
     <string name="stats_section_doze">Attribution du sommeil profond</string>
-    <string name="stats_section_intervention">Interventions XMillet</string>
+    <string name="stats_section_intervention">Interventions VMillet</string>
     <string name="stats_section_native_records">Enregistrements système</string>
     <string name="stats_section_rank">Classement des applis</string>
     <string name="stats_section_recent">Enregistrements système récents</string>

@@ -97,8 +97,8 @@
     <string name="diag_frozen_mismatch_detail">Official Greeze records this UID as frozen, but the process snapshot may contain unfrozen child processes, a momentary unfreeze, or a stale snapshot.</string>
     <string name="diag_frozen_mismatch_suggestion">Tap “Refresh process status” on this page to re-check each process’s freeze state</string>
     <string name="diag_dual_app_disabled_title">“Control dual app freezing” is off</string>
-    <string name="diag_dual_app_disabled_detail">The target is a dual app instance (user 999) and XMillet’s dual app freezing switch is off; officially, dual app UIDs are not frozen by default.</string>
-    <string name="diag_dual_app_disabled_suggestion">Enable “Control dual app freezing” in XMillet Settings</string>
+    <string name="diag_dual_app_disabled_detail">The target is a dual app instance (user 999) and VMillet’s dual app freezing switch is off; officially, dual app UIDs are not frozen by default.</string>
+    <string name="diag_dual_app_disabled_suggestion">Enable “Control dual app freezing” in VMillet Settings</string>
     <string name="diag_gate_suggestion_white_list">To resume freezing, turn off the “Freeze whitelist” switch on this page</string>
     <string name="diag_gate_suggestion_foreground_service">To freeze apps with foreground services, turn off “Don’t freeze with foreground service” or enable “Force freeze”</string>
     <string name="diag_gate_suggestion_low_latency_codec">Freezing resumes automatically after remote desktop, cloud gaming or live video calls end; swipe the app away to release power right away</string>
@@ -106,7 +106,7 @@
     <string name="diag_gate_suggestion_autofill_session">Freezing resumes automatically once the current autofill, password manager or passkey session ends</string>
     <string name="diag_gate_suggestion_core_protect">This is a hard protection for core system interaction; freezing is not recommended to avoid freezes</string>
     <string name="diag_gate_detail_low_latency_codec">This app is holding a low-latency hardware video decoder (%1$s). Freezing it now could keep the media service from releasing the CPU minimum frequency lock, so the module has postponed freezing.</string>
-    <string name="diag_gate_detail_intercepted">XMillet actively blocked a freeze request for this app (reason: %1$s).</string>
+    <string name="diag_gate_detail_intercepted">VMillet actively blocked a freeze request for this app (reason: %1$s).</string>
     <string name="diag_gate_detail_network_transfer">This app is under “On-demand download protection” transfer protection or within the baseline grace window; freezing is postponed to avoid breaking background downloads.</string>
     <string name="diag_gate_detail_autofill_session">This app is taking part in an active autofill or credential/passkey session; freezing is postponed to avoid verification timeouts.</string>
     <string name="diag_gate_title">Module freeze gate protection: %1$s</string>
@@ -150,10 +150,10 @@
     <string name="diag_charging_detail">The official policy relaxes freezing or triggers plug-in unfreeze while charging.</string>
     <string name="diag_charging_suggestion">To keep apps frozen while charging, enable “Block full unfreeze on plug-in” in Settings</string>
     <string name="diag_recent_gate_title">Latest module protection: %1$s</string>
-    <string name="diag_recent_gate_detail">XMillet’s freeze gate recently blocked a freeze request for this app (reason: %1$s).</string>
-    <string name="diag_recent_gate_detail_source">XMillet’s freeze gate recently blocked a freeze request for this app (reason: %1$s) (source: %2$s)</string>
-    <string name="diag_recent_gate_detail_age">XMillet’s freeze gate recently blocked a freeze request for this app (reason: %1$s) (%2$s)</string>
-    <string name="diag_recent_gate_detail_source_age">XMillet’s freeze gate recently blocked a freeze request for this app (reason: %1$s) (source: %2$s · %3$s)</string>
+    <string name="diag_recent_gate_detail">VMillet’s freeze gate recently blocked a freeze request for this app (reason: %1$s).</string>
+    <string name="diag_recent_gate_detail_source">VMillet’s freeze gate recently blocked a freeze request for this app (reason: %1$s) (source: %2$s)</string>
+    <string name="diag_recent_gate_detail_age">VMillet’s freeze gate recently blocked a freeze request for this app (reason: %1$s) (%2$s)</string>
+    <string name="diag_recent_gate_detail_source_age">VMillet’s freeze gate recently blocked a freeze request for this app (reason: %1$s) (source: %2$s · %3$s)</string>
     <string name="diag_detail">%1$s</string>
     <string name="diag_detail_source">%1$s (source: %2$s)</string>
     <string name="diag_detail_age">%1$s (%2$s)</string>

@@ -2162,10 +2162,7 @@ object FreezeStatsRecorder {
         enabledProvider = { PrefReader.systemPrefs.freezeStats },
         packageResolver = { uid -> SystemState.getUniquePackageNameForStatsUid(uid) },
         frozenUidsProvider = {
-            val service = SystemState.greezeService
-            if (SystemState.isGreezeReady && service != null &&
-                RomCapabilities.hasMethod(service.javaClass.name, "getFrozenUids", service.javaClass.classLoader)
-            ) {
+            if (SystemState.isGreezeReady && VivoFreezer.manager != null) {
                 SystemState.getFrozenUidsArrayOrNull()?.toHashSet()
             } else {
                 null

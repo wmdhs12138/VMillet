@@ -23,7 +23,7 @@
     <string name="main_cloud_frozen_short">Cloud: nicht einfrieren</string>
     <string name="main_cloud_launch_short">Cloud: Start erlaubt</string>
     <string name="main_shared_app">Geteilte App</string>
-    <string name="main_home_pk_ensure_no_service">Keine Verbindung zum XMillet-Systemdienst. LSPosed-Bereich prüfen.</string>
+    <string name="main_home_pk_ensure_no_service">Keine Verbindung zum VMillet-Systemdienst. LSPosed-Bereich prüfen.</string>
     <string name="main_home_pk_ensure_failed">„Akku und Leistung“ konnte nicht aktiviert oder gestartet werden. Systemprotokoll prüfen.</string>
     <string name="main_home_pk_ensure_connected">„Akku und Leistung“ verbunden</string>
     <string name="main_home_pk_ensure_reenabled">„Akku und Leistung“ wieder aktiviert und Start angefordert</string>
@@ -40,8 +40,8 @@
     <string name="main_home_warn_pk_scope_missing">Der LSPosed-Bereich enthält „Akku und Leistung (com.miui.powerkeeper)“ nicht. Hier tippen, um den Bereich anzufordern.</string>
     <string name="main_home_warn_pk_disabled">„Akku und Leistung (PowerKeeper)“ ist deaktiviert, daher kann das Modul seine PowerKeeper-Hooks nicht einschleusen. Hier tippen, damit der Systemdienst die App wieder aktiviert und startet.</string>
     <string name="main_home_warn_pk_not_connected">„Akku und Leistung (PowerKeeper)“ ist noch nicht mit dem Systemdienst verbunden. Hier tippen, um den Start zu versuchen, oder den „Akku und Leistung“-Prozess neu starten bzw. den Bildschirm einmal aus- und wieder anschalten und auf den beidseitigen Handshake warten.</string>
-    <string name="main_home_warn_service_not_connected">Der XMillet-Systemdienst ist nicht verbunden. XMillet in LSPosed aktivieren (Bereich: Systemframework + „Akku und Leistung“) und neu starten.</string>
-    <string name="main_home_about">Über XMillet</string>
+    <string name="main_home_warn_service_not_connected">Der VMillet-Systemdienst ist nicht verbunden. VMillet in LSPosed aktivieren (Bereich: Systemframework + „Akku und Leistung“) und neu starten.</string>
+    <string name="main_home_about">Über VMillet</string>
     <string name="main_home_status_working">Aktiv</string>
     <string name="main_home_status_inactive">Nicht aktiv</string>
     <string name="main_home_status_service_disconnected">Dienst nicht verbunden</string>

@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "XMillet"
+rootProject.name = "VMillet"
 include(":app")

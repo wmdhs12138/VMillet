@@ -183,7 +183,7 @@
     <string name="stats_search_no_match">未找到匹配的应用</string>
     <string name="stats_search_rank">搜索应用排行</string>
     <string name="stats_section_doze">深睡归因</string>
-    <string name="stats_section_intervention">XMillet 干预</string>
+    <string name="stats_section_intervention">VMillet 干预</string>
     <string name="stats_section_native_records">系统记录</string>
     <string name="stats_section_rank">应用排行</string>
     <string name="stats_section_recent">最近系统记录</string>

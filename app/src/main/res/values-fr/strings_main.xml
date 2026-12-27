@@ -23,7 +23,7 @@
     <string name="main_cloud_frozen_short">Anti-gel cloud</string>
     <string name="main_cloud_launch_short">Lancement cloud</string>
     <string name="main_shared_app">Appli partagée</string>
-    <string name="main_home_pk_ensure_no_service">Non connecté au service système XMillet. Vérifiez la portée LSPosed.</string>
+    <string name="main_home_pk_ensure_no_service">Non connecté au service système VMillet. Vérifiez la portée LSPosed.</string>
     <string name="main_home_pk_ensure_failed">Échec de l\'activation ou du lancement de « Batterie et performances ». Consultez le journal système.</string>
     <string name="main_home_pk_ensure_connected">« Batterie et performances » connecté</string>
     <string name="main_home_pk_ensure_reenabled">« Batterie et performances » réactivé, lancement demandé</string>
@@ -40,8 +40,8 @@
     <string name="main_home_warn_pk_scope_missing">La portée LSPosed n\'inclut pas « Batterie et performances (com.miui.powerkeeper) ». Touchez ici pour demander la portée.</string>
     <string name="main_home_warn_pk_disabled">« Batterie et performances (PowerKeeper) » est désactivé : le module ne peut pas injecter ses hooks côté PowerKeeper. Touchez ici pour que le service système le réactive et le lance.</string>
     <string name="main_home_warn_pk_not_connected">« Batterie et performances (PowerKeeper) » n\'est pas encore connecté au service système. Touchez ici pour tenter de le lancer, ou redémarrez le processus « Batterie et performances » ou éteignez puis rallumez l\'écran une fois pour attendre la liaison bidirectionnelle.</string>
-    <string name="main_home_warn_service_not_connected">Le service système XMillet n\'est pas connecté. Vérifiez que XMillet est activé dans LSPosed (portée : Framework système + Batterie et performances) puis redémarrez.</string>
-    <string name="main_home_about">À propos de XMillet</string>
+    <string name="main_home_warn_service_not_connected">Le service système VMillet n\'est pas connecté. Vérifiez que VMillet est activé dans LSPosed (portée : Framework système + Batterie et performances) puis redémarrez.</string>
+    <string name="main_home_about">À propos de VMillet</string>
     <string name="main_home_status_working">Fonctionnel</string>
     <string name="main_home_status_inactive">Inactif</string>
     <string name="main_home_status_service_disconnected">Service non connecté</string>

@@ -68,6 +68,10 @@ object MessageAppNetworkWake {
     @Volatile
     private var hotReloading: Boolean = false
 
+    /** 本机是否是 XMillet 原本适配的小米 Greeze 宿主（vivo 上返回 false）。 */
+    private fun isMiuiGreezeHost(): Boolean =
+        SystemState.greezeService?.javaClass?.name == "com.miui.server.greeze.GreezeManagerService"
+
     @Volatile
     private var lastErrorLogAt: Long = 0L
 
@@ -102,7 +106,7 @@ object MessageAppNetworkWake {
     }
 
     private fun rearmNow(targets: List<Int>) {
-        if (hotReloading || targets.isEmpty()) return
+        if (hotReloading || targets.isEmpty() || !isMiuiGreezeHost()) return
         val greeze = SystemState.greezeService ?: return
         if (!SystemState.isGreezeReady) return
         val addTarget = resolveAddMethod(greeze) ?: return
@@ -171,6 +175,7 @@ object MessageAppNetworkWake {
             freezeDualApp = prefs.freezeDualApp,
             uids = desired,
         )
+        if (!isMiuiGreezeHost()) return
         val greeze = SystemState.greezeService ?: return
         if (!SystemState.isGreezeReady) return
         val addTarget = resolveAddMethod(greeze) ?: return

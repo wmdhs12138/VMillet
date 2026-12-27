@@ -2,7 +2,7 @@
 <resources>
     <string name="hookcheck_sheet_title">Environment &amp; service check</string>
     <string name="hookcheck_copy_results">Copy check results</string>
-    <string name="hookcheck_clip_label">XMillet diagnostic report</string>
+    <string name="hookcheck_clip_label">VMillet diagnostic report</string>
     <string name="hookcheck_toast_copied">Full diagnostic report copied</string>
     <string name="hookcheck_close">Close</string>
     <string name="hookcheck_button_hot_reload">Hot reload</string>
@@ -24,7 +24,7 @@
     <string name="hookcheck_empty_waiting">Waiting for the first check result…</string>
     <string name="hookcheck_empty_idle">Tap “Check again” to start</string>
     <string name="hookcheck_suggestion_label">Tip</string>
-    <string name="hookcheck_report_header">XMillet environment &amp; service check</string>
+    <string name="hookcheck_report_header">VMillet environment &amp; service check</string>
     <string name="hookcheck_report_target">Target: %1$s</string>
     <string name="hookcheck_report_suggestion">Tip: %1$s</string>
     <string name="hookcheck_overall_title_passed">All required checks confirmed</string>
@@ -119,14 +119,14 @@
     <string name="hookcheck_conflict_handshake_suffix">; %1$s also detected (typical tombstone add-on module rewrite)</string>
     <string name="hookcheck_conflict_props_suggestion">First uninstall Root modules that modify properties, such as “Tombstone add-on module (lib_tombstone)”. Uninstalling or a soft reboot does not clear persisted persist.sys.* leftovers: run “%1$s” as Root (without resetprop, run setprop &lt;key&gt; true for each one), then fully reboot the device</string>
     <string name="hookcheck_conflict_cfreezer_detail">Third-party standalone tombstone (freezes directly via cgroup); running it alongside official Millet makes them compete for process freeze control</string>
-    <string name="hookcheck_conflict_cfreezer_suggestion">When using XMillet, disable CFreezer in LSPosed and uninstall its add-on module</string>
+    <string name="hookcheck_conflict_cfreezer_suggestion">When using VMillet, disable CFreezer in LSPosed and uninstall its add-on module</string>
     <string name="hookcheck_conflict_cirno_detail">Third-party standalone tombstone (writes cgroup.freeze directly); running it alongside official Millet makes them compete for process freeze control</string>
-    <string name="hookcheck_conflict_cirno_suggestion">When using XMillet, disable Cirno in LSPosed and make sure no tombstone add-on module remains</string>
+    <string name="hookcheck_conflict_cirno_suggestion">When using VMillet, disable Cirno in LSPosed and make sure no tombstone add-on module remains</string>
     <string name="hookcheck_conflict_noactive_detail">Third-party standalone tombstone (takes over via GreezeHook and freezes processes itself); mutually exclusive with official Millet</string>
-    <string name="hookcheck_conflict_noactive_suggestion">When using XMillet, disable NoActive in LSPosed and check for leftover tombstone add-on modules</string>
+    <string name="hookcheck_conflict_noactive_suggestion">When using VMillet, disable NoActive in LSPosed and check for leftover tombstone add-on modules</string>
     <string name="hookcheck_conflict_freezeit_name">Freezeit</string>
     <string name="hookcheck_conflict_freezeit_detail">Third-party standalone tombstone controller; together with its freeze daemon it disables and replaces official Millet</string>
-    <string name="hookcheck_conflict_freezeit_suggestion">When using XMillet, disable or uninstall Freezeit and its Root module</string>
+    <string name="hookcheck_conflict_freezeit_suggestion">When using VMillet, disable or uninstall Freezeit and its Root module</string>
     <string name="hookcheck_conflict_lib_tombstone_name">Tombstone add-on module (lib_tombstone)</string>
     <string name="hookcheck_conflict_lib_tombstone_detail">Forces persist.sys.gz.enable / powmillet / brightmillet / freezebinder off via resetprop at boot, completely stopping official Millet</string>
     <string name="hookcheck_conflict_lib_tombstone_suggestion">Uninstall or disable this module in Magisk / KernelSU / APatch and reboot the device</string>
@@ -136,7 +136,7 @@
     <string name="hookcheck_conflict_frozen_root_name">FrozenVS Root module</string>
     <string name="hookcheck_conflict_frozen_root_detail">A standalone native daemon takes over cgroup freezing directly and disables official Millet; mutually exclusive with official Millet</string>
     <string name="hookcheck_conflict_frozen_root_suggestion">Disable or uninstall the Frozen module in your Root manager and reboot the device</string>
-    <string name="hookcheck_conflict_gms_doze_detail">Persistently modifies the system Doze whitelist config and deviceidle.xml, conflicting with XMillet\'s in-memory Doze management</string>
+    <string name="hookcheck_conflict_gms_doze_detail">Persistently modifies the system Doze whitelist config and deviceidle.xml, conflicting with VMillet\'s in-memory Doze management</string>
     <string name="hookcheck_conflict_gms_doze_suggestion">If you run into deep sleep or push issues, disable this module and reboot</string>
     <string name="hookcheck_conflict_detail_with_script_hits">%1$s; scripts set disabled properties: %2$s</string>
     <string name="hookcheck_conflict_title_with_id">%1$s [%2$s]</string>
@@ -144,8 +144,8 @@
     <string name="hookcheck_conflict_script_module_title">Conflicting Root module: %1$s [%2$s]</string>
     <string name="hookcheck_conflict_script_module_detail">The module\'s boot scripts or property file turn off official freeze switches: %1$s</string>
     <string name="hookcheck_conflict_script_module_suggestion">Disable or uninstall “%1$s” in Magisk / KernelSU / APatch and reboot the device</string>
-    <string name="hookcheck_conflict_unverified_lsposed_detail">This LSPosed tombstone module is installed, but without Root XMillet cannot verify whether it is disabled in LSPosed</string>
-    <string name="hookcheck_conflict_unverified_lsposed_suggestion">Ignore this if it is already disabled in LSPosed with no leftover add-on module; or grant XMillet Root in your Root manager and tap “Check again” to verify</string>
+    <string name="hookcheck_conflict_unverified_lsposed_detail">This LSPosed tombstone module is installed, but without Root VMillet cannot verify whether it is disabled in LSPosed</string>
+    <string name="hookcheck_conflict_unverified_lsposed_suggestion">Ignore this if it is already disabled in LSPosed with no leftover add-on module; or grant VMillet Root in your Root manager and tap “Check again” to verify</string>
     <string name="hookcheck_gap_sys_binder">system_server Binder not established</string>
     <string name="hookcheck_gap_sys_greeze_not_ready">GreezeManagerService instance not ready yet (greezeReady=false)</string>
     <string name="hookcheck_gap_sys_greeze_unconfirmed">Greeze key hooks unconfirmed (greeze_reg=%1$s)</string>
@@ -158,11 +158,11 @@
     <string name="hookcheck_sys_detail_warning">SystemBinderService has established a channel, but the Greeze instance or key hook registration is unconfirmed. Binder being online does not mean the freeze chain works.</string>
     <string name="hookcheck_sys_detail_failed_no_scope">XposedService reports that “system (System Framework)” is not checked in the scope. Tap “Grant scope” below to check it; the System Framework is only injected at the next reboot. This step is decided by LSPosed, nothing else is needed on the module side.</string>
     <string name="hookcheck_sys_detail_failed_no_service">Could not connect to XposedService: make sure LSPosed is enabled, the module is not disabled and not in safe mode. Once enabled, system_server is injected at the next boot.</string>
-    <string name="hookcheck_sys_detail_failed_not_injected">The scope includes the System Framework, but system_server has not finished injection. Tap “Hot reload” below to reinstall hooks immediately (no reboot); if it still fails, check the injection errors in /data/system/XMillet/log.</string>
+    <string name="hookcheck_sys_detail_failed_not_injected">The scope includes the System Framework, but system_server has not finished injection. Tap “Hot reload” below to reinstall hooks immediately (no reboot); if it still fails, check the injection errors in /data/system/VMillet/log.</string>
     <string name="hookcheck_sys_suggestion_grant_scope">Tap “Grant scope” below; once checked, LSPosed completes the injection at the next reboot</string>
     <string name="hookcheck_sys_suggestion_enable">Make sure both LSPosed and the module are enabled</string>
     <string name="hookcheck_sys_suggestion_hot_reload">Tap “Hot reload” below to reinstall system_server hooks without rebooting</string>
-    <string name="hookcheck_sys_suggestion_check_log">Check the “Hook install result” line in /data/system/XMillet/log to find the failing hooks</string>
+    <string name="hookcheck_sys_suggestion_check_log">Check the “Hook install result” line in /data/system/VMillet/log to find the failing hooks</string>
     <string name="hookcheck_pk_target_no_hooks">com.miui.powerkeeper (no millet / KillProcessController hooks on this version)</string>
     <string name="hookcheck_pk_target_caps_unreported">com.miui.powerkeeper (host capability bits not reported)</string>
     <string name="hookcheck_gap_pk_no_system_server">system_server not connected, cannot receive the PowerKeeper handshake</string>
@@ -172,7 +172,7 @@
     <string name="hookcheck_gap_pk_greeze_unregistered">Greeze key hooks on the system_server side not registered (greezeReg=%1$s)</string>
     <string name="hookcheck_gap_pk_policy_unregistered">PowerKeeper key policy hooks not registered</string>
     <string name="hookcheck_gap_pk_other">Registration capability bits missing or instance not ready (greezeReady=%1$s, policyReg=%2$s)</string>
-    <string name="hookcheck_pk_title">Battery &amp; performance (PowerKeeper)</string>
+    <string name="hookcheck_pk_title">vivo Freezer (FreezerManager)</string>
     <string name="hookcheck_pk_summary_millet">Millet policy chain registered</string>
     <string name="hookcheck_pk_summary_controller_os4">Controller (OS4) policy chain registered</string>
     <string name="hookcheck_pk_summary_controller">Controller policy chain registered</string>
@@ -206,9 +206,9 @@
     <string name="hookcheck_coverage_detail_all_registered">. All reported hooks are registered; their runtime behavior has not been verified.</string>
     <string name="hookcheck_coverage_detail_incomplete">. Ledgers of both sides are incomplete, have invalid counts or zero valid registrations, so this cannot be treated as fully passed.</string>
     <string name="hookcheck_coverage_summary">%1$s/%2$s hooks registered</string>
-    <string name="hookcheck_coverage_suggestion_failed">Hooks with install errors: %1$s; tap the copy button at the top left to copy the report, or check /data/system/XMillet/log</string>
+    <string name="hookcheck_coverage_suggestion_failed">Hooks with install errors: %1$s; tap the copy button at the top left to copy the report, or check /data/system/VMillet/log</string>
     <string name="hookcheck_coverage_suggestion_incomplete">Check the full install ledgers of the system side and the Battery &amp; performance side (if the app was just installed, tap Hot reload or stop Battery &amp; performance to reconnect)</string>
-    <string name="hookcheck_greeze_title">Xiaomi Greeze tombstone driver service</string>
+    <string name="hookcheck_greeze_title">vivo Freezer driver service (FreezerManager)</string>
     <string name="hookcheck_greeze_summary_passed">Handle and hooks registered</string>
     <string name="hookcheck_greeze_summary_unconfirmed">Official service unconfirmed</string>
     <string name="hookcheck_greeze_detail_passed">The GreezeManagerService instance has been captured and key hook registration has been reported; a handle does not prove the driver freezes successfully, nor which kernel mechanism is used.</string>
@@ -319,4 +319,5 @@
         <item quantity="one">Greeze returned %1$d ledger UID; this is not the number of apps confirmed frozen, and CPU was not measured. See the snapshot for actual process states.</item>
         <item quantity="other">Greeze returned %1$d ledger UIDs; this is not the number of apps confirmed frozen, and CPU was not measured. See the snapshot for actual process states.</item>
     </plurals>
+    <string name="hookcheck_run_env_detail_vivo">vivo OriginOS 的 fast_freezer（com.vivo.services.freezer）运行在 system_server 的 vivo-services.jar 中：模块 Hook FreezerManager/FreezeRecord/Process.setProcessFrozen 等入口，实现冻结闸门、解冻闸门、分应用策略与墓碑统计；具体注册结果以本机上报的覆盖列表为准。</string>
 </resources>

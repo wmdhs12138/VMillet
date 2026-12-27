@@ -59,13 +59,13 @@ object XposedPrefsBridge {
         val hasSystemScope: Boolean
             get() = "system" in scope || "android" in scope
 
+        /** vivo 版只需要 system 作用域；保留旧属性名供 UI/诊断代码兼容。 */
         val hasPowerKeeperScope: Boolean
-            get() = "com.miui.powerkeeper" in scope
+            get() = true
 
         val missingScopes: List<String>
             get() = buildList {
                 if (!hasSystemScope) add("system")
-                if (!hasPowerKeeperScope) add("com.miui.powerkeeper")
             }
 
         val coreTargets: List<HookTargetSnapshot>

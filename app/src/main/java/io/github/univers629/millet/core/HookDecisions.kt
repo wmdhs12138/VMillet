@@ -274,6 +274,5 @@ object HookDecisions {
     fun isCoreTargetProcess(processName: String?): Boolean =
         processName == "system" ||
             processName == "android" ||
-            processName == "system_server" ||
-            processName == "com.miui.powerkeeper"
+            processName == "system_server"
 }

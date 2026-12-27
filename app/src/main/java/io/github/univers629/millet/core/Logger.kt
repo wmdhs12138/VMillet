@@ -22,7 +22,7 @@ import java.util.Locale
  */
 object Logger {
 
-    const val TAG = "XMillet"
+    const val TAG = "VMillet"
     const val LOCAL_LOG_DIR = "/data/system/XMillet"
     const val LOCAL_LOG_PATH = "/data/system/XMillet/log"
     const val LOCAL_LAST_LOG_PATH = "/data/system/XMillet/last.log"

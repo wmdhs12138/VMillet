@@ -623,6 +623,7 @@ object BroadcastAndDozeHooks {
         before = { param ->
             if (param.thisObject != null) {
                 SystemState.amsInstance = param.thisObject
+                VivoFreezeHooks.onFrameworkReadyMaybe()
             }
         }
     )
@@ -894,6 +895,13 @@ object BroadcastAndDozeHooks {
         targetClass = CLASS_DEVICE_IDLE_CONTROLLER,
         methodName = "updateWhitelistAppIdsLocked",
         paramTypes = emptyList(),
+        paramResolver = { _, clazz ->
+            clazz.declaredMethods
+                .filter { it.name == "updateWhitelistAppIdsLocked" }
+                .maxByOrNull { it.parameterCount }
+                ?.parameterTypes
+                ?.toList()
+        },
         mode = HookMode.AFTER,
         successLog = "消息应用深睡网络白名单 AppId 投射点注册成功",
         deoptimizeCallers = listOf(
@@ -1781,9 +1789,7 @@ object BroadcastAndDozeHooks {
                     for (targetUid in thawTargets) {
                         if (SystemState.isUidFrozen(targetUid)) {
                             handler.post {
-                                SystemState.greezeService?.let { greeze ->
-                                    try { XReflect.callMethod(greeze, "thawUid", targetUid, 1000, "screen on") } catch (_: Throwable) {}
-                                }
+                                try { SystemState.thawFrozenUid(targetUid, "screen on") } catch (_: Throwable) {}
                             }
                         }
                     }

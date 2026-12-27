@@ -25,6 +25,22 @@ object VersionGate {
     val androidRelease: String
         get() = Build.VERSION.RELEASE ?: "unknown"
 
+    /** vivo OriginOS 版本号（ro.vivo.os.version） */
+    val vivoOsVersionName: String by lazy {
+        getSystemProperty("ro.vivo.os.version", "")
+    }
+
+    /** vivo OriginOS 显示版本（ro.vivo.os.build.display.id，如 "OriginOS 7"） */
+    val vivoDisplayId: String by lazy {
+        getSystemProperty("ro.vivo.os.build.display.id", "")
+    }
+
+    val isVivo: Boolean by lazy {
+        Build.MANUFACTURER.equals("vivo", ignoreCase = true) ||
+            vivoDisplayId.contains("OriginOS", ignoreCase = true) ||
+            getSystemProperty("ro.vivo.os.name", "").isNotEmpty()
+    }
+
     /** 澎湃 OS 版本名称（如 "OS1.0"、"OS2.0"、"OS3.0"）；未定义时为空 */
     val miOsVersionName: String by lazy {
         getSystemProperty("ro.mi.os.version.name", "")
@@ -41,6 +57,7 @@ object VersionGate {
 
     /** 宿主 ROM 的版本档位：MIUI 14 与澎湃 OS1 / OS2 / OS3 / OS4。 */
     enum class RomTier(val major: Int) {
+        VIVO(0),
         MIUI14(14),
         OS1(1),
         OS2(2),
@@ -54,6 +71,7 @@ object VersionGate {
      */
     val romTier: RomTier?
         get() {
+            if (isVivo) return RomTier.VIVO
             if (isMiui14) return RomTier.MIUI14
             val osName = miOsVersionName
             if (!osName.startsWith("OS", ignoreCase = true)) return null
@@ -69,7 +87,7 @@ object VersionGate {
             }
         }
 
-    /** MIUI 14 与澎湃 OS1 使用旧版 Millet 安装门控；目标成员由能力探测确认。 */
+    /** MIUI 14 与澎湃 OS1 使用旧版 Millet 安装门控；vivo 无此概念。 */
     val isLegacyMilletStack: Boolean
         get() = when (romTier) {
             RomTier.MIUI14, RomTier.OS1 -> true
@@ -79,6 +97,10 @@ object VersionGate {
     /** 形如 `澎湃 OS3.0 (Android 16 · SDK 36)`、`MIUI 14 (Android 13 · SDK 33)` 的一行环境描述 */
     fun describeRom(): String {
         val romLabel = when {
+            isVivo -> listOf(
+                "OriginOS",
+                vivoDisplayId.removePrefix("OriginOS").trim().ifEmpty { vivoOsVersionName.ifBlank { "?" } },
+            ).joinToString(" ").trim()
             isMiui14 -> "MIUI 14"
             miOsVersionName.isNotBlank() -> Tx.of("hookcheck_rom_hyperos", miOsVersionName)
             miuiVersionName.isNotBlank() -> "MIUI $miuiVersionName"

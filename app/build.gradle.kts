@@ -11,11 +11,11 @@ android {
     compileSdkMinor = 2
 
     defaultConfig {
-        applicationId = "io.github.univers629.millet"
+        applicationId = "io.github.univers629.vmillet"
         minSdk = 33
         targetSdk = 37
         versionCode = 1610
-        versionName = "1.6.1"
+        versionName = "1.6.1-vivo"
 
         ndk {
             abiFilters += listOf("arm64-v8a")

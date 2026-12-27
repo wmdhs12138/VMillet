@@ -9,7 +9,7 @@ package io.github.univers629.millet.core
  * 本实现将全部 20 个键名与默认值收口于同一常量表，UI 与 Hook 引用同一真值。
  */
 object PrefsKeys {
-    const val MODULE_PACKAGE = "io.github.univers629.millet"
+    const val MODULE_PACKAGE = "io.github.univers629.vmillet"
     const val PREFS_FILE_NAME = "Settings"
 
     // 1. 十一个 Boolean 开关

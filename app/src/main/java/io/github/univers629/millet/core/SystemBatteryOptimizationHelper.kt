@@ -55,8 +55,7 @@ object SystemBatteryOptimizationHelper {
 
         val viaRoot = runCatching {
             RootHelper.execSu(buildNoRestrictScript(packageName))
-            updateMilletNoRestrictSetting(context, packageName, add = true)
-            isInNoRestrictSetting(context, packageName)
+            BatteryPolicyHelper.isPackageNoRestrict(context, packageName)
         }.getOrDefault(false)
         if (viaRoot && recordJournal) {
             BatteryPolicyJournal.recordApplied(context, packageName, previousNoRestrict, newNoRestrict = true)
@@ -99,8 +98,7 @@ object SystemBatteryOptimizationHelper {
 
         val viaRoot = runCatching {
             RootHelper.execSu(buildRestoreScript(packageName))
-            updateMilletNoRestrictSetting(context, packageName, add = false)
-            !isInNoRestrictSetting(context, packageName)
+            !BatteryPolicyHelper.isPackageNoRestrict(context, packageName)
         }.getOrDefault(false)
         if (viaRoot && recordJournal) {
             BatteryPolicyJournal.recordApplied(context, packageName, previousNoRestrict, newNoRestrict = false)
@@ -111,38 +109,16 @@ object SystemBatteryOptimizationHelper {
         viaRoot
     }
 
-    /** 读系统「无限制」名单判断应用是否在列；只读，不需要额外权限。 */
-    private fun isInNoRestrictSetting(context: Context, packageName: String): Boolean {
-        val raw = runCatching {
-            Settings.System.getString(context.contentResolver, SETTING_MILLET_NO_RESTRICT_APP)
-        }.getOrNull() ?: return false
-        return raw.split(',').any { it.trim() == packageName }
-    }
-
-    /** Root 兜底：写入「无限制」的四条系统命令，拼成一段脚本一次执行。 */
+    /** Root 兜底：vivo 仅写 AOSP Doze 白名单与 AppOps。 */
     private fun buildNoRestrictScript(packageName: String): String = buildString {
         appendLine("dumpsys deviceidle whitelist +$packageName")
         appendLine("cmd appops set $packageName RUN_ANY_IN_BACKGROUND allow")
-        appendLine(
-            "content update --uri content://com.miui.powerkeeper.configure/userTable" +
-                " --bind bgControl:s:noRestrict --where \"pkgName='$packageName'\""
-        )
-        appendLine(
-            "content insert --uri content://com.miui.powerkeeper.configure/userTable" +
-                " --bind userId:i:0 --bind pkgName:s:$packageName --bind bgControl:s:noRestrict"
-        )
-        appendLine("am force-stop com.miui.powerkeeper")
     }
 
-    /** Root 兜底：恢复「智能推荐」的系统命令，拼成一段脚本一次执行。 */
+    /** Root 兜底：恢复默认。 */
     private fun buildRestoreScript(packageName: String): String = buildString {
         appendLine("dumpsys deviceidle whitelist -$packageName")
         appendLine("cmd appops set $packageName RUN_ANY_IN_BACKGROUND default")
-        appendLine(
-            "content update --uri content://com.miui.powerkeeper.configure/userTable" +
-                " --bind bgControl:s:miuiAuto --where \"pkgName='$packageName'\""
-        )
-        appendLine("am force-stop com.miui.powerkeeper")
     }
 
     /**

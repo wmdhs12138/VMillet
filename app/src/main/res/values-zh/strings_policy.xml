@@ -75,7 +75,7 @@
     <string name="policy_profile_proc_uptime_wchan">运行时长: %1$s · 内核通道: %2$s</string>
     <string name="policy_profile_services_none">挂载服务: 无活跃服务</string>
     <string name="policy_profile_section_exemption">冻结豁免与保活策略</string>
-    <string name="policy_profile_white_title">加入 XMillet 免冻结白名单</string>
+    <string name="policy_profile_white_title">加入 VMillet 免冻结白名单</string>
     <string name="policy_profile_white_summary_dual">此双开实例加入模块免冻结名单，并关闭冲突策略；不修改系统包名级省电策略</string>
     <string name="policy_profile_white_summary">永不冻结此应用（开启后自动关闭消息应用与强制冻结，并同步设为系统省电策略无限制）</string>
     <string name="policy_profile_message_title">设为消息应用</string>

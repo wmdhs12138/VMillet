@@ -2,7 +2,7 @@
 <resources>
     <string name="hookcheck_sheet_title">Umgebungs- und Dienstprüfung</string>
     <string name="hookcheck_copy_results">Ergebnisse kopieren</string>
-    <string name="hookcheck_clip_label">XMillet-Diagnosebericht</string>
+    <string name="hookcheck_clip_label">VMillet-Diagnosebericht</string>
     <string name="hookcheck_toast_copied">Vollständiger Diagnosebericht kopiert</string>
     <string name="hookcheck_close">Schließen</string>
     <string name="hookcheck_button_hot_reload">Hot Reload</string>
@@ -24,7 +24,7 @@
     <string name="hookcheck_empty_waiting">Warten auf das erste Prüfergebnis…</string>
     <string name="hookcheck_empty_idle">Zum Starten auf „Erneut prüfen“ tippen</string>
     <string name="hookcheck_suggestion_label">Tipp</string>
-    <string name="hookcheck_report_header">XMillet-Umgebungs- und Dienstprüfung</string>
+    <string name="hookcheck_report_header">VMillet-Umgebungs- und Dienstprüfung</string>
     <string name="hookcheck_report_target">Ziel: %1$s</string>
     <string name="hookcheck_report_suggestion">Tipp: %1$s</string>
     <string name="hookcheck_overall_title_passed">Alle Pflichtprüfungen bestätigt</string>
@@ -119,14 +119,14 @@
     <string name="hookcheck_conflict_handshake_suffix">; außerdem %1$s erkannt (typische Umschreibung durch ein Tombstone-Zusatzmodul)</string>
     <string name="hookcheck_conflict_props_suggestion">Zuerst Root-Module deinstallieren, die Eigenschaften ändern, z. B. „Tombstone-Zusatzmodul (lib_tombstone)“. Deinstallation oder Soft-Reboot entfernen gespeicherte persist.sys.*-Reste nicht: „%1$s“ als Root ausführen (ohne resetprop für jede Eigenschaft setprop &lt;key&gt; true ausführen), dann das Gerät vollständig neu starten</string>
     <string name="hookcheck_conflict_cfreezer_detail">Eigenständiger Tombstone eines Drittanbieters (friert direkt über cgroup ein); zusammen mit dem offiziellen Millet konkurrieren beide um die Kontrolle über das Einfrieren von Prozessen</string>
-    <string name="hookcheck_conflict_cfreezer_suggestion">Bei Nutzung von XMillet CFreezer in LSPosed deaktivieren und sein Zusatzmodul deinstallieren</string>
+    <string name="hookcheck_conflict_cfreezer_suggestion">Bei Nutzung von VMillet CFreezer in LSPosed deaktivieren und sein Zusatzmodul deinstallieren</string>
     <string name="hookcheck_conflict_cirno_detail">Eigenständiger Tombstone eines Drittanbieters (schreibt cgroup.freeze direkt); zusammen mit dem offiziellen Millet konkurrieren beide um die Kontrolle über das Einfrieren von Prozessen</string>
-    <string name="hookcheck_conflict_cirno_suggestion">Bei Nutzung von XMillet Cirno in LSPosed deaktivieren und sicherstellen, dass kein Tombstone-Zusatzmodul übrig ist</string>
+    <string name="hookcheck_conflict_cirno_suggestion">Bei Nutzung von VMillet Cirno in LSPosed deaktivieren und sicherstellen, dass kein Tombstone-Zusatzmodul übrig ist</string>
     <string name="hookcheck_conflict_noactive_detail">Eigenständiger Tombstone eines Drittanbieters (übernimmt über GreezeHook und friert Prozesse selbst ein); schließt das offizielle Millet aus</string>
-    <string name="hookcheck_conflict_noactive_suggestion">Bei Nutzung von XMillet NoActive in LSPosed deaktivieren und auf übrig gebliebene Tombstone-Zusatzmodule prüfen</string>
+    <string name="hookcheck_conflict_noactive_suggestion">Bei Nutzung von VMillet NoActive in LSPosed deaktivieren und auf übrig gebliebene Tombstone-Zusatzmodule prüfen</string>
     <string name="hookcheck_conflict_freezeit_name">Freezeit</string>
     <string name="hookcheck_conflict_freezeit_detail">Eigenständige Tombstone-Steuerung eines Drittanbieters; zusammen mit ihrem Freeze-Daemon deaktiviert und ersetzt sie das offizielle Millet</string>
-    <string name="hookcheck_conflict_freezeit_suggestion">Bei Nutzung von XMillet Freezeit und sein Root-Modul deaktivieren oder deinstallieren</string>
+    <string name="hookcheck_conflict_freezeit_suggestion">Bei Nutzung von VMillet Freezeit und sein Root-Modul deaktivieren oder deinstallieren</string>
     <string name="hookcheck_conflict_lib_tombstone_name">Tombstone-Zusatzmodul (lib_tombstone)</string>
     <string name="hookcheck_conflict_lib_tombstone_detail">Setzt beim Booten persist.sys.gz.enable / powmillet / brightmillet / freezebinder per resetprop zwangsweise auf aus und stoppt das offizielle Millet vollständig</string>
     <string name="hookcheck_conflict_lib_tombstone_suggestion">Dieses Modul in Magisk / KernelSU / APatch deinstallieren oder deaktivieren und das Gerät neu starten</string>
@@ -136,7 +136,7 @@
     <string name="hookcheck_conflict_frozen_root_name">FrozenVS-Root-Modul</string>
     <string name="hookcheck_conflict_frozen_root_detail">Ein eigenständiger nativer Daemon übernimmt das cgroup-Einfrieren direkt und deaktiviert das offizielle Millet; schließt das offizielle Millet aus</string>
     <string name="hookcheck_conflict_frozen_root_suggestion">Das Frozen-Modul im Root-Manager deaktivieren oder deinstallieren und das Gerät neu starten</string>
-    <string name="hookcheck_conflict_gms_doze_detail">Ändert dauerhaft die Doze-Whitelist-Konfiguration des Systems und deviceidle.xml und kollidiert damit mit der speicherinternen Doze-Verwaltung von XMillet</string>
+    <string name="hookcheck_conflict_gms_doze_detail">Ändert dauerhaft die Doze-Whitelist-Konfiguration des Systems und deviceidle.xml und kollidiert damit mit der speicherinternen Doze-Verwaltung von VMillet</string>
     <string name="hookcheck_conflict_gms_doze_suggestion">Bei Problemen mit Tiefschlaf oder Push-Benachrichtigungen dieses Modul deaktivieren und neu starten</string>
     <string name="hookcheck_conflict_detail_with_script_hits">%1$s; Skripte setzen deaktivierte Eigenschaften: %2$s</string>
     <string name="hookcheck_conflict_title_with_id">%1$s [%2$s]</string>
@@ -144,8 +144,8 @@
     <string name="hookcheck_conflict_script_module_title">Konflikt-Root-Modul: %1$s [%2$s]</string>
     <string name="hookcheck_conflict_script_module_detail">Die Boot-Skripte oder die Eigenschaftsdatei des Moduls schalten offizielle Einfrierschalter aus: %1$s</string>
     <string name="hookcheck_conflict_script_module_suggestion">„%1$s“ in Magisk / KernelSU / APatch deaktivieren oder deinstallieren und das Gerät neu starten</string>
-    <string name="hookcheck_conflict_unverified_lsposed_detail">Dieses LSPosed-Tombstone-Modul ist installiert, aber ohne Root kann XMillet nicht prüfen, ob es in LSPosed deaktiviert ist</string>
-    <string name="hookcheck_conflict_unverified_lsposed_suggestion">Ignorieren, wenn es in LSPosed bereits deaktiviert ist und kein Zusatzmodul übrig ist; oder XMillet im Root-Manager Root gewähren und zur Überprüfung auf „Erneut prüfen“ tippen</string>
+    <string name="hookcheck_conflict_unverified_lsposed_detail">Dieses LSPosed-Tombstone-Modul ist installiert, aber ohne Root kann VMillet nicht prüfen, ob es in LSPosed deaktiviert ist</string>
+    <string name="hookcheck_conflict_unverified_lsposed_suggestion">Ignorieren, wenn es in LSPosed bereits deaktiviert ist und kein Zusatzmodul übrig ist; oder VMillet im Root-Manager Root gewähren und zur Überprüfung auf „Erneut prüfen“ tippen</string>
     <string name="hookcheck_gap_sys_binder">system_server-Binder nicht aufgebaut</string>
     <string name="hookcheck_gap_sys_greeze_not_ready">GreezeManagerService-Instanz noch nicht bereit (greezeReady=false)</string>
     <string name="hookcheck_gap_sys_greeze_unconfirmed">Wichtige Greeze-Hooks unbestätigt (greeze_reg=%1$s)</string>
@@ -158,11 +158,11 @@
     <string name="hookcheck_sys_detail_warning">SystemBinderService hat einen Kanal aufgebaut, aber die Greeze-Instanz oder die Registrierung wichtiger Hooks ist unbestätigt. Ein Binder online bedeutet nicht, dass die Einfrierkette funktioniert.</string>
     <string name="hookcheck_sys_detail_failed_no_scope">XposedService meldet, dass „system (System Framework)“ im Scope nicht ausgewählt ist. Unten auf „Scope erteilen“ tippen, um es auszuwählen; das System Framework wird erst beim nächsten Neustart injiziert. Dieser Schritt wird von LSPosed entschieden, auf Modulseite ist nichts weiter nötig.</string>
     <string name="hookcheck_sys_detail_failed_no_service">Keine Verbindung zu XposedService möglich: Sicherstellen, dass LSPosed aktiviert, das Modul nicht deaktiviert und nicht im abgesicherten Modus ist. Nach der Aktivierung wird system_server beim nächsten Start injiziert.</string>
-    <string name="hookcheck_sys_detail_failed_not_injected">Der Scope enthält das System Framework, aber system_server hat die Injektion nicht abgeschlossen. Unten auf „Hot Reload“ tippen, um die Hooks sofort neu zu installieren (ohne Neustart); schlägt das weiterhin fehl, die Injektionsfehler in /data/system/XMillet/log prüfen.</string>
+    <string name="hookcheck_sys_detail_failed_not_injected">Der Scope enthält das System Framework, aber system_server hat die Injektion nicht abgeschlossen. Unten auf „Hot Reload“ tippen, um die Hooks sofort neu zu installieren (ohne Neustart); schlägt das weiterhin fehl, die Injektionsfehler in /data/system/VMillet/log prüfen.</string>
     <string name="hookcheck_sys_suggestion_grant_scope">Unten auf „Scope erteilen“ tippen; nach dem Auswählen schließt LSPosed die Injektion beim nächsten Neustart ab</string>
     <string name="hookcheck_sys_suggestion_enable">Sicherstellen, dass LSPosed und das Modul aktiviert sind</string>
     <string name="hookcheck_sys_suggestion_hot_reload">Unten auf „Hot Reload“ tippen, um die system_server-Hooks ohne Neustart neu zu installieren</string>
-    <string name="hookcheck_sys_suggestion_check_log">Die Zeile „Hook install result“ in /data/system/XMillet/log prüfen, um die fehlerhaften Hooks zu finden</string>
+    <string name="hookcheck_sys_suggestion_check_log">Die Zeile „Hook install result“ in /data/system/VMillet/log prüfen, um die fehlerhaften Hooks zu finden</string>
     <string name="hookcheck_pk_target_no_hooks">com.miui.powerkeeper (keine millet-/KillProcessController-Hooks auf dieser Version)</string>
     <string name="hookcheck_pk_target_caps_unreported">com.miui.powerkeeper (Host-Fähigkeitsbits nicht gemeldet)</string>
     <string name="hookcheck_gap_pk_no_system_server">system_server nicht verbunden, PowerKeeper-Handshake kann nicht empfangen werden</string>
@@ -206,7 +206,7 @@
     <string name="hookcheck_coverage_detail_all_registered">. Alle gemeldeten Hooks sind registriert; ihr Laufzeitverhalten wurde nicht überprüft.</string>
     <string name="hookcheck_coverage_detail_incomplete">. Die Protokolle beider Seiten sind unvollständig, haben ungültige Zähler oder null gültige Registrierungen, daher gilt dies nicht als vollständig bestanden.</string>
     <string name="hookcheck_coverage_summary">%1$s/%2$s Hooks registriert</string>
-    <string name="hookcheck_coverage_suggestion_failed">Hooks mit Installationsfehlern: %1$s; über die Kopieren-Schaltfläche oben links den Bericht kopieren oder /data/system/XMillet/log prüfen</string>
+    <string name="hookcheck_coverage_suggestion_failed">Hooks mit Installationsfehlern: %1$s; über die Kopieren-Schaltfläche oben links den Bericht kopieren oder /data/system/VMillet/log prüfen</string>
     <string name="hookcheck_coverage_suggestion_incomplete">Die vollständigen Installationsprotokolle der Systemseite und der Seite „Akku und Leistung“ prüfen (falls die App gerade installiert wurde, auf „Hot Reload“ tippen oder „Akku und Leistung“ beenden, um neu zu verbinden)</string>
     <string name="hookcheck_greeze_title">Xiaomi-Greeze-Tombstone-Treiberdienst</string>
     <string name="hookcheck_greeze_summary_passed">Handle und Hooks registriert</string>

@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 object RomCapabilities {
 
     /** 宿主进程包名 */
-    const val POWERKEEPER_PACKAGE = "com.miui.powerkeeper"
+    const val POWERKEEPER_PACKAGE = "com.vivo.pem"
 
     private val classCache = ConcurrentHashMap<String, Boolean>()
     private val fieldCache = ConcurrentHashMap<String, Boolean>()
@@ -137,23 +137,21 @@ object RomCapabilities {
         val installed = HookInstallRegistry.snapshot()
             .filter { it.state == HookInstallRegistry.State.INSTALLED }
             .map { it.id }.toSet()
-        val hasFrozenCtrl = hasClass(CLASS_FROZEN_APP_CONTROLLER, loader)
-        val hasKillCtrl = hasClass(CLASS_KILL_PROCESS_CONTROLLER, loader)
-        val hasActiveCtrl = hasClass(CLASS_ACTIVE_STATE_CONTROLLER, loader)
         val capabilities = capabilityMap(loader) + mapOf(
-            "millet_registered" to installed.containsAll(setOf("P2", "P9", "P10", "P17")),
+            "millet_registered" to installed.containsAll(VIVO_FREEZE_HOOK_IDS),
+            "controller_registered" to installed.containsAll(VIVO_FREEZE_HOOK_IDS),
+            "greeze_registered" to installed.containsAll(VIVO_FREEZE_HOOK_IDS),
             "doze_obs" to installed.containsAll(DOZE_OBSERVATION_HOOKS),
-            "controller_registered" to resolveControllerRegistered(
-                installed = installed,
-                hasFrozenController = hasFrozenCtrl,
-                hasKillController = hasKillCtrl,
-                hasActiveStateController = hasActiveCtrl,
-            )
         )
         return capabilities.entries.joinToString(",") { (key, value) ->
             "$key=${if (value) 1 else 0}"
         }
     }
+
+    /** vivo 冻结栈核心 Hook 编号（与 VivoFreezeHooks 保持一致）。 */
+    internal val VIVO_FREEZE_HOOK_IDS = setOf(
+        "V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"
+    )
 
     /**
      * 按宿主实际存在的控制器类判定 PowerKeeper 新架构（OS3/OS4）是否完成注册：
@@ -174,21 +172,21 @@ object RomCapabilities {
         else -> false
     }
 
-    /** 本进程可见的能力位；键名见 [io.github.univers629.millet.ipc.HookCoverage.CAP_MILLET] 等。 */
+    /** 本进程可见的能力位；键名沿用 HookCoverage 的能力位定义，语义换成 vivo 冻结栈类。 */
     fun capabilityMap(loader: ClassLoader?): Map<String, Boolean> = linkedMapOf(
-        "millet" to hasClass(CLASS_MILLET_POLICY, loader),
-        "controller" to hasClass(CLASS_KILL_PROCESS_CONTROLLER, loader),
-        "frozen_ctrl" to hasClass(CLASS_FROZEN_APP_CONTROLLER, loader),
-        "migard" to hasClass(CLASS_MIGARD_SERVICE, loader),
-        "bwa" to hasField(CLASS_MILLET_POLICY, "BRIGHT_WHITE_APPS", loader)
+        "millet" to hasClass("com.vivo.services.freezer.FreezerManager", loader),
+        "controller" to hasClass("com.vivo.services.freezer.FreezeRecord", loader),
+        "frozen_ctrl" to hasClass("com.vivo.services.freezer.FreezerHandle", loader),
+        "migard" to hasClass("com.vivo.services.rms.RmsKillingSkipServer", loader),
+        "bwa" to hasClass("com.vivo.services.freezer.FreezeStateSupervisor", loader),
     )
 
     /** 探测宿主的版本与关键能力，供启动日志输出。 */
     fun describeHost(context: Context?, loader: ClassLoader?): String {
         val sb = StringBuilder("宿主能力: ")
         sb.append("SDK=").append(VersionGate.sdkInt)
-        val rom = VersionGate.miOsVersionName.takeIf { it.isNotBlank() }
-            ?: VersionGate.miuiVersionName.takeIf { it.isNotBlank() }
+        val rom = VersionGate.vivoDisplayId.takeIf { it.isNotBlank() }
+            ?: VersionGate.vivoOsVersionName.takeIf { it.isNotBlank() }
             ?: "unknown"
         sb.append(", ROM=").append(rom)
         if (context != null) {
@@ -196,16 +194,11 @@ object RomCapabilities {
                 val info = context.packageManager.getPackageInfo(POWERKEEPER_PACKAGE, 0)
                 "${info.versionName}(${info.longVersionCode})"
             }.getOrNull()
-            sb.append(", PowerKeeper=").append(version ?: "unknown")
+            sb.append(", PEM=").append(version ?: "unknown")
         }
-        sb.append(", BRIGHT_WHITE_APPS=").append(
-            hasField(CLASS_MILLET_POLICY, "BRIGHT_WHITE_APPS", loader)
-        )
-        // 澎湃 3.0 起删掉了 millet.* 查杀链路，OS4 进一步移除 FrozenAppController / PowerCheckerController，
-        // 把关键控制器能力写进启动日志，便于判断当前 ROM 走的是哪一套决策入口。
-        sb.append(", KillProcessController=").append(hasClass(CLASS_KILL_PROCESS_CONTROLLER, loader))
-        sb.append(", FrozenAppController=").append(hasClass(CLASS_FROZEN_APP_CONTROLLER, loader))
-        sb.append(", MiGard=").append(hasClass(CLASS_MIGARD_SERVICE, loader))
+        sb.append(", FreezerManager=").append(hasClass("com.vivo.services.freezer.FreezerManager", loader))
+        sb.append(", FreezeRecord=").append(hasClass("com.vivo.services.freezer.FreezeRecord", loader))
+        sb.append(", FreezeStateSupervisor=").append(hasClass("com.vivo.services.freezer.FreezeStateSupervisor", loader))
         return sb.toString()
     }
 

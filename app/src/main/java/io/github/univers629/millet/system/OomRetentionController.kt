@@ -420,10 +420,9 @@ object OomRetentionController {
                 knownFrozenUids.remove(uid)
                 return@post
             }
-            val service = SystemState.greezeService ?: return@post
             val thawed = FreezeStatsRecorder.withModuleBatch(listOf(uid)) { accepted ->
                 runCatching {
-                    val ok = XReflect.callMethod(service, "thawUid", uid, 1000, "XMillet top adj") == true
+                    val ok = SystemState.thawFrozenUid(uid, "XMillet top adj")
                     if (ok) accepted.add(uid)
                     ok
                 }.getOrDefault(false)

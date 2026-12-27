@@ -225,7 +225,6 @@ object MessageAppWakeWindow {
         if (hotReloading) return
         val prefs = PrefReader.systemPrefs
         if (prefs.messageAppSet.isEmpty() || !SystemState.isGreezeReady) return
-        val service = SystemState.greezeService ?: return
         val frozen = SystemState.getFrozenUidsArrayOrNull() ?: return
         if (frozen.isEmpty()) return
 
@@ -237,7 +236,7 @@ object MessageAppWakeWindow {
             if (AppUidUtils.containsAnyPolicyTarget(prefs.ignoreNetworkWakeSet, packages, uid)) continue
             if (!tryBeginWindow(uid, now)) continue
             val thawed = try {
-                XReflect.callMethod(service, "thawUid", uid, 1000, THAW_REASON)
+                SystemState.thawFrozenUid(uid, THAW_REASON, packages.firstOrNull())
             } catch (_: Throwable) {
                 false
             }

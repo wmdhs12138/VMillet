@@ -97,8 +97,8 @@
     <string name="diag_frozen_mismatch_detail">Greeze officiel enregistre cet UID comme gelé, mais l\'instantané des processus peut contenir des processus enfants non gelés, un dégel momentané ou ne pas être à jour.</string>
     <string name="diag_frozen_mismatch_suggestion">Touchez « Actualiser l\'état des processus » sur cette page pour revérifier l\'état de gel de chaque processus</string>
     <string name="diag_dual_app_disabled_title">« Contrôler le gel des applications doubles » est désactivé</string>
-    <string name="diag_dual_app_disabled_detail">La cible est une instance d\'application dupliquée (user 999) et l\'option de gel des applications dupliquées de XMillet est désactivée ; officiellement, les UID d\'applications dupliquées ne sont pas gelés par défaut.</string>
-    <string name="diag_dual_app_disabled_suggestion">Activez « Contrôler le gel des applications dupliquées » dans les Paramètres de XMillet</string>
+    <string name="diag_dual_app_disabled_detail">La cible est une instance d\'application dupliquée (user 999) et l\'option de gel des applications dupliquées de VMillet est désactivée ; officiellement, les UID d\'applications dupliquées ne sont pas gelés par défaut.</string>
+    <string name="diag_dual_app_disabled_suggestion">Activez « Contrôler le gel des applications dupliquées » dans les Paramètres de VMillet</string>
     <string name="diag_gate_suggestion_white_list">Pour réactiver le gel, désactivez l\'option « Liste blanche anti-gel » sur cette page</string>
     <string name="diag_gate_suggestion_foreground_service">Pour geler les applications ayant un service de premier plan, désactivez « Ne pas geler avec un service de premier plan » ou activez « Gel forcé »</string>
     <string name="diag_gate_suggestion_low_latency_codec">Le gel reprend automatiquement à la fin du bureau à distance, du cloud gaming ou de l\'appel vidéo ; balayez l\'application pour libérer l\'énergie immédiatement</string>
@@ -106,7 +106,7 @@
     <string name="diag_gate_suggestion_autofill_session">Le gel reprend automatiquement à la fin de la session de saisie automatique, de gestionnaire de mots de passe ou de clé d\'accès en cours</string>
     <string name="diag_gate_suggestion_core_protect">Il s\'agit d\'une protection stricte des interactions système essentielles ; le gel est déconseillé pour éviter les blocages</string>
     <string name="diag_gate_detail_low_latency_codec">Cette application détient un décodeur vidéo matériel à faible latence (%1$s). La geler maintenant pourrait empêcher le service multimédia de libérer le verrouillage de fréquence CPU minimale ; le module a donc reporté le gel.</string>
-    <string name="diag_gate_detail_intercepted">XMillet a activement bloqué une demande de gel pour cette application (motif : %1$s).</string>
+    <string name="diag_gate_detail_intercepted">VMillet a activement bloqué une demande de gel pour cette application (motif : %1$s).</string>
     <string name="diag_gate_detail_network_transfer">Cette application bénéficie de la protection de transfert « Protection des téléchargements » ou se trouve dans le délai de grâce de référence ; le gel est reporté pour ne pas interrompre les téléchargements en arrière-plan.</string>
     <string name="diag_gate_detail_autofill_session">Cette application participe à une session active de saisie automatique ou d\'identifiants / clé d\'accès ; le gel est reporté pour éviter l\'expiration de la vérification.</string>
     <string name="diag_gate_title">Protection de la barrière de gel du module : %1$s</string>
@@ -150,10 +150,10 @@
     <string name="diag_charging_detail">La politique officielle assouplit le gel ou déclenche un dégel au branchement pendant la charge.</string>
     <string name="diag_charging_suggestion">Pour garder les applications gelées pendant la charge, activez « Bloquer le dégel complet en charge » dans les Paramètres</string>
     <string name="diag_recent_gate_title">Dernière protection du module : %1$s</string>
-    <string name="diag_recent_gate_detail">La barrière de gel de XMillet a récemment bloqué une demande de gel pour cette application (motif : %1$s).</string>
-    <string name="diag_recent_gate_detail_source">La barrière de gel de XMillet a récemment bloqué une demande de gel pour cette application (motif : %1$s) (source : %2$s)</string>
-    <string name="diag_recent_gate_detail_age">La barrière de gel de XMillet a récemment bloqué une demande de gel pour cette application (motif : %1$s) (%2$s)</string>
-    <string name="diag_recent_gate_detail_source_age">La barrière de gel de XMillet a récemment bloqué une demande de gel pour cette application (motif : %1$s) (source : %2$s · %3$s)</string>
+    <string name="diag_recent_gate_detail">La barrière de gel de VMillet a récemment bloqué une demande de gel pour cette application (motif : %1$s).</string>
+    <string name="diag_recent_gate_detail_source">La barrière de gel de VMillet a récemment bloqué une demande de gel pour cette application (motif : %1$s) (source : %2$s)</string>
+    <string name="diag_recent_gate_detail_age">La barrière de gel de VMillet a récemment bloqué une demande de gel pour cette application (motif : %1$s) (%2$s)</string>
+    <string name="diag_recent_gate_detail_source_age">La barrière de gel de VMillet a récemment bloqué une demande de gel pour cette application (motif : %1$s) (source : %2$s · %3$s)</string>
     <string name="diag_detail">%1$s</string>
     <string name="diag_detail_source">%1$s (source : %2$s)</string>
     <string name="diag_detail_age">%1$s (%2$s)</string>

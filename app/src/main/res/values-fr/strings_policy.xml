@@ -75,7 +75,7 @@
     <string name="policy_profile_proc_uptime_wchan">Durée d\'exécution : %1$s · Canal noyau : %2$s</string>
     <string name="policy_profile_services_none">Services liés : aucun service actif</string>
     <string name="policy_profile_section_exemption">Exemptions de gel et maintien en vie</string>
-    <string name="policy_profile_white_title">Ajouter à la liste blanche anti-gel XMillet</string>
+    <string name="policy_profile_white_title">Ajouter à la liste blanche anti-gel VMillet</string>
     <string name="policy_profile_white_summary_dual">Ajoute cette instance d\'appli double à la liste blanche anti-gel du module et désactive les stratégies en conflit ; la stratégie d\'économie de batterie du système (par paquet) n\'est pas modifiée</string>
     <string name="policy_profile_white_summary">Ne jamais geler cette application (l\'activation désactive « Application de messagerie » et le gel forcé, et règle l\'économiseur de batterie du système sur « Aucune restriction »)</string>
     <string name="policy_profile_message_title">Définir comme application de messagerie</string>

@@ -87,27 +87,12 @@ object KernelFreezerDetector {
 
     /** 读取 ROM 后端的启用与 monitor 注册状态，不把模块构造器闸门当作后端就绪。 */
     private fun readMilletBackend(): BackendSnapshot {
-        val service = SystemState.greezeService ?: return BackendSnapshot("UNCONFIRMED")
-        return runCatching {
-            val serviceClass = Class.forName(
-                "com.miui.server.greeze.GreezeManagerService", false, service.javaClass.classLoader
-            )
-            if (!serviceClass.isInstance(service)) return@runCatching BackendSnapshot("UNCONFIRMED")
-            val configClass = runCatching {
-                Class.forName("com.miui.server.greeze.GreezeManagerDebugConfig", false, service.javaClass.classLoader)
-            }.getOrNull() ?: serviceClass
-            // MIUI 14/OS1 将配置放在服务中；OS2–OS4 使用 DebugConfig 的静态字段。
-            val configReceiver = if (configClass == serviceClass) service else null
-            val milletEnabled = readField(configClass, configReceiver, "milletEnable", Boolean::class.javaPrimitiveType!!) as? Boolean
-            val greezeEnabled = readField(configClass, configReceiver, "sEnable", Boolean::class.javaPrimitiveType!!) as? Boolean
-            val powerEnabled = readField(configClass, configReceiver, "mPowerMilletEnable", Boolean::class.javaPrimitiveType!!) as? Boolean
-            val registeredMonitor = readField(serviceClass, service, "mRegisteredMonitor", Int::class.javaPrimitiveType!!) as? Int
-            val requiredMask = readField(serviceClass, null, "MILLET_MONITOR_ALL", Int::class.javaPrimitiveType!!) as? Int
-            BackendSnapshot(
-                state = classifyBackend(milletEnabled, greezeEnabled, powerEnabled, registeredMonitor, requiredMask),
-                detail = formatBackendDetail(milletEnabled, greezeEnabled, powerEnabled, registeredMonitor, requiredMask),
-            )
-        }.getOrDefault(BackendSnapshot("UNCONFIRMED"))
+        // vivo 的后端是 system_server 内的 FreezerManager / fast_freezer。
+        if (VivoFreezer.manager == null) return BackendSnapshot("UNCONFIRMED")
+        return BackendSnapshot(
+            state = if (SystemState.isGreezeReady) "READY" else "UNCONFIRMED",
+            detail = "vivo_fast_freezer FreezerManager",
+        )
     }
 
     internal fun formatBackendDetail(

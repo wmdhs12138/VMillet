@@ -96,13 +96,11 @@ object BatteryPolicyApplier {
         return try {
             val idle = applyDeviceIdle(packageName, noRestrict)
             val ops = applyAppOps(packageName, noRestrict)
-            val table = applyPowerKeeperTable(packageName, noRestrict)
-            val setting = applyNoRestrictSetting(packageName, noRestrict)
             Logger.alwaysInfo(
                 "电池策略[${if (noRestrict) "无限制" else "恢复默认"}] $packageName: " +
-                    "doze=$idle appops=$ops 配置库=$table 系统名单=$setting"
+                    "doze=$idle appops=$ops (vivo: 无 PowerKeeper 配置库)"
             )
-            idle || ops || table || setting
+            idle || ops
         } catch (t: Throwable) {
             Logger.error("应用电池策略失败[$packageName]", t)
             false

@@ -324,7 +324,7 @@ fun generateHookDiagnostics(
         HookDiagnosticEntry(
             id = "run_env",
             title = tx("hookcheck_run_env_title"),
-            targetClassOrMethod = "ro.mi.os.version.name / ro.miui.ui.version.name",
+            targetClassOrMethod = "ro.vivo.os.version / ro.vivo.os.build.display.id",
             level = if (VersionGate.romTier == null) {
                 HookDiagnosticLevel.WARNING
             } else {
@@ -332,13 +332,16 @@ fun generateHookDiagnostics(
             },
             summaryText = VersionGate.describeRom(),
             detailText = when (VersionGate.romTier) {
+                VersionGate.RomTier.VIVO -> inl("hookcheck_run_env_detail_vivo")
                 VersionGate.RomTier.MIUI14 -> inl("hookcheck_run_env_detail_miui14")
                 VersionGate.RomTier.OS1, VersionGate.RomTier.OS2 -> inl("hookcheck_run_env_detail_os12")
                 VersionGate.RomTier.OS3 -> inl("hookcheck_run_env_detail_os3")
                 VersionGate.RomTier.OS4 -> inl("hookcheck_run_env_detail_os4")
                 null -> inl("hookcheck_run_env_detail_unknown")
             } + inl("hookcheck_run_env_detail_suffix"),
-            consoleLines = listOf("${tk.TIER}=$romTierLabel | ${tk.PROPS}: miOs=${VersionGate.miOsVersionName.ifBlank { "-" }}, miui=${VersionGate.miuiVersionName.ifBlank { "-" }}"),
+            consoleLines = listOf(
+                "${tk.TIER}=$romTierLabel | ${tk.PROPS}: vivoOs=${VersionGate.vivoOsVersionName.ifBlank { "-" }}, display=${VersionGate.vivoDisplayId.ifBlank { "-" }}"
+            ),
         )
     )
 
@@ -477,7 +480,7 @@ fun generateHookDiagnostics(
         HookDiagnosticEntry(
             id = "system_server",
             title = tx("hookcheck_sys_title"),
-            targetClassOrMethod = "android / ActivityManagerService & GreezeManagerService",
+            targetClassOrMethod = "android / ActivityManagerService & vivo FreezerManager",
             level = sysLevel,
             summaryText = when (sysLevel) {
                 HookDiagnosticLevel.PASSED -> tx("hookcheck_sys_summary_passed")
@@ -535,6 +538,7 @@ fun generateHookDiagnostics(
     val officialChainConfirmed = bothSidesReported && greezeRegistered == true &&
         policyRegistered == true && runtimeStatus.greezeReady && runtimeStatus.powerKeeperConnected
     val pkTarget = when {
+        VersionGate.isVivo -> "com.vivo.services.freezer.FreezerManager & FreezeRecord"
         milletRegistered == true -> "com.miui.powerkeeper.millet.MilletPolicy & FreezeBinder"
         controllerRegistered == true && capFrozenCtrl == false ->
             "com.miui.powerkeeper.controller.KillProcessController & ActiveStateController"
@@ -669,7 +673,7 @@ fun generateHookDiagnostics(
         HookDiagnosticEntry(
             id = "greeze_service",
             title = tx("hookcheck_greeze_title"),
-            targetClassOrMethod = "com.miui.server.greeze.GreezeManagerService",
+            targetClassOrMethod = "com.vivo.services.freezer.FreezerManager",
             level = greezeLevel,
             summaryText = if (greezeLevel == HookDiagnosticLevel.PASSED) {
                 tx("hookcheck_greeze_summary_passed")
@@ -696,7 +700,7 @@ fun generateHookDiagnostics(
         HookDiagnosticEntry(
             id = "aurogon_mode",
             title = tx("hookcheck_aurogon_title"),
-            targetClassOrMethod = "com.miui.server.greeze.AurogonImmobulusMode",
+            targetClassOrMethod = "com.vivo.services.freezer.FreezeStateSupervisor",
             level = aurogonLevel,
             summaryText = if (aurogonLevel == HookDiagnosticLevel.PASSED) {
                 tx("hookcheck_summary_ready")

@@ -140,9 +140,10 @@ class SystemBinderService : Binder() {
                 MilletIpcContract.TX_GET_RUNTIME_STATUS -> {
                     data.enforceInterface(MilletIpcContract.DESCRIPTOR_SYSTEM_SERVICE)
                     val greezeOk = SystemState.isGreezeReady && SystemState.greezeService != null
-                    val aurogonOk = SystemState.aurogonService != null
+                    val aurogonOk = SystemState.isGreezeReady
                     val dozeOk = SystemState.deviceIdleController != null
-                    val pkOk = clientCallbacks[MilletIpcContract.CLIENT_POWER_KEEPER]?.binder?.isBinderAlive == true
+                    // vivo 版没有 powerkeeper 进程：UI 的“电量与性能已连接”位直接跟随冻结器就绪状态。
+                    val pkOk = SystemState.isGreezeReady
                     val frozenUids = SystemState.getFrozenUidsArray()
                     val frameworkApiVersion = ModernBridge.frameworkApiVersion
                     reply?.writeNoException()
@@ -337,57 +338,10 @@ class SystemBinderService : Binder() {
      *   [MilletIpcContract.ENSURE_PK_BIT_STARTED] / [MilletIpcContract.ENSURE_PK_BIT_CONNECTED]）。
      */
     private fun ensurePowerKeeperAlive(allowEnable: Boolean = true): Int {
-        if (clientCallbacks[MilletIpcContract.CLIENT_POWER_KEEPER]?.binder?.isBinderAlive == true) {
-            return MilletIpcContract.ENSURE_PK_BIT_CONNECTED
-        }
-        val ctx = SystemState.systemContext ?: return 0
-        val pkg = MilletIpcContract.PACKAGE_POWER_KEEPER
-        var bits = 0
-        val token = Binder.clearCallingIdentity()
-        try {
-            val pm = ctx.packageManager
-            val state = runCatching { pm.getApplicationEnabledSetting(pkg) }
-                .getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
-            if (state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
-                state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
-                state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
-            ) {
-                if (!allowEnable) {
-                    return 0
-                }
-                runCatching {
-                    pm.setApplicationEnabledSetting(pkg, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, 0)
-                }.onSuccess {
-                    bits = bits or MilletIpcContract.ENSURE_PK_BIT_ENABLED
-                    Logger.alwaysWarn("电量与性能处于禁用状态（state=$state），已由系统侧重新启用")
-                }.onFailure {
-                    Logger.error("重新启用 $pkg 失败: ${it.message}", it)
-                }
-            }
-            // startService 对已运行的常驻服务是幂等的，附带自定义动作以在 P38 中强制补连回调且避免重复触发 onBootCompleted。
-            runCatching {
-                ctx.startService(
-                    Intent(MilletIpcContract.ACTION_REBIND_POWER_KEEPER)
-                        .setClassName(pkg, MilletIpcContract.POWER_KEEPER_BACKGROUND_SERVICE)
-                )
-            }.onSuccess {
-                bits = bits or MilletIpcContract.ENSURE_PK_BIT_STARTED
-                Logger.alwaysWarn("已向 $pkg 发起 PowerKeeperBackgroundService 启动请求")
-            }.onFailure {
-                Logger.error("拉起 $pkg 失败: ${it.message}", it)
-            }
-        } finally {
-            Binder.restoreCallingIdentity(token)
-        }
-        if (clientCallbacks[MilletIpcContract.CLIENT_POWER_KEEPER]?.binder?.isBinderAlive == true) {
-            bits = bits or MilletIpcContract.ENSURE_PK_BIT_CONNECTED
-        }
-        return bits
+        // vivo 版没有 com.miui.powerkeeper；冻结器就在 system_server 内，无需拉起任何宿主进程。
+        return 0
     }
 
-    /**
-     * 校验调用方是否为本模块主用户 App、system_server 或 root，防止第三方应用伪造特权 Binder 事务。
-     */
     private fun isAuthorizedModuleCaller(): Boolean {
         val callingUid = Binder.getCallingUid()
         if (callingUid == Process.SYSTEM_UID || callingUid == Process.ROOT_UID) return true
@@ -485,10 +439,11 @@ class SystemBinderService : Binder() {
     }
 
     /**
-     * 汇总两侧进程的 Hook 覆盖情况。
+     * 汇总 Hook 覆盖情况。
      *
-     * system_server 自己只装了 S*（[HookInstallRegistry] 在本进程），P* 的数量来自
-     * powerkeeper 注册时上报的账本；能力位同理两侧各报一半，按「任一为真」合并。
+     * vivo 版全部 Hook 都在 system_server（scope 只有 system），没有第二个
+     * powerkeeper 进程；这里把同一份账本同时填进 sys / pk 两列，
+     * 让沿用 XMillet 的 UI 不再等待一个永远不会出现的 powerkeeper 上报。
      */
     private fun buildHookCoverage(): HookCoverage {
         val sysWire = HookInstallRegistry.decodeWireFormat(HookInstallRegistry.toWireFormat())
@@ -496,14 +451,17 @@ class SystemBinderService : Binder() {
         val sysInstalled = HookInstallRegistry.snapshot()
             .filter { it.state == HookInstallRegistry.State.INSTALLED }
             .map { it.id }.toSet()
+        val vivoCoreReady = sysInstalled.containsAll(RomCapabilities.VIVO_FREEZE_HOOK_IDS)
         val caps = HookCoverage.mergeCapabilities(
-            RomCapabilities.capabilityMap(SystemState.systemContext?.classLoader) + mapOf(
-                "greeze_registered" to sysInstalled.containsAll(setOf("S2_Gate", "S6")),
+            RomCapabilities.capabilityMap(SystemState.greezeService?.javaClass?.classLoader) + mapOf(
+                "greeze_registered" to vivoCoreReady,
+                "millet_registered" to vivoCoreReady,
+                "controller_registered" to vivoCoreReady,
                 HookCoverage.CAP_DOZE_OBS to sysInstalled.containsAll(RomCapabilities.DOZE_OBSERVATION_HOOKS),
             ),
             HookCoverage.parseCapabilities(powerKeeperCapsReport)
         )
-        return HookCoverage(sys = sysWire, pk = pkWire, capabilities = caps)
+        return HookCoverage(sys = sysWire, pk = sysWire, capabilities = caps)
     }
 
     private fun unregisterClient(clientName: String?) {

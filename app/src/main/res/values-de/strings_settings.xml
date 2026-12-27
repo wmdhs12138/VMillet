@@ -82,7 +82,7 @@
     <string name="settings_update_failed">Prüfung fehlgeschlagen, zum Wiederholen tippen</string>
     <string name="settings_update_idle">GitHub Releases nach neuer Version durchsuchen</string>
     <string name="settings_check_update">Nach Updates suchen</string>
-    <string name="settings_about_app">Über XMillet</string>
+    <string name="settings_about_app">Über VMillet</string>
     <string name="settings_share_backup_chooser">Konfigurationssicherung teilen</string>
     <string name="settings_toast_exported">In „Downloads“ exportiert: %1$s</string>
     <string name="settings_toast_export_failed">Export fehlgeschlagen: %1$s</string>
@@ -92,7 +92,7 @@
     <string name="settings_export_downloads">Nach „Downloads“ exportieren</string>
     <string name="settings_cleanup_residue_action">Systemreste bereinigen (vor der Deinstallation)</string>
     <string name="settings_cleanup_residue">Systemreste bereinigen</string>
-    <string name="settings_cleanup_description">Entfernt die systemseitigen Protokoll- und Statistikdateien unter /data/system/XMillet/, gibt veraltete Schlüssel zur Einfrier-Ausnahmeverfolgung frei und hebt den aktuell erzwungenen Doze-Zustand auf.</string>
+    <string name="settings_cleanup_description">Entfernt die systemseitigen Protokoll- und Statistikdateien unter /data/system/VMillet/, gibt veraltete Schlüssel zur Einfrier-Ausnahmeverfolgung frei und hebt den aktuell erzwungenen Doze-Zustand auf.</string>
     <string name="settings_cleanup_revert_title">Von diesem Modul geänderte System-Energiesparrichtlinien wiederherstellen</string>
     <string name="settings_cleanup_revert_none">Derzeit sind keine von diesem Modul geänderten System-Energiesparrichtlinien erfasst</string>
     <string name="settings_cleanup_only">Nur bereinigen</string>
@@ -152,7 +152,7 @@
     <string name="settings_theme_tomb_sections">Abschnitte der Tombstone-Statistik</string>
     <string name="settings_theme_tomb_sections_shown">%1$d/%2$d Abschnitte angezeigt</string>
     <string name="settings_theme_launcher_icon">Launcher-Symbol anzeigen</string>
-    <string name="settings_theme_launcher_icon_summary">Wenn aus, lässt sich XMillet über die Moduleinstellungen im LSPosed-Manager öffnen</string>
+    <string name="settings_theme_launcher_icon_summary">Wenn aus, lässt sich VMillet über die Moduleinstellungen im LSPosed-Manager öffnen</string>
     <string name="settings_theme_section_back">Zurück &amp; Bewegung</string>
     <string name="settings_theme_predictive_back">Vorausschauende Zurück-Geste unterstützen</string>
     <string name="settings_theme_predictive_back_summary">Vorausschauende Zurück-Animation des Systems verwenden</string>

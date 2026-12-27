@@ -224,12 +224,11 @@ object AutofillCredentialShield {
         if (hotReloading || !SystemState.isGreezeReady) return
         BackgroundMemoryExecutor.post {
             if (hotReloading || !SystemState.isGreezeReady) return@post
-            val greeze = SystemState.greezeService ?: return@post
             val uid = resolveUidForUser(packageName, userId) ?: return@post
             if (!AppUidUtils.isManagedAppUid(uid, PrefReader.systemPrefs.freezeDualApp)) return@post
             if (!SystemState.isUidFrozen(uid)) return@post
             val thawed = try {
-                XReflect.callMethod(greeze, "thawUid", uid, 1000, reason) == true
+                SystemState.thawFrozenUid(uid, reason, packageName)
             } catch (_: Throwable) {
                 false
             }

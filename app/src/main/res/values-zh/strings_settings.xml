@@ -82,7 +82,7 @@
     <string name="settings_update_failed">检查失败，点击重试</string>
     <string name="settings_update_idle">检查 GitHub Releases 是否有新版本</string>
     <string name="settings_check_update">检查更新</string>
-    <string name="settings_about_app">关于 XMillet</string>
+    <string name="settings_about_app">关于 VMillet</string>
     <string name="settings_share_backup_chooser">分享配置备份</string>
     <string name="settings_toast_exported">已导出到下载目录：%1$s</string>
     <string name="settings_toast_export_failed">导出失败：%1$s</string>
@@ -92,7 +92,7 @@
     <string name="settings_export_downloads">导出到下载目录</string>
     <string name="settings_cleanup_residue_action">清理系统残留（卸载前）</string>
     <string name="settings_cleanup_residue">清理系统残留</string>
-    <string name="settings_cleanup_description">此操作将清除系统侧 /data/system/XMillet/ 日志与统计文件、回收旧版免冻结记账键，并解除当前强制 Doze 状态。</string>
+    <string name="settings_cleanup_description">此操作将清除系统侧 /data/system/VMillet/ 日志与统计文件、回收旧版免冻结记账键，并解除当前强制 Doze 状态。</string>
     <string name="settings_cleanup_revert_title">还原经由本模块修改的系统省电策略</string>
     <string name="settings_cleanup_revert_none">当前未记录经由本模块改动过的系统省电策略</string>
     <string name="settings_cleanup_only">仅执行清理</string>
@@ -152,7 +152,7 @@
     <string name="settings_theme_tomb_sections">墓碑统计显示板块</string>
     <string name="settings_theme_tomb_sections_shown">已显示 %1$d/%2$d 个板块</string>
     <string name="settings_theme_launcher_icon">显示桌面启动图标</string>
-    <string name="settings_theme_launcher_icon_summary">关闭后可从 LSPosed 管理器的模块设置中打开 XMillet</string>
+    <string name="settings_theme_launcher_icon_summary">关闭后可从 LSPosed 管理器的模块设置中打开 VMillet</string>
     <string name="settings_theme_section_back">返回与动效</string>
     <string name="settings_theme_predictive_back">启用预测性返回手势的支持</string>
     <string name="settings_theme_predictive_back_summary">使用系统预测返回动画</string>
