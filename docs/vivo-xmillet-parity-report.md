@@ -3,7 +3,8 @@
 ## 1. 基线与目标
 
 - 上游基线：XMillet `1.6.1`（versionCode `1610`）
-- 适配版本：VMillet `1.6.1-vivo.10`（versionCode `1619`）
+- 适配版本：VMillet `1.6.1-vivo.11`（versionCode `1620`）；实机功能验收基于
+  `vivo.10`，`vivo.11` 仅补全 v1/v2/v3 签名方案并递增版本。
 - 包名 / namespace：`io.github.wmdhs12138.vmillet` / `io.github.wmdhs12138.millet`
 - 目标：在 VMillet 中保留 XMillet 的通用功能、策略模型、统计与交互，同时把小米私有冻结栈
   替换为 vivo OriginOS 的 `FreezerManager / PEM / ABE / RMS / DeviceIdle` 真实链路。
@@ -132,7 +133,7 @@
   全部通过；
 - 新增 `VivoPowerPolicyTest`、`HookCoverageMergeTest`，原有单测全量通过；
 - 实机（OriginOS / Android 17，Vector 2.2 API 102）重启验证：
-  - 当前安装包 `io.github.wmdhs12138.vmillet` `1.6.1-vivo.10`（1619）；
+  - 实机验收时安装包 `io.github.wmdhs12138.vmillet` `1.6.1-vivo.10`（1619）；
   - 启动日志记录 system_server Hook `57/59`，随后 HookCheck UI 汇总为 `58/60`
     （`S16/S10` gated，无 failed）；
   - 合并 PEM 账本后的 HookCheck UI 为 `63/65`，PEM 侧 `5/5`；
@@ -170,6 +171,9 @@
     未产生独立拦截记录，尚不能算实机确认；
   - 模块禁用时读取后台启动/强冻运行期名单未在本次验收中主动触发；
     验证期间临时开启的详细日志与消息应用设置均已恢复默认状态。
+  - `vivo.11`：修复 AGP 在 minSdk 33 下只产出 v3 签名、部分 vivo 安装器报
+    “安装包缺乏开发者证书”的问题；构建配置显式开启 v1/v2 signing，产物经
+    `apksigner verify --min-sdk-version 23` 验证 v1/v2/v3 全部存在。
 - GitHub Releases 提供签名后的 release APK 与 debug APK。
 
 ## 6. 关键新增文件

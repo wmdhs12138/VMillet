@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.wmdhs12138.vmillet"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1619
-        versionName = "1.6.1-vivo.10"
+        versionCode = 1620
+        versionName = "1.6.1-vivo.11"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -43,6 +43,8 @@ android {
                 storePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
                 keyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
                 keyPassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
+                // 部分 vivo 安装器/安全校验仍要求 v1/v2 证书块；仅有 v3 会报“缺乏开发者证书”。
+                enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
             }
