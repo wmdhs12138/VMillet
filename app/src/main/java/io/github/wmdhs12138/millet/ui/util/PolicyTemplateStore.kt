@@ -172,7 +172,8 @@ object PolicyTemplateApplier {
     )
 
     fun isTargetable(app: InstalledAppUiModel): Boolean =
-        AppUidUtils.isManagedAppUid(app.uid) &&
+        app.packageName != PrefsKeys.MODULE_PACKAGE &&
+            AppUidUtils.isManagedAppUid(app.uid) &&
             AppUidUtils.validPolicyTarget(AppUidUtils.encodeQueryTarget(app.packageName, app.uid))
 
     /**

@@ -3,8 +3,9 @@
 ## 1. 基线与目标
 
 - 上游基线：XMillet `1.6.1`（versionCode `1610`）
-- 适配版本：VMillet `1.6.1-vivo.11`（versionCode `1620`）；实机功能验收基于
-  `vivo.10`，`vivo.11` 仅补全 v1/v2/v3 签名方案并递增版本。
+- 适配版本：VMillet `1.6.1-vivo.12`（versionCode `1621`）；实机功能验收基于
+  `vivo.10`，`vivo.11` 补全 v1/v2/v3 签名方案，`vivo.12` 修复模板自冻结与
+  启动期强制冻结。
 - 包名 / namespace：`io.github.wmdhs12138.vmillet` / `io.github.wmdhs12138.millet`
 - 目标：在 VMillet 中保留 XMillet 的通用功能、策略模型、统计与交互，同时把小米私有冻结栈
   替换为 vivo OriginOS 的 `FreezerManager / PEM / ABE / RMS / DeviceIdle` 真实链路。
@@ -174,6 +175,9 @@
   - `vivo.11`：修复 AGP 在 minSdk 33 下只产出 v3 签名、部分 vivo 安装器报
     “安装包缺乏开发者证书”的问题；构建配置显式开启 v1/v2 signing，产物经
     `apksigner verify --min-sdk-version 23` 验证 v1/v2/v3 全部存在。
+  - `vivo.12`：模块自身不再是任何策略/模板目标，并加入内置免冻保护，避免
+    “全选应用”套用强制冻结后把模块自身冻结；`ForceFreezeBridge` 等待
+    BootCompleted 后才下发，避免启动期误冻结系统组件；相关规则已由单测覆盖。
 - GitHub Releases 提供签名后的 release APK 与 debug APK。
 
 ## 6. 关键新增文件

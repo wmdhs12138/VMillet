@@ -11,11 +11,12 @@ import java.util.Locale
 object PrefsSchema {
 
     /**
+     * v6：模块自身不得成为策略目标（防止模板操作把模块界面冻结）。
      * v5：恢复独立的「禁止篡改省电白名单」开关（默认开启）。
      * v4：恢复 vivo 云名单的云 Doze / 云免冻屏蔽开关（默认屏蔽）。
      * v3 曾移除旧版云端名单与省电白名单保护开关。
      */
-    const val CURRENT_VERSION = 5
+    const val CURRENT_VERSION = 6
 
     /** 仅存储在 UI 本地 SharedPreferences 中的结构版本号，不进入 RemotePreferences。 */
     const val KEY_SCHEMA_VERSION = "prefsSchemaVersion"
@@ -57,7 +58,9 @@ object PrefsSchema {
         val cleanOomProtect = OomRetentionPolicy.sanitizeEntries(raw.oomProtectSet)
             .filterTo(LinkedHashSet()) { entry ->
                 val target = OomRetentionPolicy.parseEntry(entry)?.first
-                target != null && target !in cleanWhiteSet
+                target != null &&
+                    AppUidUtils.decodeQueryTarget(target).first != PrefsKeys.MODULE_PACKAGE &&
+                    target !in cleanWhiteSet
             }
         val oomModified = cleanOomProtect != raw.oomProtectSet
         val cleanLogType = normalizeLogType(raw.logType)

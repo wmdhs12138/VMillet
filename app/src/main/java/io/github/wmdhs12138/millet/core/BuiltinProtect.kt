@@ -5,6 +5,8 @@ object BuiltinProtect {
     val FREEZE_EXEMPT_PACKAGES: Set<String> = setOf(
         "com.tencent.soter.soterserver",
         "com.android.musicfx",
+        // 模块自身的界面/控制进程不能在模板或强制冻结中被自己冻结，否则用户无法操作模块。
+        PrefsKeys.MODULE_PACKAGE,
     )
 
     /**
