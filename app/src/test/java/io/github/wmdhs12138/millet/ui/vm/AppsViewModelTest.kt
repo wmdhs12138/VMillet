@@ -52,7 +52,7 @@ class AppsViewModelTest {
         override suspend fun loadPrimaryPackages(): List<RawPackageMeta> = listOf(
             RawPackageMeta("微信", "com.tencent.mm", 10123, "8.0", 1L, isSystem = false),
             RawPackageMeta("淘宝", "com.taobao.taobao", 10124, "10.0", 1L, isSystem = false),
-            RawPackageMeta("系统相册", "com.example.systemgallery", 10045, "1.0", 1L, isSystem = true),
+            RawPackageMeta("系统相册", "com.vivo.gallery", 10045, "1.0", 1L, isSystem = true),
         )
 
         override suspend fun loadDualPackages(primaryByPackage: Map<String, RawPackageMeta>) =
@@ -93,7 +93,7 @@ class AppsViewModelTest {
         assertEquals(0, vm.uiState.value.categoryCounts[AppCategoryFilter.CONFIGURED.ordinal])
 
         // 给系统应用配置强力冻结：即使 showSystemApps = false 也必须保留可见
-        policyRepo.updateAppMemberships("com.example.systemgallery", 10045, PrefsKeys.FORCE_FREEZE_SET to true)
+        policyRepo.updateAppMemberships("com.vivo.gallery", 10045, PrefsKeys.FORCE_FREEZE_SET to true)
         testScheduler.advanceUntilIdle()
 
         assertEquals(3, vm.uiState.value.filteredApps.size)
@@ -103,7 +103,7 @@ class AppsViewModelTest {
         vm.setSelectedCategoryIndex(AppCategoryFilter.FORCE_FREEZE.ordinal)
         testScheduler.advanceUntilIdle()
         assertEquals(1, vm.uiState.value.filteredApps.size)
-        assertEquals("com.example.systemgallery", vm.uiState.value.filteredApps.first().packageName)
+        assertEquals("com.vivo.gallery", vm.uiState.value.filteredApps.first().packageName)
 
         collector.cancel()
         repoScope.cancel()

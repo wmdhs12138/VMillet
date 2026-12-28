@@ -14,7 +14,6 @@ import io.github.wmdhs12138.millet.core.Logger
 import io.github.wmdhs12138.millet.core.PolicyTemplate
 import io.github.wmdhs12138.millet.core.PrefsSnapshot
 import io.github.wmdhs12138.millet.core.RootHelper
-import io.github.wmdhs12138.millet.core.SystemPackageRules
 import io.github.wmdhs12138.millet.core.VivoCloudLists
 import io.github.wmdhs12138.millet.system.VivoCloudConfigReader
 import io.github.wmdhs12138.millet.core.XposedPrefsBridge
@@ -197,7 +196,7 @@ internal class AndroidInstalledPackageSource(
                 val info = pInfo.applicationInfo ?: continue
                 val pkg = pInfo.packageName.ifEmpty { info.packageName ?: continue }
                 if (!seenKeys.add("$pkg:${info.uid}")) continue
-                val isSys = SystemPackageRules.isSystemLike(pkg, info.flags, info.sourceDir)
+                val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
                 val label = runCatching { pm.getApplicationLabel(info).toString() }.getOrNull().orEmpty().ifEmpty { pkg }
                 val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     pInfo.longVersionCode
@@ -226,7 +225,7 @@ internal class AndroidInstalledPackageSource(
         for (info in installedList) {
             val pkg = info.packageName ?: continue
             if (!seenKeys.add("$pkg:${info.uid}")) continue
-            val isSys = SystemPackageRules.isSystemLike(pkg, info.flags, info.sourceDir)
+            val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
             result.add(buildMeta(pm, pkg, info.uid, info, isSys))
         }
         result
@@ -245,9 +244,9 @@ internal class AndroidInstalledPackageSource(
             val info = primary?.iconSource?.applicationInfo ?: runCatching {
                 pm.getApplicationInfo(entry.packageName, 0)
             }.getOrNull()
-            val isSys = primary?.isSystem == true ||
-                SystemPackageRules.isSystemLike(entry.packageName, entry.flags, info?.sourceDir) ||
-                SystemPackageRules.isSystemLike(entry.packageName, info?.flags ?: 0, info?.sourceDir)
+            val isSys = (entry.flags and ApplicationInfo.FLAG_SYSTEM) != 0 ||
+                (primary?.isSystem == true) ||
+                (((info?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM) != 0)
             result.add(buildMeta(pm, entry.packageName, entry.uid, info, isSys, primary))
         }
         result to true
@@ -406,9 +405,7 @@ internal class AndroidRuntimeEnvironmentSource(
                     label = appInfo?.let {
                         runCatching { pm.getApplicationLabel(it).toString().trim() }.getOrNull()
                     }.orEmpty().ifEmpty { pkg }
-                    isSys = SystemPackageRules.isSystemLike(
-                        pkg, appInfo?.flags ?: 0, appInfo?.sourceDir
-                    )
+                    isSys = ((appInfo?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM) != 0
                     iconSource = AppIconSource.fromOrNull(appInfo)
                     if (appInfo != null && fallbackPkgCache.size < 128) {
                         fallbackPkgCache[pkg] = CachedPkgLabel(label, isSys, iconSource)

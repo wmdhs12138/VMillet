@@ -40,7 +40,6 @@ enum class GateReason(
  */
 enum class ThawAllowReason {
     UNMANAGED_OR_UNREADY,
-    SYSTEM_APP,
     NOT_FROZEN,
     USER_OPEN,
     CURRENTLY_FOREGROUND,
@@ -91,7 +90,6 @@ internal class AppGateContext(
     private val isForegroundBinderBound: () -> Boolean = { false },
     private val isWidgetApp: () -> Boolean = { false },
     private val isPushWakeGrace: () -> Boolean = { false },
-    val isSystemApp: Boolean = false,
 ) {
     val allPackages: List<String> = when {
         packageNames.isEmpty() -> if (packageName.isNullOrEmpty()) emptyList() else listOf(packageName)
@@ -177,9 +175,7 @@ internal object GateDecision {
         // 强制冻结是用户显式选择：以下软保护只对非强制冻结生效，
         // 强制冻结目标仅受白名单、内置保护、系统关键角色与前台可见硬闸约束。
         // 无条件生效的只有：白名单（用户显式豁免）、内置保护、系统关键角色，以及调用方的前台可见硬闸。
-        // 系统/预装应用不接受强制冻结类策略覆盖，避免把系统组件当成普通后台应用冻结。
-        val inForceFreeze = !ctx.isSystemApp &&
-            AppUidUtils.containsAnyPolicyTarget(prefs.forceFreezeSet, pkgs, ctx.uid)
+        val inForceFreeze = AppUidUtils.containsAnyPolicyTarget(prefs.forceFreezeSet, pkgs, ctx.uid)
         if (AppUidUtils.containsAnyPolicyTarget(prefs.whiteAppSet, pkgs, ctx.uid)) {
             return GateReason.WHITE_LIST
         }
@@ -296,10 +292,6 @@ internal object GateDecision {
             reason.isBlank()
         ) {
             return ThawGateVerdict.Allow(ThawAllowReason.UNMANAGED_OR_UNREADY)
-        }
-        // 系统/预装应用不套用模块的禁止解冻 / 忽略网络唤醒 / 禁止同步策略，始终交给系统原生链路处理。
-        if (ctx.isSystemApp) {
-            return ThawGateVerdict.Allow(ThawAllowReason.SYSTEM_APP)
         }
         if (FreezeReasonClassifier.isUserOpenReason(reason) ||
             FreezeReasonClassifier.isNotificationOpenReason(reason)

@@ -282,15 +282,8 @@ object PolicyRules {
                 if (target in validRawSets[flag].orEmpty()) current.add(flag)
             }
             val cleanFlags = sanitizeFlags(current)
-            val finalFlags = if (SystemPackageRules.isForceFreezeRestrictedTarget(target)) {
-                cleanFlags.filterNot {
-                    it == PolicyFlag.FORCE_FREEZE || it.dependsOnForceFreeze
-                }.toSet()
-            } else {
-                cleanFlags
-            }
-            if (finalFlags != current) modified = true
-            for (flag in finalFlags) {
+            if (cleanFlags != current) modified = true
+            for (flag in cleanFlags) {
                 sanitizedSets.getValue(flag.key).add(target)
             }
         }

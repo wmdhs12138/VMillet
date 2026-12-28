@@ -18,7 +18,6 @@ import io.github.wmdhs12138.millet.core.PrefsKeys
 import io.github.wmdhs12138.millet.core.PrefsSnapshot
 import io.github.wmdhs12138.millet.core.RetiredTemplateMigration
 import io.github.wmdhs12138.millet.core.SystemBatteryOptimizationHelper
-import io.github.wmdhs12138.millet.core.SystemPackageRules
 import io.github.wmdhs12138.millet.ui.screen.InstalledAppUiModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -193,13 +192,7 @@ object PolicyTemplateApplier {
         require(PolicyRules.isValid(flags, oomLevel)) { "Invalid policy combination: $flags / $oomLevel" }
         val appContext = context.applicationContext
         val prefs = PrefReader.openUiPrefs(appContext)
-        val forceRelated = flags.any { it == PolicyFlag.FORCE_FREEZE || it.dependsOnForceFreeze }
         val targets = apps.filter(::isTargetable)
-            .filter { app ->
-                !forceRelated ||
-                    (!app.isSystem &&
-                        !SystemPackageRules.isForceFreezeRestrictedPackage(app.packageName))
-            }
             .distinctBy { AppUidUtils.encodeQueryTarget(it.packageName, it.uid) }
         val skipped = apps.size - targets.size
         val snapshot = PolicyMembershipSnapshot.read(prefs)

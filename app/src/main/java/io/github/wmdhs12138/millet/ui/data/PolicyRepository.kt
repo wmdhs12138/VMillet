@@ -11,7 +11,6 @@ import io.github.wmdhs12138.millet.core.PrefReader
 import io.github.wmdhs12138.millet.core.PrefsDefaults
 import io.github.wmdhs12138.millet.core.PrefsKeys
 import io.github.wmdhs12138.millet.core.PrefsSnapshot
-import io.github.wmdhs12138.millet.core.SystemPackageRules
 import io.github.wmdhs12138.millet.ui.util.PolicyTemplateStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -127,12 +126,9 @@ class PolicyRepository(
     ) {
         if (packageName == PrefsKeys.MODULE_PACKAGE) return
         if (changes.isEmpty()) return
-        val restricted = SystemPackageRules.isForceFreezeRestrictedPackage(packageName)
-        val forceKeys = SystemPackageRules.forceFreezeRelatedKeys
         val policyTarget = AppUidUtils.encodeQueryTarget(packageName, uid)
         val updates = LinkedHashMap<String, Set<String>>(changes.size)
         for ((key, add) in changes) {
-            if (restricted && key in forceKeys) continue
             val currentSet = PrefReader.readUiStringSet(prefs, key)
             if (add) currentSet.add(policyTarget) else currentSet.remove(policyTarget)
             updates[key] = currentSet
@@ -151,11 +147,6 @@ class PolicyRepository(
         enabled: Boolean,
     ) {
         if (packageName == PrefsKeys.MODULE_PACKAGE) return
-        if (SystemPackageRules.isForceFreezeRestrictedPackage(packageName) &&
-            (flag == PolicyFlag.FORCE_FREEZE || flag.dependsOnForceFreeze)
-        ) {
-            return
-        }
         val policyTarget = AppUidUtils.encodeQueryTarget(packageName, uid)
         val snapshot = _prefsFlow.value
         val currentByFlag = mapOf(

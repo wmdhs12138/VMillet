@@ -11,13 +11,12 @@ import java.util.Locale
 object PrefsSchema {
 
     /**
-     * v7：系统/预装（含 `com.vivo.*` 预装组件）不得强制冻结或施加冻结解冻限制。
      * v6：模块自身不得成为策略目标（防止模板操作把模块界面冻结）。
      * v5：恢复独立的「禁止篡改省电白名单」开关（默认开启）。
      * v4：恢复 vivo 云名单的云 Doze / 云免冻屏蔽开关（默认屏蔽）。
      * v3 曾移除旧版云端名单与省电白名单保护开关。
      */
-    const val CURRENT_VERSION = 7
+    const val CURRENT_VERSION = 6
 
     /** 仅存储在 UI 本地 SharedPreferences 中的结构版本号，不进入 RemotePreferences。 */
     const val KEY_SCHEMA_VERSION = "prefsSchemaVersion"

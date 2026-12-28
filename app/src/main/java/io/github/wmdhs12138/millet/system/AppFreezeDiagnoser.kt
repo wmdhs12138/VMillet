@@ -249,7 +249,6 @@ object AppFreezeDiagnoser {
             hasActiveLowLatencyCodec = { hasLowLatencyCodec },
             isForegroundBinderBound = { SystemState.isForegroundBinderBound(uid) },
             isWidgetApp = { allPackages.any { SystemState.isWidgetApp(uid, it) } },
-            isSystemApp = SystemState.isSystemAppUid(uid),
         )
         val gateReason = GateDecision.decideFreeze(gateCtx, prefs, checkFgs = true)
         if (gateReason.blocksFreeze && gateReason != GateReason.UNKNOWN_SERVICE_ROLES) {
