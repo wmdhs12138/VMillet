@@ -98,6 +98,29 @@ class PrefsSchemaAndMutexTest {
     }
 
     @Test
+    fun `sanitizeSnapshot strips force restrictions from vendor system packages`() {
+        val vendor = "com.vivo.widget.vhome"
+        val dirty = PrefsSnapshot(
+            forceFreezeSet = setOf(vendor),
+            blockThawSet = setOf(vendor),
+            forbidSyncBinderSet = setOf(vendor),
+            ignoreNetworkWakeSet = setOf(vendor),
+            messageAppSet = setOf(vendor),
+        )
+
+        val clean = PrefsSchema.sanitizeSnapshot(dirty).snapshot
+
+        assertTrue(clean.forceFreezeSet.isEmpty())
+        assertTrue(clean.blockThawSet.isEmpty())
+        assertTrue(clean.forbidSyncBinderSet.isEmpty())
+        assertTrue(clean.ignoreNetworkWakeSet.isEmpty())
+        assertTrue(vendor in clean.messageAppSet)
+        assertTrue(SystemPackageRules.isSystemLike(vendor, 0, null))
+        assertTrue(SystemPackageRules.isSystemLike("com.example.preload", 0, "/data/preload/com.example.preload"))
+        assertFalse(SystemPackageRules.isForceFreezeRestrictedPackage("com.android.chrome"))
+    }
+
+    @Test
     fun `PrefReader ensureUiPrefsSchema migrates dirty local prefs once`() {
         val sp = InMemorySharedPreferences()
         sp.edit()

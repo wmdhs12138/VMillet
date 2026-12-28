@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.wmdhs12138.millet.core.OomProtectLevel
 import io.github.wmdhs12138.millet.core.PolicyFlag
 import io.github.wmdhs12138.millet.core.Tx
+import io.github.wmdhs12138.millet.core.SystemPackageRules
 import io.github.wmdhs12138.millet.core.PolicyTemplate
 import io.github.wmdhs12138.millet.ui.data.PolicyDerivedSnapshot
 import io.github.wmdhs12138.millet.ui.data.PolicyRepository
@@ -214,8 +215,16 @@ class PolicyTemplateDetailViewModel(
             val byKey = LinkedHashMap<String, InstalledAppUiModel>()
             val alreadyUsing = ArrayList<InstalledAppUiModel>()
             val recommendedPackage = recommendedPackageFor(template.id)
+            val forceRelated = template.flags.any {
+                it == PolicyFlag.FORCE_FREEZE || it.dependsOnForceFreeze
+            }
             for (app in derived.sourceApps) {
                 if (!PolicyTemplateApplier.isTargetable(app)) continue
+                if (forceRelated &&
+                    (app.isSystem || SystemPackageRules.isForceFreezeRestrictedPackage(app.packageName))
+                ) {
+                    continue
+                }
                 val flags = snapshot.flagsOf(app)
                 val oom = snapshot.oomLevelOf(app)
                 if (template.matches(flags, oom)) {

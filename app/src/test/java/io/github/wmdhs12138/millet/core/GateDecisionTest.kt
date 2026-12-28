@@ -329,6 +329,50 @@ class GateDecisionTest {
     }
 
     @Test
+    fun `system apps ignore force-freeze and restrictive thaw policies`() {
+        val vendor = "com.vivo.widget.vhome"
+        val prefs = PrefsSnapshot(
+            forceFreezeSet = setOf(vendor),
+            blockThawSet = setOf(vendor),
+            forbidSyncBinderSet = setOf(vendor),
+            ignoreNetworkWakeSet = setOf(vendor),
+            notFreezeWhenHasFgsSet = setOf(vendor),
+        )
+        val systemCtx = AppGateContext(
+            uid = 10301,
+            packageName = vendor,
+            hasForegroundService = { true },
+            isUidFrozen = { true },
+            isSystemApp = true,
+        )
+        val normalCtx = AppGateContext(
+            uid = 10302,
+            packageName = vendor,
+            hasForegroundService = { true },
+            isUidFrozen = { true },
+        )
+
+        // 系统应用的强制冻结策略不覆盖前台服务软保护。
+        assertEquals(
+            GateReason.FOREGROUND_SERVICE,
+            GateDecision.decideFreeze(systemCtx, prefs, checkFgs = true),
+        )
+        assertEquals(
+            GateReason.ALLOW_FREEZE,
+            GateDecision.decideFreeze(normalCtx, prefs, checkFgs = true),
+        )
+        // 系统应用不会因为 blockThaw/ignoreNetworkWake 被模块拦下解冻。
+        assertEquals(
+            ThawGateVerdict.Allow(ThawAllowReason.SYSTEM_APP),
+            GateDecision.decideThaw(systemCtx, "Sync Binder", prefs),
+        )
+        assertEquals(
+            ThawGateVerdict.Intercept(InterceptRule.FORBID_SYNC_BINDER),
+            GateDecision.decideThaw(normalCtx, "Sync Binder", prefs),
+        )
+    }
+
+    @Test
     fun `decideThaw allows vivo freeze snake_case and multitask foreground thaws under blockThaw`() {
         val prefs = PrefsSnapshot(
             forceFreezeSet = setOf("com.example.app"),

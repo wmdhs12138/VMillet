@@ -16,6 +16,7 @@ import io.github.wmdhs12138.millet.core.PolicyFlag
 import io.github.wmdhs12138.millet.core.PrefsSnapshot
 import io.github.wmdhs12138.millet.core.RootHelper
 import io.github.wmdhs12138.millet.core.SystemBatteryOptimizationHelper
+import io.github.wmdhs12138.millet.core.SystemPackageRules
 import io.github.wmdhs12138.millet.core.Tx
 import io.github.wmdhs12138.millet.core.VivoPowerPolicy
 import io.github.wmdhs12138.millet.ipc.VivoBinderClient
@@ -138,7 +139,9 @@ internal class AndroidAppProfileSystemBridge(
             uid = if (uid > 0) uid else (info?.uid ?: 0),
             versionName = pkgInfo?.versionName.orEmpty(),
             versionCode = pkgInfo?.longVersionCode ?: 0L,
-            isSystem = ((info?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM) != 0,
+            isSystem = SystemPackageRules.isSystemLike(
+                packageName, info?.flags ?: 0, info?.sourceDir
+            ),
             iconSource = AppIconSource.fromOrNull(info),
             inWhiteSet = false,
             inMessageSet = false,

@@ -11,7 +11,7 @@ VMillet 是独立维护的 vivo 专用移植版，基于 XMillet 的冻结闸门
 
 - GitHub Releases：`https://github.com/wmdhs12138/VMillet/releases`
 - 模块内置更新检查读取本仓库的 latest release，发布使用带 versionCode 前缀的 tag
-  （例如 `1621-1.6.1-vivo.12`），APK 优先选择文件名含 `arm64` 或 `VMillet` 的资产。
+  （例如 `1622-1.6.1-vivo.13`），APK 优先选择文件名含 `arm64` 或 `VMillet` 的资产。
 
 ## 安装
 

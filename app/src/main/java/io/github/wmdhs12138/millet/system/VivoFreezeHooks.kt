@@ -709,6 +709,7 @@ object VivoFreezeHooks {
             isForegroundBinderBound = { SystemState.isForegroundBinderBound(uid) },
             isWidgetApp = { allPackages.any { SystemState.isWidgetApp(uid, it) } },
             isPushWakeGrace = { SystemState.isPushWakeGraceActive(uid) },
+            isSystemApp = SystemState.isSystemAppUid(uid),
         )
     }
 

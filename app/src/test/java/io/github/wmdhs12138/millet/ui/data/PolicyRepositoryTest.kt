@@ -125,4 +125,25 @@ class PolicyRepositoryTest {
         assertFalse(prefs.contains(PrefsKeys.DOWNLOAD_PROTECT_SET))
         assertFalse(prefs.contains(PrefsKeys.OOM_PROTECT_SET))
     }
+
+    @Test
+    fun vendorSystemPackagesCannotReceiveForceFreezeFlags() {
+        val prefs = InMemorySharedPreferences()
+        val repo = PolicyRepository(prefs, FakePolicyWriter(prefs))
+        val vendor = "com.vivo.widget.vhome"
+        val uid = 10301
+
+        repo.updateAppMemberships(
+            vendor,
+            uid,
+            PrefsKeys.FORCE_FREEZE_SET to true,
+            PrefsKeys.MESSAGE_APP_SET to true,
+        )
+        repo.toggleAppPolicy(vendor, uid, PolicyFlag.FORCE_FREEZE, true)
+        repo.toggleAppPolicy(vendor, uid, PolicyFlag.BLOCK_THAW, true)
+
+        assertFalse(vendor in repo.prefsFlow.value.forceFreezeSet)
+        assertFalse(vendor in repo.prefsFlow.value.blockThawSet)
+        assertTrue(vendor in repo.prefsFlow.value.messageAppSet)
+    }
 }

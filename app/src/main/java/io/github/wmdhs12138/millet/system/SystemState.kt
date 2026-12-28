@@ -611,10 +611,21 @@ object SystemState {
         if (!VivoFreezeHooks.isBootCompleted()) return false
         val ctx = systemContext ?: return false
         return try {
-            val pkg = ctx.packageManager.getPackagesForUid(uid)?.firstOrNull() ?: return false
-            @Suppress("DEPRECATION")
-            val appInfo = ctx.packageManager.getApplicationInfo(pkg, 0)
-            (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            val packages = ctx.packageManager.getPackagesForUid(uid) ?: return false
+            for (pkg in packages) {
+                if (io.github.wmdhs12138.millet.core.SystemPackageRules.isVendorSystemPackage(pkg)) {
+                    return true
+                }
+                @Suppress("DEPRECATION")
+                val appInfo = ctx.packageManager.getApplicationInfo(pkg, 0)
+                if (io.github.wmdhs12138.millet.core.SystemPackageRules.isSystemLike(
+                        pkg, appInfo.flags, appInfo.sourceDir
+                    )
+                ) {
+                    return true
+                }
+            }
+            false
         } catch (_: Throwable) {
             false
         }
