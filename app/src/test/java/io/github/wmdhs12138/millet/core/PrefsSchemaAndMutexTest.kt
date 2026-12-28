@@ -78,26 +78,6 @@ class PrefsSchemaAndMutexTest {
     }
 
     @Test
-    fun `sanitizeSnapshot drops module self targets from policy and OOM sets`() {
-        val self = PrefsKeys.MODULE_PACKAGE
-        val selfDual = "$self#999"
-        val dirty = PrefsSnapshot(
-            whiteAppSet = setOf(self, "com.example.a"),
-            forceFreezeSet = setOf(self, selfDual, "com.example.b"),
-            oomProtectSet = setOf("$self=500", "$self#999=500", "com.example.b=500"),
-        )
-
-        val clean = PrefsSchema.sanitizeSnapshot(dirty).snapshot
-
-        assertFalse(self in clean.whiteAppSet)
-        assertFalse(selfDual in clean.whiteAppSet)
-        assertEquals(setOf("com.example.a"), clean.whiteAppSet)
-        assertEquals(setOf("com.example.b"), clean.forceFreezeSet)
-        assertEquals(setOf("com.example.b=500"), clean.oomProtectSet)
-        assertTrue(PrefsKeys.MODULE_PACKAGE in BuiltinProtect.FREEZE_EXEMPT_PACKAGES)
-    }
-
-    @Test
     fun `PrefReader ensureUiPrefsSchema migrates dirty local prefs once`() {
         val sp = InMemorySharedPreferences()
         sp.edit()

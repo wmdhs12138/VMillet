@@ -4,7 +4,6 @@ import io.github.wmdhs12138.millet.core.ActiveImeTracker
 import io.github.wmdhs12138.millet.core.AppUidUtils
 import io.github.wmdhs12138.millet.core.Logger
 import io.github.wmdhs12138.millet.core.PrefReader
-import io.github.wmdhs12138.millet.core.PrefsKeys
 import io.github.wmdhs12138.millet.core.ServiceRoleProtection
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -80,7 +79,7 @@ object ForceFreezeBridge {
 
     /** 名单变化、冻结器就绪或息屏兜底时触发一次异步下发。 */
     fun applyAsync(force: Boolean = false, checkAudioGps: Boolean = false) {
-        if (hotReloading || !SystemState.isFreezerReady || !VivoFreezeHooks.isBootCompleted()) return
+        if (hotReloading || !SystemState.isFreezerReady) return
         val snapshot = PrefReader.systemPrefs.forceFreezeSet
         if (snapshot.isEmpty()) {
             lastApplied = emptySet()
@@ -115,7 +114,7 @@ object ForceFreezeBridge {
     }
 
     private fun applyNow(target: Set<String>): Boolean {
-        if (!SystemState.isFreezerReady || !VivoFreezeHooks.isBootCompleted()) return false
+        if (!SystemState.isFreezerReady) return false
         var frozen = 0
         var skipped = 0
         var complete = true
@@ -123,10 +122,6 @@ object ForceFreezeBridge {
         for (policyTarget in target) {
             if (hotReloading) return false
             val (pkg, userId) = AppUidUtils.decodeQueryTarget(policyTarget)
-            if (pkg == PrefsKeys.MODULE_PACKAGE) {
-                skipped++
-                continue
-            }
             if (pkg !in AppUidUtils.policyPackagesForUser(target, userId)) {
                 skipped++
                 continue

@@ -258,10 +258,7 @@ object PolicyRules {
             val raw = setsByKey[flag.key].orEmpty()
             val cleaned = LinkedHashSet<String>(raw.size)
             for (target in raw) {
-                // 模块自身不能成为任何策略目标，包括自定义模板/旧数据中的残留。
-                if (AppUidUtils.validPolicyTarget(target) &&
-                    AppUidUtils.decodeQueryTarget(target).first != PrefsKeys.MODULE_PACKAGE
-                ) {
+                if (AppUidUtils.validPolicyTarget(target)) {
                     cleaned.add(target)
                     allTargets.add(target)
                 } else {

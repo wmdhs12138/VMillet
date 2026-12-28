@@ -124,7 +124,6 @@ class PolicyRepository(
         uid: Int,
         vararg changes: Pair<String, Boolean>,
     ) {
-        if (packageName == PrefsKeys.MODULE_PACKAGE) return
         if (changes.isEmpty()) return
         val policyTarget = AppUidUtils.encodeQueryTarget(packageName, uid)
         val updates = LinkedHashMap<String, Set<String>>(changes.size)
@@ -146,7 +145,6 @@ class PolicyRepository(
         flag: PolicyFlag,
         enabled: Boolean,
     ) {
-        if (packageName == PrefsKeys.MODULE_PACKAGE) return
         val policyTarget = AppUidUtils.encodeQueryTarget(packageName, uid)
         val snapshot = _prefsFlow.value
         val currentByFlag = mapOf(
@@ -203,7 +201,6 @@ class PolicyRepository(
         uid: Int,
         level: OomProtectLevel,
     ) {
-        if (packageName == PrefsKeys.MODULE_PACKAGE) return
         val target = AppUidUtils.encodeQueryTarget(packageName, uid)
         if (level != OomProtectLevel.OFF && target in _prefsFlow.value.whiteAppSet) {
             return
@@ -223,7 +220,6 @@ class PolicyRepository(
         uid: Int,
         enabled: Boolean,
     ) {
-        if (packageName == PrefsKeys.MODULE_PACKAGE) return
         val target = AppUidUtils.encodeQueryTarget(packageName, uid)
         if (!AppUidUtils.validPolicyTarget(target)) return
         val current = PrefReader.readUiStringSet(prefs, PrefsKeys.DOWNLOAD_PROTECT_SET)

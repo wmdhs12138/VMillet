@@ -1,7 +1,6 @@
 package io.github.wmdhs12138.millet.ui.data
 
 import android.content.SharedPreferences
-import io.github.wmdhs12138.millet.core.OomProtectLevel
 import io.github.wmdhs12138.millet.core.PolicyFlag
 import io.github.wmdhs12138.millet.core.PolicyTemplate
 import io.github.wmdhs12138.millet.core.PrefsDefaults
@@ -101,28 +100,5 @@ class PolicyRepositoryTest {
 
         repo.deleteCustomTemplate(created!!.id)
         assertEquals(initialCount, repo.templatesFlow.value.size)
-    }
-
-    @Test
-    fun moduleSelfCannotBeWrittenAsPolicyTarget() {
-        val prefs = InMemorySharedPreferences()
-        val repo = PolicyRepository(prefs, FakePolicyWriter(prefs))
-        val selfPackage = PrefsKeys.MODULE_PACKAGE
-        val uid = 10374
-
-        repo.updateAppMemberships(selfPackage, uid, PrefsKeys.FORCE_FREEZE_SET to true)
-        repo.toggleAppPolicy(selfPackage, uid, PolicyFlag.WHITE, true)
-        repo.setOomProtectLevel(selfPackage, uid, OomProtectLevel.STRONG)
-        repo.setDownloadProtect(selfPackage, uid, true)
-
-        val selfTarget = selfPackage
-        assertFalse(selfTarget in repo.prefsFlow.value.whiteAppSet)
-        assertFalse(selfTarget in repo.prefsFlow.value.forceFreezeSet)
-        assertFalse(selfTarget in repo.prefsFlow.value.downloadProtectSet)
-        assertFalse(repo.prefsFlow.value.oomProtectMap.containsKey(selfTarget))
-        assertFalse(prefs.contains(PrefsKeys.WHITE_APP_SET))
-        assertFalse(prefs.contains(PrefsKeys.FORCE_FREEZE_SET))
-        assertFalse(prefs.contains(PrefsKeys.DOWNLOAD_PROTECT_SET))
-        assertFalse(prefs.contains(PrefsKeys.OOM_PROTECT_SET))
     }
 }
