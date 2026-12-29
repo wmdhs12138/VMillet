@@ -60,6 +60,11 @@ class PrefsSchemaAndMutexTest {
             messageAppSet = setOf("com.example.b"),
             ignoreNetworkWakeSet = setOf("com.example.b"),
             oomProtectSet = setOf("com.example.a=300", "com.example.b=500"),
+            processNeverFreezeSet = setOf(
+                "com.example.a|com.example.a:push",
+                "bad entry",
+                "com.example.a|",
+            ),
             logType = "INVALID_TYPE",
             logLevel = "V",
         )
@@ -72,6 +77,7 @@ class PrefsSchemaAndMutexTest {
         assertEquals(setOf("com.example.b"), clean.messageAppSet)
         assertTrue(clean.ignoreNetworkWakeSet.isEmpty())
         assertEquals(setOf("com.example.b=500"), clean.oomProtectSet)
+        assertEquals(setOf("com.example.a|com.example.a:push"), clean.processNeverFreezeSet)
         assertEquals(PrefsDefaults.LOG_TYPE, clean.logType)
         assertEquals("info", clean.logLevel)
         assertFalse(PrefsSchema.sanitizeSnapshot(clean).modified)
@@ -83,6 +89,10 @@ class PrefsSchemaAndMutexTest {
         sp.edit()
             .putStringSet(PrefsKeys.WHITE_APP_SET, setOf("com.example.app"))
             .putStringSet(PrefsKeys.FORCE_FREEZE_SET, setOf("com.example.app"))
+            .putStringSet(
+                PrefsKeys.PROCESS_NEVER_FREEZE_SET,
+                setOf("com.example.app|com.example.app:push", "bad entry"),
+            )
             .putString(PrefsKeys.LOG_LEVEL, "W")
             .apply()
 
@@ -91,6 +101,10 @@ class PrefsSchemaAndMutexTest {
         val snap = PrefReader.readUiSnapshot(sp)
         assertEquals(setOf("com.example.app"), snap.whiteAppSet)
         assertTrue(snap.forceFreezeSet.isEmpty())
+        assertEquals(
+            setOf("com.example.app|com.example.app:push"),
+            snap.processNeverFreezeSet,
+        )
         assertEquals("warn", snap.logLevel)
     }
 

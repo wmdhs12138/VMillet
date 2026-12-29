@@ -226,7 +226,9 @@ object PrefReader {
                 "enableDoze=${snapshot.enableDoze}, " +
                 "whiteAppSet=${snapshot.whiteAppSet.size}, " +
                 "messageAppSet=${snapshot.messageAppSet.size}, ignoreNetworkWake=${snapshot.ignoreNetworkWakeSet.size}, " +
-                "oomProtect=${snapshot.oomProtectSet.size}"
+                "oomProtect=${snapshot.oomProtectSet.size}, " +
+                "processDecouple=${snapshot.processDecoupleAppSet.size}, " +
+                "processNeverFreeze=${snapshot.processNeverFreezeSet.size}"
         )
     }
 
@@ -301,6 +303,8 @@ object PrefReader {
                     ignoreNetworkWakeSet = getStringSetOrDefault(raw, PrefsKeys.IGNORE_NETWORK_WAKE_SET),
                     oomProtectSet = getStringSetOrDefault(raw, PrefsKeys.OOM_PROTECT_SET),
                     downloadProtectSet = getStringSetOrDefault(raw, PrefsKeys.DOWNLOAD_PROTECT_SET),
+                    processDecoupleAppSet = getStringSetOrDefault(raw, PrefsKeys.PROCESS_DECOUPLE_APP_SET),
+                    processNeverFreezeSet = getStringSetOrDefault(raw, PrefsKeys.PROCESS_NEVER_FREEZE_SET),
                 )
             ).snapshot
 
@@ -328,6 +332,9 @@ object PrefReader {
         if (value is Collection<*>) {
             if (key == PrefsKeys.OOM_PROTECT_SET) {
                 return OomRetentionPolicy.sanitizeEntries(value.mapNotNull { it as? String })
+            }
+            if (key == PrefsKeys.PROCESS_NEVER_FREEZE_SET) {
+                return ProcessNeverFreezePolicy.sanitizeEntries(value.mapNotNull { it as? String })
             }
             val result = LinkedHashSet<String>()
             for (item in value) {
@@ -403,6 +410,8 @@ object PrefReader {
                 putStringSet(PrefsKeys.IGNORE_NETWORK_WAKE_SET, cleaned.ignoreNetworkWakeSet)
                 putStringSet(PrefsKeys.OOM_PROTECT_SET, cleaned.oomProtectSet)
                 putStringSet(PrefsKeys.DOWNLOAD_PROTECT_SET, cleaned.downloadProtectSet)
+                putStringSet(PrefsKeys.PROCESS_DECOUPLE_APP_SET, cleaned.processDecoupleAppSet)
+                putStringSet(PrefsKeys.PROCESS_NEVER_FREEZE_SET, cleaned.processNeverFreezeSet)
                 putString(PrefsKeys.LOG_TYPE, cleaned.logType)
                 putString(PrefsKeys.LOG_LEVEL, cleaned.logLevel)
             }
@@ -425,6 +434,9 @@ object PrefReader {
         val stored = prefs.getStringSet(key, defaultSet) ?: defaultSet
         if (key == PrefsKeys.OOM_PROTECT_SET) {
             return OomRetentionPolicy.sanitizeEntries(stored)
+        }
+        if (key == PrefsKeys.PROCESS_NEVER_FREEZE_SET) {
+            return ProcessNeverFreezePolicy.sanitizeEntries(stored)
         }
         val copy = LinkedHashSet<String>()
         for (item in stored) {
@@ -456,6 +468,18 @@ object PrefReader {
                 cleanCopy.add("$target=$adj")
             }
             return OomRetentionPolicy.sanitizeEntries(cleanCopy)
+        }
+        if (key == PrefsKeys.PROCESS_NEVER_FREEZE_SET) {
+            val cleanCopy = LinkedHashSet<String>()
+            for (entry in values) {
+                require(cleanCopy.size < ProcessNeverFreezePolicy.MAX_ENTRIES) {
+                    "Too many process never-freeze entries"
+                }
+                val normalized = ProcessNeverFreezePolicy.normalizeEntry(entry)
+                    ?: throw IllegalArgumentException("Invalid process never-freeze entry: $entry")
+                cleanCopy.add(normalized)
+            }
+            return cleanCopy
         }
         return sanitizeStringSet(values)
     }
@@ -502,6 +526,8 @@ object PrefReader {
         ignoreNetworkWakeSet = readUiStringSet(prefs, PrefsKeys.IGNORE_NETWORK_WAKE_SET),
         oomProtectSet = readUiStringSet(prefs, PrefsKeys.OOM_PROTECT_SET),
         downloadProtectSet = readUiStringSet(prefs, PrefsKeys.DOWNLOAD_PROTECT_SET),
+        processDecoupleAppSet = readUiStringSet(prefs, PrefsKeys.PROCESS_DECOUPLE_APP_SET),
+        processNeverFreezeSet = readUiStringSet(prefs, PrefsKeys.PROCESS_NEVER_FREEZE_SET),
         logType = prefs.getString(PrefsKeys.LOG_TYPE, PrefsDefaults.LOG_TYPE) ?: PrefsDefaults.LOG_TYPE,
         logLevel = prefs.getString(PrefsKeys.LOG_LEVEL, PrefsDefaults.LOG_LEVEL) ?: PrefsDefaults.LOG_LEVEL,
     )

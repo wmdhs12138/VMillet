@@ -14,6 +14,7 @@ import io.github.wmdhs12138.millet.core.OomProtectLevel
 import io.github.wmdhs12138.millet.core.OomRetentionPolicy
 import io.github.wmdhs12138.millet.core.PolicyFlag
 import io.github.wmdhs12138.millet.core.PrefsSnapshot
+import io.github.wmdhs12138.millet.core.ProcessNeverFreezePolicy
 import io.github.wmdhs12138.millet.core.RootHelper
 import io.github.wmdhs12138.millet.core.SystemBatteryOptimizationHelper
 import io.github.wmdhs12138.millet.core.Tx
@@ -160,12 +161,14 @@ data class AppProfileUiState(
     val inForceFreeze: Boolean = false,
     val inBlockThaw: Boolean = false,
     val inForbidSync: Boolean = false,
+    val inProcessDecouple: Boolean = false,
     val inNotFreezeFgs: Boolean = false,
     val inIgnoreNetworkWake: Boolean = false,
     val oomProtectLevel: OomProtectLevel = OomProtectLevel.OFF,
     val inDownloadProtect: Boolean = false,
     val postFreezeCompactEnabled: Boolean = false,
     val appProcesses: List<RootHelper.ProcessRawEntry> = emptyList(),
+    val processNeverFreezeNames: Set<String> = emptySet(),
     val isScanningProcesses: Boolean = false,
     val processSnapshotUnavailable: Boolean = false,
     val hasScannedProcesses: Boolean = false,
@@ -354,6 +357,10 @@ class AppProfileViewModel(
         policyRepo.toggleAppPolicy(packageName, uid, PolicyFlag.DOWNLOAD_PROTECT, enabled)
     }
 
+    fun setProcessNeverFreeze(processName: String, enabled: Boolean) {
+        policyRepo.setProcessNeverFreeze(packageName, uid, processName, enabled)
+    }
+
     fun setForceFreeze(checked: Boolean) {
         policyRepo.toggleAppPolicy(packageName, uid, PolicyFlag.FORCE_FREEZE, checked)
     }
@@ -364,6 +371,10 @@ class AppProfileViewModel(
 
     fun setForbidSyncBinder(checked: Boolean) {
         policyRepo.toggleAppPolicy(packageName, uid, PolicyFlag.FORBID_SYNC, checked)
+    }
+
+    fun setProcessDecouple(checked: Boolean) {
+        policyRepo.toggleAppPolicy(packageName, uid, PolicyFlag.PROCESS_DECOUPLE, checked)
     }
 
     fun setIgnoreNetworkWake(checked: Boolean) {
@@ -462,6 +473,11 @@ class AppProfileViewModel(
             inForceFreeze = AppUidUtils.containsPolicyTarget(prefs.forceFreezeSet, packageName, uid),
             inBlockThaw = AppUidUtils.containsPolicyTarget(prefs.blockThawSet, packageName, uid),
             inForbidSync = AppUidUtils.containsPolicyTarget(prefs.forbidSyncBinderSet, packageName, uid),
+            inProcessDecouple = AppUidUtils.containsPolicyTarget(
+                prefs.processDecoupleAppSet,
+                packageName,
+                uid,
+            ),
             inNotFreezeFgs = AppUidUtils.containsPolicyTarget(prefs.notFreezeWhenHasFgsSet, packageName, uid),
             inIgnoreNetworkWake = AppUidUtils.containsPolicyTarget(prefs.ignoreNetworkWakeSet, packageName, uid),
             oomProtectLevel = OomProtectLevel.fromAdj(
@@ -470,6 +486,11 @@ class AppProfileViewModel(
             inDownloadProtect = AppUidUtils.containsPolicyTarget(prefs.downloadProtectSet, packageName, uid),
             postFreezeCompactEnabled = prefs.postFreezeCompact,
             appProcesses = local.appProcesses,
+            processNeverFreezeNames = ProcessNeverFreezePolicy.processNamesForApp(
+                prefs.processNeverFreezeSet,
+                packageName,
+                uid,
+            ),
             isScanningProcesses = local.isScanningProcesses,
             processSnapshotUnavailable = local.processSnapshotUnavailable,
             hasScannedProcesses = local.hasScannedProcesses,

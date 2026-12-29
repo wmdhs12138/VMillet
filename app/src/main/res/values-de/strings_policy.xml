@@ -11,11 +11,13 @@
     <string name="policy_flag_block_thaw_label">Hintergrund-Auftauen blockieren</string>
     <string name="policy_flag_block_thaw_summary">Lässt nur Starts in den Vordergrund durch und verschiebt rund um die Uhr die Nicht-Wecker-Alarme dieser eingefrorenen App (erfordert Zwangseinfrieren)</string>
     <string name="policy_flag_forbid_sync_label">Sync-Binder-Aufwecken blockieren</string>
-    <string name="policy_flag_forbid_sync_summary">Fängt Sync-Binder- und MilletHandler-Weckvorgänge ab (erfordert Zwangseinfrieren); Check Binder ist ein schützendes Auftauen, das das System bei laufenden Binder-Transaktionen auslöst – nach dem Abfangen warten Aufrufer ggf. bis zu einem 5-Sekunden-Timeout</string>
+    <string name="policy_flag_forbid_sync_summary">Blockiert Sync-Binder-Aufwecken (erfordert Zwangseinfrieren); ist zusätzlich Prozess-Entkopplung aktiv, sind gleich-UID-Prozesse aus ihrer Liste ausgenommen. Auch schützende Check-Binder-Auftauvorgänge werden blockiert; Aufrufer warten ggf. bis zu 5 Sekunden.</string>
     <string name="policy_flag_ignore_network_wake_label">Netzwerk-Aufwecken ignorieren</string>
     <string name="policy_flag_ignore_network_wake_summary">Pushes und Netzwerkwechsel wecken die App nicht mehr; Nachrichten kommen erst beim Öffnen an (erfordert Zwangseinfrieren)</string>
     <string name="policy_flag_download_protect_label">Download-Schutz</string>
     <string name="policy_flag_download_protect_summary">Misst vor dem Einfrieren die Up-/Download-Geschwindigkeit und verschiebt das Einfrieren ab ≥ 100 KB/s, um Übertragungen nicht abzubrechen</string>
+    <string name="policy_flag_process_decouple_label">Prozess-Entkopplung</string>
+    <string name="policy_flag_process_decouple_summary">Hält gelistete Prozesse bei eingefrorener App am Laufen und erlaubt ihnen, den Hauptprozess der App über Binder/Broadcast zu wecken; bei aktivem Sync-Binder-Block sind gleich-UID-Prozesse aus der Liste ausgenommen. Liste in den App-Details konfigurieren.</string>
     <string name="policy_describe_none">Nicht konfiguriert</string>
     <string name="policy_describe_oom_default">Standardverbleib</string>
     <string name="policy_describe_oom_moderate">Mittlerer Verbleib</string>
@@ -26,7 +28,10 @@
     <string name="policy_tpl_message_description">Wird normal eingefroren, hält aber langlebige Verbindungen und taut bei Push oder Netzwerkwechsel kurz auf, um Nachrichten zu verarbeiten. Für Chat, E-Mail, To-do-Erinnerungen und andere Apps, die Nachrichten zeitnah brauchen.</string>
     <string name="policy_tpl_force_message_name">Zwangseinfrieren, Nachrichten-Wecken</string>
     <string name="policy_tpl_force_message_description">Wird kurz nach Verlassen des Vordergrunds eingefroren und unterdrückt Weckvorgänge ohne Nachrichtenbezug wie Sync Binder und Hintergrunddienste; Netzwerkzugriff in Doze, Verbindungserhalt, Kernel-Netzwerkpakete und offizielle Push-Weckvorgänge bleiben erhalten, sodass Nachrichten und Anrufe bei Bildschirm aus und im Doze-Tiefschlaf sofort ankommen.</string>
+    <string name="policy_tpl_force_message_decoupled_name">Zwangseinfrieren, Nachrichten-Wecken · Prozess-Entkopplung</string>
+    <string name="policy_tpl_force_message_decoupled_description">Friert die App zwangsweise ein und blockiert Sync-Binder-Weckvorgänge außer von gleich-UID-Prozessen aus der Prozess-Entkopplungsliste; diese bleiben aktiv und dürfen den Hauptprozess wecken. Nach dem Anwenden die Prozesse in den App-Details auswählen.</string>
     <string name="policy_tpl_badge_new">Neu</string>
+    <string name="policy_tpl_badge_experimental">Experimentell</string>
     <string name="policy_tpl_offline_name">Offline-Einfrieren</string>
     <string name="policy_tpl_offline_description">Friert zwangsweise ein, unterdrückt Hintergrund-Auftauen und Sync Binder, ignoriert Netzwerk-Aufwecken und verschiebt rund um die Uhr eigene Nicht-Wecker-Alarme; bleibt eingefroren, bis die App manuell geöffnet wird oder ein FCM-/MiPush-Broadcast auf Systemebene eintrifft.</string>
     <string name="policy_tpl_custom_description">Eigene Kombination: %1$s</string>
@@ -54,6 +59,18 @@
     <string name="policy_profile_unrestricted_warning_force">Das System-Energiesparen steht auf „Keine Einschränkungen (MILLET_NO_RESTRICT_APP)“; da Zwangseinfrieren aktiv ist, umgeht das Modul diese Ausnahme beim Einfrier-Filter und bei Bildschirm aus.</string>
     <string name="policy_profile_unrestricted_warning">Das System-Energiesparen steht auf „Keine Einschränkungen (MILLET_NO_RESTRICT_APP)“, daher überspringt das System nativ das reguläre Tombstone-Einfrieren; für normales Einfrieren unten tippen, um die Systemeinstellungen zu öffnen und auf „Intelligente Einschränkung“ umzustellen.</string>
     <string name="policy_profile_process_snapshot_title">Prozess-Snapshot (%1$d)</string>
+    <string name="policy_profile_process_decouple_title">Prozess-Entkopplung</string>
+    <string name="policy_profile_process_decouple_summary">Ausgewählte Prozesse am Laufen halten und ihnen erlauben, den Hauptprozess über Binder/Broadcast zu wecken; gleich-UID-Prozesse aus der Liste sind vom Sync-Binder-Block ausgenommen. Mindestens einen Prozess auswählen.</string>
+    <string name="policy_profile_process_decouple_editor_title">Prozess-Entkopplungsliste</string>
+    <string name="policy_profile_process_decouple_editor_hint">Prozesse zum Entkoppeln auswählen. Gelistete Prozesse bleiben bei eingefrorener App aktiv und dürfen den Hauptprozess wecken.</string>
+    <string name="policy_profile_process_decouple_pending">Kein Prozess ausgewählt – Entkopplung inaktiv</string>
+    <string name="policy_profile_process_decouple_entry_summary">%1$d ausgewählt · %2$s</string>
+    <string name="policy_profile_process_decouple_current_title">Aktuelle Prozesse</string>
+    <string name="policy_profile_process_decouple_no_running">Keine laufenden Prozesse</string>
+    <string name="policy_profile_process_decouple_badge">Entkoppelt</string>
+    <string name="policy_profile_process_decouple_done">Fertig</string>
+    <string name="policy_profile_process_decouple_empty">Kein Prozess ausgewählt; die Prozess-Entkopplung ist noch nicht aktiv.</string>
+    <string name="policy_profile_process_decouple_not_running_title">Konfiguriert, aktuell nicht aktiv</string>
     <string name="policy_cd_refresh_processes">Prozessstatus aktualisieren</string>
     <string name="policy_profile_snapshot_failed_kept">Prozess-Snapshot nicht verfügbar: Diese Erfassung ist fehlgeschlagen; der letzte erfolgreiche Snapshot wird beibehalten.</string>
     <string name="policy_profile_scanning">Prozesse werden gescannt…</string>
@@ -97,7 +114,7 @@
     <string name="policy_profile_block_thaw_title">Hintergrund-Auftauen blockieren</string>
     <string name="policy_profile_block_thaw_summary">Erlaubt Auftauen nur bei Activity-Starts und beim Wechsel in den Vordergrund und unterdrückt andere Hintergrund-Weckvorgänge stark</string>
     <string name="policy_profile_forbid_sync_title">Sync-Binder-Aufwecken blockieren</string>
-    <string name="policy_profile_forbid_sync_summary">Fängt Sync-Binder- und MilletHandler-what=13-Weckvorgänge ab; aktiviert werden auch schützende Check-Binder-Auftauvorgänge blockiert, und Aufrufer warten ggf. bis zu einem 5-Sekunden-Timeout</string>
+    <string name="policy_profile_forbid_sync_summary">Blockiert Sync-Binder-Aufwecken; ist zusätzlich Prozess-Entkopplung aktiv, sind gleich-UID-Prozesse aus ihrer Liste ausgenommen. Auch schützende Check-Binder-Auftauvorgänge werden blockiert; Aufrufer warten ggf. bis zu 5 Sekunden.</string>
     <string name="policy_profile_ignore_network_title">Netzwerk-Aufwecken ignorieren</string>
     <string name="policy_profile_ignore_network_summary">Pushes und Netzwerkwechsel wecken diese App nicht mehr; sie bleibt eingefroren, bis sie manuell geöffnet wird (schließt „Als Messaging-App festlegen“ aus; Nachrichten kommen verspätet an)</string>
     <string name="policy_profile_section_system_battery">System-Energiesparen</string>
@@ -132,6 +149,7 @@
     <string name="policy_tag_custom">Eigene</string>
     <string name="policy_template_warning_white">Nach dem Anwenden wird bei Apps des Hauptnutzers zudem das System-Energiesparen auf „Keine Einschränkungen“ gesetzt; Entfernen oder Wechsel zu einer anderen Vorlage stellt „Intelligente Empfehlung“ wieder her. Erfordert, dass das Modul online oder Root gewährt ist; Fehler werden automatisch zurückgesetzt.</string>
     <string name="policy_template_warning_ignore_network">Diese Vorlage enthält „Netzwerk-Aufwecken ignorieren“: Apps bleiben eingefroren, bis sie manuell geöffnet werden, und Nachrichten von Chat-Apps kommen deutlich verspätet an.</string>
+    <string name="policy_template_warning_process_decouple">Diese Vorlage erfordert mindestens einen Prozess in der Prozess-Entkopplungsliste der App. Ohne Einträge verhält sie sich wie Zwangseinfrieren, Nachrichten-Wecken.</string>
     <string name="policy_template_included">Enthaltene Richtlinien</string>
     <string name="policy_state_on">An</string>
     <string name="policy_state_off">Aus</string>

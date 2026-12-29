@@ -23,7 +23,10 @@ PEM 的 `FreezeApp` 在 `com.vivo.pem` 进程内读取 `white_list` 并决定是
 
 - **V2–V8**：`FreezerManager` 各冻结/解冻入口按 `GateDecision` 纯函数裁决，白名单、内置保护、
   默认输入法、无障碍、自动填充/通行密钥会话、低延迟视频解码、前台服务、下载与推送宽限均由
-  内存快照判定，不在热路径查询 AMS/PMS。
+  内存快照判定，不在热路径查询 AMS/PMS。解冻原因识别 vivo 原生 `net im` /
+  `net im(not tcp)`（`FrozenImApp` 的 IM TCP 推送唤醒）、`connectivity change`（切网重连）
+  与 `net boosterd died`（网络加速进程恢复），避免「强冻消息唤醒」模板的禁止后台解冻误拦消息；
+  `ignoreNetworkWakeSet` 仍可按策略压制这些网络唤醒。
 - **V9**：`Process#setProcessFrozen` 是最底层落点，统一用于 FAST 路径统计、失败/成功证据与
   传感器、内存压缩、OOM 留存等后处理。
 - **V10/V11**：`FreezeRecord#doFreeze/doThaw` 作为记录路径兜底统计与解冻原因捕获。
@@ -45,6 +48,12 @@ PEM 的 `FreezeApp` 在 `com.vivo.pem` 进程内读取 `white_list` 并决定是
 - **传感器联动**：Android 17 vivo `SensorService` 通过 shellCommand
   `set-uid-state <package> idle --user <id>` 在冻结时暂停传感器访问，解冻时
   `reset-uid-state` 交还原生 UID 状态；S64/S65 继续观测活跃硬件传感器。
+- **进程解耦**：`processDecoupleAppSet` 是依附于强制冻结的应用级策略位；`processNeverFreezeSet`
+  保存 `<策略目标>|<完整进程名>` 名单，但只有两者同时命中时才让 V4/V9 跳过该进程冻结，
+  并允许该进程经同步 Binder 或同应用广播作为可信唤醒来源；即使同时开启「阻止同步 Binder 唤醒」，
+  同 UID 且命中名单的该进程仍作为显式例外放行。可信路径仍要求来源 PID 与目标
+  同 UID 且命中该策略目标名单；其他进程、其他 UID 继续走原有冻结与唤醒闸门。旧名单在未开启
+  应用级开关前不生效，备份会保留名单本身。
 - **VP1/VP2**：`com.vivo.pem` 进程内捕获 Context 并连接 system_server 的配置回调通道；
   `FreezeApp#onConfigurationChanged` 之后当 `blockCloudFrozenWhitelist` 开启时清空内存中的
   `white_list`（字段 `a`），关闭时用最近一次插件配置重新加载。配置开关经
@@ -57,7 +66,15 @@ PEM 的 `FreezeApp` 在 `com.vivo.pem` 进程内读取 `white_list` 并决定是
   `VivoPowerPolicyWriter` 写 ABE `malicelist` 的 `buttonStatus` / `userKill` /
   `isUserChoice`；App 账本记录原始 vivo 模式，清理时恢复。
 
-## 3. 跨进程协议
+## 3. 强冻消息模板的适用边界
+
+「强冻消息唤醒」会调用 `FreezerManager.forceFreeze`，绕过 vivo `FrozenImApp.isAllowFrozen()`
+对稳定推送 TCP 的前置检查。QQ 等由 MSF/系统推送通道维持心跳的应用可在强制冻结后继续被
+`net im` 唤醒；微信依赖自身推送进程心跳，强制冻结后可能没有可用推送连接，直到打开应用才补收。
+因此该模板不把微信列为推荐应用；微信建议使用仅含 `MESSAGE` 的「消息保活」模板（或保留
+`NOT_FREEZE_FGS` 的聊天保活自定义模板），由 vivo 原生冻结策略在推送连接稳定后处理。
+
+## 4. 跨进程协议
 
 App 通过粘性广播 `VMillet-Binder`（`ActivityManagerService#registerReceiverWithFeature`，S1）获取
 `SystemBinderService` Binder。事务覆盖实时状态、system_server + PEM 的 Hook 覆盖账本、进程快照、
@@ -65,7 +82,7 @@ App 通过粘性广播 `VMillet-Binder`（`ActivityManagerService#registerReceiv
 所有响应字段都按
 `Parcel.dataAvail()` 可选读取，缺字段退化为未知。
 
-## 4. 数据与清理
+## 5. 数据与清理
 
 - 日志目录：`/data/system/VMillet/`（`log` / `last.log`）
 - 统计文件：`/data/system/VMillet/stats.v1`

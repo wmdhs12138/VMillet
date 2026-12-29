@@ -258,10 +258,11 @@ object BroadcastAndDozeHooks {
         val action: String?,
         val callingUid: Int,
         val callerPackage: String?,
+        val callingPid: Int,
     )
 
     private fun extractBroadcastMeta(broadcastRecord: Any?): BroadcastMeta {
-        if (broadcastRecord == null) return BroadcastMeta(null, -1, null)
+        if (broadcastRecord == null) return BroadcastMeta(null, -1, null, -1)
         val action = try {
             (XReflect.getObjectField(broadcastRecord, "intent") as? Intent)?.action
         } catch (_: Throwable) {
@@ -277,7 +278,12 @@ object BroadcastAndDozeHooks {
         } catch (_: Throwable) {
             null
         }
-        return BroadcastMeta(action, callingUid, callerPackage)
+        val callingPid = try {
+            XReflect.getIntField(broadcastRecord, "callingPid")
+        } catch (_: Throwable) {
+            -1
+        }
+        return BroadcastMeta(action, callingUid, callerPackage, callingPid)
     }
 
     private fun extractBroadcastAction(broadcastRecord: Any?): String? =
@@ -378,6 +384,9 @@ object BroadcastAndDozeHooks {
                 AppUidUtils.containsAnyPolicyTarget(prefs.messageAppSet, packages, procState.uid)
 
             val meta = extractBroadcastMeta(param.args.getOrNull(0))
+            if (VivoFreezeHooks.isNeverFreezeProcessPid(procState.uid, meta.callingPid, procState.packageName)) {
+                return@HookSpec null
+            }
             if (isActiveMessageApp) {
                 if (!prefs.blockBgWake) {
                     return@HookSpec param.invokeOriginal()
@@ -478,6 +487,9 @@ object BroadcastAndDozeHooks {
                 SystemState.systemContext, targetPkg, prefs, targetUid,
             )
             val meta = extractBroadcastMeta(param.args.getOrNull(0))
+            if (VivoFreezeHooks.isNeverFreezeProcessPid(targetUid, meta.callingPid, targetPkg)) {
+                return@HookSpec null
+            }
 
             val shouldSkip = BroadcastGovernancePolicy.shouldSkipFrozenStaticBroadcast(
                 strictEnabled = true,
@@ -572,7 +584,14 @@ object BroadcastAndDozeHooks {
             try {
                 if (SystemState.freezerManager != null && SystemState.isUidFrozen(procState.uid)) {
                     val meta = extractBroadcastMeta(broadcastRecord)
-                    val shouldSkip = if (isActiveMessageApp) {
+                    val trustedCaller = VivoFreezeHooks.isNeverFreezeProcessPid(
+                        procState.uid,
+                        meta.callingPid,
+                        procState.packageName,
+                    )
+                    val shouldSkip = if (trustedCaller) {
+                        false
+                    } else if (isActiveMessageApp) {
                         BroadcastGovernancePolicy.shouldSkipFrozenMessageDynamicBroadcast(
                             strictEnabled = true,
                             action = meta.action,

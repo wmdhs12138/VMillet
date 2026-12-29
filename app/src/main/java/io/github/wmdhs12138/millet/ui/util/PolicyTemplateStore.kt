@@ -91,7 +91,7 @@ object PolicyTemplateStore {
 }
 
 /**
- * 八个策略集合与后台 OOM 留存档位的只读快照，用来判断应用当前匹配哪个模板。
+ * 全部策略集合与后台 OOM 留存档位的只读快照，用来判断应用当前匹配哪个模板。
  */
 class PolicyMembershipSnapshot(
     private val sets: Map<PolicyFlag, Set<String>>,
@@ -140,6 +140,7 @@ class PolicyMembershipSnapshot(
                     PolicyFlag.NOT_FREEZE_FGS to snapshot.notFreezeWhenHasFgsSet,
                     PolicyFlag.IGNORE_NETWORK_WAKE to snapshot.ignoreNetworkWakeSet,
                     PolicyFlag.DOWNLOAD_PROTECT to snapshot.downloadProtectSet,
+                    PolicyFlag.PROCESS_DECOUPLE to snapshot.processDecoupleAppSet,
                 ),
                 oomMap = snapshot.oomProtectMap,
             )
@@ -150,7 +151,7 @@ class PolicyMembershipSnapshot(
  * 模板套用 / 移除的唯一写入口。
  *
  * 语义与 `AppProfileScreenMiuix` 等价：
- * 1. 七个集合在一次 `putStringSetsAndNotify` 事务中写完，只触发一次热重载；
+ * 1. 所有策略集合在一次 `putStringSetsAndNotify` 事务中写完，只触发一次热重载；
  * 2. 主用户应用的免冻白名单发生变化时，同步系统省电策略，失败则按配置页的方式回滚；
  * 3. 双开实例只写模块名单，系统省电策略按包名共享，不为双开单独修改。
  */
@@ -176,7 +177,7 @@ object PolicyTemplateApplier {
             AppUidUtils.validPolicyTarget(AppUidUtils.encodeQueryTarget(app.packageName, app.uid))
 
     /**
-     * 把 [apps] 的八项策略写成 [flags]（可选同步写入 [oomLevel]）；传空集合即「移除全部布尔策略」。
+     * 把 [apps] 的策略写成 [flags]（可选同步写入 [oomLevel]）；传空集合即「移除全部布尔策略」。
      *
      * @param oomLevel 为 null 时不改动应用当前的 OOM 后台留存档位；非 null 时一并覆盖写入
      * @param onPolicyChanged 每次落盘后回调（含省电策略回滚），宿主据此重建应用列表
@@ -224,7 +225,7 @@ object PolicyTemplateApplier {
         )
     }
 
-    /** 在一次事务里把每个应用的八项成员关系（及可选 OOM 档位）写成给定组合，只写真正变化的键。 */
+    /** 在一次事务里把每个应用的策略成员关系（及可选 OOM 档位）写成给定组合，只写真正变化的键。 */
     private fun writeFlags(
         prefs: SharedPreferences,
         changes: Map<InstalledAppUiModel, Set<PolicyFlag>>,

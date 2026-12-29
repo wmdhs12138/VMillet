@@ -93,7 +93,6 @@ data class TemplatePickerCandidate(
 /** 内置模板在套用列表里置顶并标「推荐」的应用；其他模板没有推荐位。 */
 internal fun recommendedPackageFor(templateId: String): String? = when (templateId) {
     "builtin_message" -> "com.google.android.gms"
-    "builtin_force_message" -> "com.tencent.mm"
     "builtin_offline" -> "com.tencent.mobileqq"
     else -> null
 }

@@ -432,6 +432,7 @@ private fun ProcessItemRowCard(
                         contentColor = colorScheme.onPrimary
                     )
                 } else {
+                    val isPartial = proc.frozenCount > 0
                     StatusTagMiuix(
                         label = when {
                             proc.frozenCount > 0 && proc.unknownCount > 0 -> stringResource(R.string.main_proc_partial_rest_unknown)
@@ -439,11 +440,19 @@ private fun ProcessItemRowCard(
                             proc.unknownCount > 0 -> stringResource(R.string.main_proc_state_unknown)
                             else -> stringResource(R.string.main_running)
                         },
-                        backgroundColor = colorScheme.secondaryContainerVariant,
-                        contentColor = colorScheme.onSecondaryContainerVariant
+                        backgroundColor = if (isPartial) {
+                            colorScheme.primary.copy(alpha = 0.55f)
+                        } else {
+                            colorScheme.secondaryContainerVariant
+                        },
+                        contentColor = if (isPartial) {
+                            colorScheme.onPrimary
+                        } else {
+                            colorScheme.onSecondaryContainerVariant
+                        }
                     )
                 }
-                if (proc.isFrozen) {
+                if (proc.isFrozen || proc.freezerTypes.isNotEmpty()) {
                     if (proc.freezerTypes.isEmpty()) {
                         StatusTagMiuix(
                             label = stringResource(R.string.main_proc_freeze_mode_unknown),

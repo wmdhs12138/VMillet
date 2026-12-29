@@ -39,7 +39,7 @@ object PrefsSchema {
     }
 
     /**
-     * 对 [PrefsSnapshot] 进行防御性清洗（8 个策略集合安全优先收敛 + 日志配置归一化）。
+     * 对 [PrefsSnapshot] 进行防御性清洗（策略集合安全优先收敛 + 日志配置归一化）。
      */
     fun sanitizeSnapshot(raw: PrefsSnapshot): SanitizeResult {
         val rawSets = linkedMapOf(
@@ -51,6 +51,7 @@ object PrefsSchema {
             PrefsKeys.NOT_FREEZE_WHEN_HAS_FGS_SET to raw.notFreezeWhenHasFgsSet,
             PrefsKeys.IGNORE_NETWORK_WAKE_SET to raw.ignoreNetworkWakeSet,
             PrefsKeys.DOWNLOAD_PROTECT_SET to raw.downloadProtectSet,
+            PrefsKeys.PROCESS_DECOUPLE_APP_SET to raw.processDecoupleAppSet,
         )
         val (cleanSets, setsModified) = PolicyRules.sanitizePolicySets(rawSets)
         val cleanWhiteSet = cleanSets.getValue(PrefsKeys.WHITE_APP_SET)
@@ -60,10 +61,12 @@ object PrefsSchema {
                 target != null && target !in cleanWhiteSet
             }
         val oomModified = cleanOomProtect != raw.oomProtectSet
+        val cleanProcessNeverFreeze = ProcessNeverFreezePolicy.sanitizeEntries(raw.processNeverFreezeSet)
+        val processNeverFreezeModified = cleanProcessNeverFreeze != raw.processNeverFreezeSet
         val cleanLogType = normalizeLogType(raw.logType)
         val cleanLogLevel = normalizeLogLevel(raw.logLevel)
         val logModified = cleanLogType != raw.logType || cleanLogLevel != raw.logLevel
-        if (!setsModified && !oomModified && !logModified) {
+        if (!setsModified && !oomModified && !processNeverFreezeModified && !logModified) {
             return SanitizeResult(raw, modified = false)
         }
         val cleaned = raw.copy(
@@ -76,6 +79,8 @@ object PrefsSchema {
             ignoreNetworkWakeSet = cleanSets.getValue(PrefsKeys.IGNORE_NETWORK_WAKE_SET),
             oomProtectSet = cleanOomProtect,
             downloadProtectSet = cleanSets.getValue(PrefsKeys.DOWNLOAD_PROTECT_SET),
+            processDecoupleAppSet = cleanSets.getValue(PrefsKeys.PROCESS_DECOUPLE_APP_SET),
+            processNeverFreezeSet = cleanProcessNeverFreeze,
             logType = cleanLogType,
             logLevel = cleanLogLevel,
         )

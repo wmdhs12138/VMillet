@@ -16,6 +16,7 @@ import io.github.wmdhs12138.millet.core.InterceptRule
 import io.github.wmdhs12138.millet.core.LogThrottle
 import io.github.wmdhs12138.millet.core.Logger
 import io.github.wmdhs12138.millet.core.PrefReader
+import io.github.wmdhs12138.millet.core.ProcessNeverFreezePolicy
 import io.github.wmdhs12138.millet.core.ServiceRoleProtection
 import io.github.wmdhs12138.millet.core.ThawGateVerdict
 import io.github.wmdhs12138.millet.core.UnifiedHookParam
@@ -129,6 +130,12 @@ object VivoFreezeHooks {
             val uid = VivoFreezer.uidOfInfo(info)
             val pkg = VivoFreezer.pkgOfInfo(info)
             if (blockedFreeze(uid, pkg, "fast_freeze") != null) {
+                param.returnEarly(null)
+                return@HookSpec
+            }
+            val pid = VivoFreezer.pidOfInfo(info)
+            val processName = VivoFreezer.procNameOfInfo(info) ?: resolveProcessNameByPid(pid)
+            if (blockedProcessFreeze(uid, pkg, processName, "fast_freeze")) {
                 param.returnEarly(null)
             }
         },
@@ -256,8 +263,14 @@ object VivoFreezeHooks {
             val uid = param.args.getOrNull(1) as? Int ?: return@HookSpec
             val frozen = param.args.getOrNull(2) as? Boolean ?: return@HookSpec
             if (!frozen || uid < 10000) return@HookSpec
-            val pkg = resolvePkgByPid(pid) ?: SystemState.getPackageNameForUid(uid)
+            val processName = resolveProcessNameByPid(pid)
+            val pkg = processName?.substringBefore(':')?.takeIf { it.isNotBlank() }
+                ?: SystemState.getPackageNameForUid(uid)
             if (blockedFreeze(uid, pkg, "set_process_frozen") != null) {
+                param.returnEarly(null)
+                return@HookSpec
+            }
+            if (blockedProcessFreeze(uid, pkg, processName, "set_process_frozen")) {
                 param.returnEarly(null)
             }
         },
@@ -452,8 +465,19 @@ object VivoFreezeHooks {
 
     private fun uidForPid(pid: Int): Int {
         if (pid <= 0) return -1
-        return runCatching {
+        val viaProcess = runCatching {
             (getUidForPidMethod?.invoke(null, pid) as? Int) ?: -1
+        }.getOrDefault(-1)
+        if (viaProcess > 0) return viaProcess
+        return runCatching {
+            File("/proc/$pid/status").readLines()
+                .firstOrNull { it.startsWith("Uid:") }
+                ?.substringAfter("Uid:")
+                ?.trim()
+                ?.split(Regex("\\s+"))
+                ?.firstOrNull()
+                ?.toIntOrNull()
+                ?: -1
         }.getOrDefault(-1)
     }
 
@@ -735,6 +759,78 @@ object VivoFreezeHooks {
         return gate
     }
 
+    /**
+     * 进程解耦：仅当应用已开启进程解耦且命中名单时，阻止该进程自身被冻结；
+     * 同一 UID 的其他进程仍正常冻结。
+     */
+    private fun blockedProcessFreeze(
+        uid: Int,
+        pkg: String?,
+        processName: String?,
+        reason: String,
+    ): Boolean {
+        if (!isOperationalReady() || uid < 10000 || processName.isNullOrBlank()) return false
+        val prefs = PrefReader.systemPrefs
+        val entries = prefs.processNeverFreezeSet
+        if (entries.isEmpty()) return false
+        val packages = SystemState.resolvePackagesForUid(uid, pkg)
+        if (!ProcessNeverFreezePolicy.matchesDecoupledApp(
+                entries = entries,
+                decoupledApps = prefs.processDecoupleAppSet,
+                uid = uid,
+                packageNames = packages,
+                processName = processName,
+            )
+        ) {
+            return false
+        }
+        if (prefs.isLog) {
+            val merged = LogThrottle.acquire("vivo-process-never-freeze|$uid|$processName|$reason")
+            if (merged >= 0) {
+                Logger.warn(
+                    "跳过进程解耦冻结: $processName uid=$uid pkg=$pkg reason=$reason" +
+                        LogThrottle.suffix(merged)
+                )
+            }
+        }
+        return true
+    }
+
+    /**
+     * 指定 PID 是否是目标 UID 下被用户显式加入进程解耦名单的进程。
+     * 同时要求应用已开启进程解耦，名单条目本身不会授予冻结/唤醒豁免。
+     * 调用与目标必须是同一 UID，避免跨应用进程碰巧同名而绕过冻结闸门。
+     */
+    internal fun isNeverFreezeProcessPid(uid: Int, pid: Int, packageHint: String? = null): Boolean {
+        if (uid < 10000 || pid <= 0) return false
+        val prefs = PrefReader.systemPrefs
+        val entries = prefs.processNeverFreezeSet
+        if (entries.isEmpty()) return false
+        if (uidForPid(pid) != uid) return false
+        val processName = resolveProcessNameByPid(pid) ?: return false
+        val packages = SystemState.resolvePackagesForUid(uid, packageHint)
+        return ProcessNeverFreezePolicy.matchesDecoupledApp(
+            entries = entries,
+            decoupledApps = prefs.processDecoupleAppSet,
+            uid = uid,
+            packageNames = packages,
+            processName = processName,
+        )
+    }
+
+    /**
+     * 解耦名单内的推送进程通过同步 Binder 唤醒同应用主进程时，即使应用启用了「禁止同步 Binder 解冻」，
+     * 也放行这一条显式进程级唤醒路径；其他来源仍遵循应用级强冻策略。
+     */
+    private fun isTrustedNeverFreezeSyncBinderCaller(
+        uid: Int,
+        pkg: String?,
+        reason: String,
+    ): Boolean {
+        val callerPid = FreezeReasonClassifier.syncBinderCallerPid(reason) ?: return false
+        return isNeverFreezeProcessPid(uid, callerPid, pkg)
+    }
+
     private fun blockedThaw(uid: Int, pkg: String?, reason: String): InterceptRule? {
         if (!isOperationalReady() || uid < 10000) return null
         if (VivoFreezer.isInternalThawBypass()) return null
@@ -746,6 +842,7 @@ object VivoFreezeHooks {
                 prefs,
                 pushHandoffActive = SystemState.isPushHandoffActive(uid),
                 proxyNotifyCovered = SystemState.isProxyNotifyCovered(uid),
+                trustedProcessIpc = isTrustedNeverFreezeSyncBinderCaller(uid, pkg, reason),
             )
         } catch (t: Throwable) {
             Logger.error("VivoFreeze 解冻裁决失败 uid=$uid pkg=$pkg", t)
@@ -793,12 +890,16 @@ object VivoFreezeHooks {
         }.getOrNull() ?: owner.toString()
     }
 
-    private fun resolvePkgByPid(pid: Int): String? {
+    private fun resolveProcessNameByPid(pid: Int): String? {
         if (pid <= 0) return null
         val raw = runCatching {
             File("/proc/$pid/cmdline").readText().substringBefore('\u0000')
         }.getOrNull() ?: return null
-        val base = raw.substringBefore(':')
+        return raw.takeIf { it.isNotBlank() }
+    }
+
+    private fun resolvePkgByPid(pid: Int): String? {
+        val base = resolveProcessNameByPid(pid)?.substringBefore(':') ?: return null
         return base.takeIf { it.isNotBlank() }
     }
 }

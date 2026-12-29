@@ -11,6 +11,7 @@ import io.github.wmdhs12138.millet.core.PrefReader
 import io.github.wmdhs12138.millet.core.PrefsDefaults
 import io.github.wmdhs12138.millet.core.PrefsKeys
 import io.github.wmdhs12138.millet.core.PrefsSnapshot
+import io.github.wmdhs12138.millet.core.ProcessNeverFreezePolicy
 import io.github.wmdhs12138.millet.ui.util.PolicyTemplateStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -156,6 +157,7 @@ class PolicyRepository(
             PolicyFlag.FORBID_SYNC to snapshot.forbidSyncBinderSet,
             PolicyFlag.IGNORE_NETWORK_WAKE to snapshot.ignoreNetworkWakeSet,
             PolicyFlag.DOWNLOAD_PROTECT to snapshot.downloadProtectSet,
+            PolicyFlag.PROCESS_DECOUPLE to snapshot.processDecoupleAppSet,
         )
         val currentFlags = java.util.EnumSet.noneOf(PolicyFlag::class.java)
         for (entry in PolicyFlag.entries) {
@@ -227,6 +229,28 @@ class PolicyRepository(
         val changed = if (enabled) updated.add(target) else updated.remove(target)
         if (!changed) return
         writer.putStringSets(mapOf(PrefsKeys.DOWNLOAD_PROTECT_SET to updated), PrefsKeys.DOWNLOAD_PROTECT_SET)
+        _prefsFlow.value = PrefReader.readUiSnapshot(prefs)
+    }
+
+    /**
+     * 设置进程解耦名单中的单个进程。条目按“包名/双开目标 + 完整进程名”保存；
+     * 名单在应用级 `PROCESS_DECOUPLE` 开关开启时才生效。
+     */
+    fun setProcessNeverFreeze(
+        packageName: String,
+        uid: Int,
+        processName: String,
+        enabled: Boolean,
+    ) {
+        val entry = ProcessNeverFreezePolicy.encodeEntry(packageName, uid, processName) ?: return
+        val current = PrefReader.readUiStringSet(prefs, PrefsKeys.PROCESS_NEVER_FREEZE_SET)
+        val updated = LinkedHashSet(current)
+        val changed = if (enabled) updated.add(entry) else updated.remove(entry)
+        if (!changed || updated.size > ProcessNeverFreezePolicy.MAX_ENTRIES) return
+        writer.putStringSets(
+            mapOf(PrefsKeys.PROCESS_NEVER_FREEZE_SET to updated),
+            PrefsKeys.PROCESS_NEVER_FREEZE_SET,
+        )
         _prefsFlow.value = PrefReader.readUiSnapshot(prefs)
     }
 

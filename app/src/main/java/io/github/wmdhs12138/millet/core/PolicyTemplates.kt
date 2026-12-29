@@ -4,7 +4,7 @@ import java.util.Base64
 import java.util.EnumSet
 
 /**
- * 策略集合角色分类：将应用级八项策略收敛为四类角色，统一指导 UI、模板、导入校验与配置净化。
+ * 策略集合角色分类：将应用级九项策略收敛为四类角色，统一指导 UI、模板、导入校验与配置净化。
  *
  * @property isExemption 是否属于保护/豁免类角色（脏数据收敛时安全优先于强冻限制）
  */
@@ -16,7 +16,7 @@ enum class PolicyRole(val isExemption: Boolean) {
 }
 
 /**
- * 应用级八项布尔策略的统一描述（位次固定以兼容 v1/v2 模板掩码）。
+ * 应用级九项布尔策略的统一描述（位次固定以兼容 v1/v2 模板掩码）。
  *
  * 每一项直接对应 [PrefsKeys] 里的一个集合键；模板与批量套用都只读写策略集合与可选 OOM 留存，
  * 不引入新的 Hook 侧存储结构。
@@ -74,6 +74,12 @@ enum class PolicyFlag(
         Tx.of("policy_flag_download_protect_label"),
         Tx.of("policy_flag_download_protect_summary"),
         PolicyRole.SOFT_EXEMPTION,
+    ),
+    PROCESS_DECOUPLE(
+        PrefsKeys.PROCESS_DECOUPLE_APP_SET,
+        Tx.of("policy_flag_process_decouple_label"),
+        Tx.of("policy_flag_process_decouple_summary"),
+        PolicyRole.FORCE_DEPENDENT,
     );
 
     val bit: Int
@@ -89,7 +95,7 @@ enum class PolicyFlag(
 
         fun toMask(flags: Set<PolicyFlag>): Int = flags.fold(0) { acc, flag -> acc or flag.bit }
 
-        /** 组合描述的最大片段数（八项策略 + OOM 后缀），对应 `policy_describe_join_1..9` 资源。 */
+        /** 组合描述的最大片段数（策略 + OOM 后缀），对应 `policy_describe_join_1..9` 资源。 */
         const val MAX_DESCRIBE_PARTS = 9
 
         /**
@@ -123,9 +129,9 @@ enum class PolicyFlag(
 }
 
 /**
- * 策略模板：八项布尔策略与可选 OOM 后台留存档位的合法组合。
+ * 策略模板：应用级布尔策略与可选 OOM 后台留存档位的合法组合。
  *
- * 套用时会把目标应用在八个集合中的成员关系一次性写成 [flags]，不在 [flags] 里的策略一律关闭；
+ * 套用时会把目标应用在各策略集合中的成员关系一次性写成 [flags]，不在 [flags] 里的策略一律关闭；
  * [oomLevel] 为 null 时保留应用当前的后台留存档位，非 null 时一并写入目标档位。
  */
 data class PolicyTemplate(
@@ -146,7 +152,7 @@ data class PolicyTemplate(
 }
 
 /**
- * 八项策略的互斥与依附规则。
+ * 应用级策略的互斥与依附规则。
  *
  * 以 `AppProfileScreenMiuix` 中各开关的 `onCheckedChange` 为权威实现逐条复刻，
  * 模板编辑器只能通过 [toggle] 改变组合，所以模板能到达的状态与配置页完全一致，
@@ -163,6 +169,7 @@ object PolicyRules {
                 // 关闭强制冻结时，依附项随折叠区一起清空。
                 next.remove(PolicyFlag.BLOCK_THAW)
                 next.remove(PolicyFlag.FORBID_SYNC)
+                next.remove(PolicyFlag.PROCESS_DECOUPLE)
                 next.remove(PolicyFlag.IGNORE_NETWORK_WAKE)
             }
             return next
@@ -186,6 +193,7 @@ object PolicyRules {
                     next.remove(PolicyFlag.FORCE_FREEZE)
                     next.remove(PolicyFlag.BLOCK_THAW)
                     next.remove(PolicyFlag.FORBID_SYNC)
+                    next.remove(PolicyFlag.PROCESS_DECOUPLE)
                     next.remove(PolicyFlag.IGNORE_NETWORK_WAKE)
                 }
             }
@@ -197,7 +205,7 @@ object PolicyRules {
                 next.remove(PolicyFlag.DOWNLOAD_PROTECT)
             }
 
-            PolicyFlag.BLOCK_THAW, PolicyFlag.FORBID_SYNC -> {
+            PolicyFlag.BLOCK_THAW, PolicyFlag.FORBID_SYNC, PolicyFlag.PROCESS_DECOUPLE -> {
                 // 配置页上这几个开关只在强制冻结展开后可见。
                 if (PolicyFlag.FORCE_FREEZE in next) next.add(flag)
             }
@@ -248,7 +256,7 @@ object PolicyRules {
     }
 
     /**
-     * 对 8 个策略集合做全量清洗与互斥收敛，返回规范化后的集合映射与是否发生修改。
+     * 对全部策略集合做全量清洗与互斥收敛，返回规范化后的集合映射与是否发生修改。
      */
     fun sanitizePolicySets(setsByKey: Map<String, Set<String>>): Pair<Map<String, LinkedHashSet<String>>, Boolean> {
         var modified = false
@@ -288,7 +296,7 @@ object PolicyRules {
     }
 
     /**
-     * 找出跨 8 个策略集合中存在非法组合的策略目标（用于 JSON 备份导入的严格校验）。
+     * 找出跨全部策略集合中存在非法组合的策略目标（用于 JSON 备份导入的严格校验）。
      */
     fun findInvalidTargets(setsByKey: Map<String, Set<String>>): Map<String, Set<PolicyFlag>> {
         val allTargets = LinkedHashSet<String>()
@@ -340,6 +348,20 @@ object PolicyTemplatePresets {
             description = Tx.of("policy_tpl_force_message_description"),
             builtIn = true,
             badge = Tx.of("policy_tpl_badge_new"),
+        ),
+        PolicyTemplate(
+            id = "builtin_force_message_decoupled",
+            name = Tx.of("policy_tpl_force_message_decoupled_name"),
+            flags = setOf(
+                PolicyFlag.FORCE_FREEZE,
+                PolicyFlag.BLOCK_THAW,
+                PolicyFlag.FORBID_SYNC,
+                PolicyFlag.MESSAGE,
+                PolicyFlag.PROCESS_DECOUPLE,
+            ),
+            description = Tx.of("policy_tpl_force_message_decoupled_description"),
+            builtIn = true,
+            badge = Tx.of("policy_tpl_badge_experimental"),
         ),
         PolicyTemplate(
             id = "builtin_offline",
@@ -538,6 +560,7 @@ object RetiredTemplateMigration {
             PolicyFlag.NOT_FREEZE_FGS.key to snapshot.notFreezeWhenHasFgsSet,
             PolicyFlag.IGNORE_NETWORK_WAKE.key to snapshot.ignoreNetworkWakeSet,
             PolicyFlag.DOWNLOAD_PROTECT.key to snapshot.downloadProtectSet,
+            PolicyFlag.PROCESS_DECOUPLE.key to snapshot.processDecoupleAppSet,
         )
         val targets = LinkedHashSet<String>()
         byKey.values.forEach { targets.addAll(it) }

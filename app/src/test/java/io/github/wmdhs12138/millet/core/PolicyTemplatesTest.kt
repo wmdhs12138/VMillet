@@ -87,6 +87,42 @@ class PolicyTemplatesTest {
 
         // 关闭强制冻结时连带清空三个依附项
         assertEquals(emptySet<PolicyFlag>(), PolicyRules.toggle(state, PolicyFlag.FORCE_FREEZE, false))
+
+        assertEquals(
+            emptySet<PolicyFlag>(),
+            PolicyRules.toggle(emptySet(), PolicyFlag.PROCESS_DECOUPLE, true),
+        )
+        val withDecouple = setOf(
+            PolicyFlag.FORCE_FREEZE,
+            PolicyFlag.BLOCK_THAW,
+            PolicyFlag.FORBID_SYNC,
+            PolicyFlag.MESSAGE,
+            PolicyFlag.PROCESS_DECOUPLE,
+        )
+        assertTrue(PolicyRules.isValid(withDecouple))
+        assertEquals(
+            setOf(
+                PolicyFlag.FORCE_FREEZE,
+                PolicyFlag.BLOCK_THAW,
+                PolicyFlag.FORBID_SYNC,
+                PolicyFlag.MESSAGE,
+                PolicyFlag.PROCESS_DECOUPLE,
+            ),
+            PolicyRules.toggle(
+                setOf(
+                    PolicyFlag.FORCE_FREEZE,
+                    PolicyFlag.BLOCK_THAW,
+                    PolicyFlag.FORBID_SYNC,
+                    PolicyFlag.MESSAGE,
+                ),
+                PolicyFlag.PROCESS_DECOUPLE,
+                true,
+            ),
+        )
+        assertEquals(
+            setOf(PolicyFlag.MESSAGE),
+            PolicyRules.toggle(withDecouple, PolicyFlag.FORCE_FREEZE, false),
+        )
     }
 
     @Test
@@ -187,7 +223,7 @@ class PolicyTemplatesTest {
 
     @Test
     fun `download protect mutex rules and new presets work properly`() {
-        assertEquals(4, PolicyTemplatePresets.ALL.size)
+        assertEquals(5, PolicyTemplatePresets.ALL.size)
         val forceMessage = requireNotNull(PolicyTemplatePresets.find("builtin_force_message"))
         assertEquals(
             setOf(
@@ -215,6 +251,18 @@ class PolicyTemplatesTest {
         assertFalse(PolicyRules.isValid(setOf(PolicyFlag.WHITE), OomProtectLevel.STRONG))
         assertTrue(PolicyRules.isValid(setOf(PolicyFlag.WHITE), OomProtectLevel.OFF))
         assertEquals(Tx.of("policy_tpl_badge_new"), forceMessage.badge)
+        val decoupled = requireNotNull(PolicyTemplatePresets.find("builtin_force_message_decoupled"))
+        assertEquals(
+            setOf(
+                PolicyFlag.FORCE_FREEZE,
+                PolicyFlag.BLOCK_THAW,
+                PolicyFlag.FORBID_SYNC,
+                PolicyFlag.MESSAGE,
+                PolicyFlag.PROCESS_DECOUPLE,
+            ),
+            decoupled.flags,
+        )
+        assertEquals(Tx.of("policy_tpl_badge_experimental"), decoupled.badge)
         assertTrue(PolicyTemplatePresets.ALL.none { "微信" in it.description || "Telegram" in it.description })
     }
 

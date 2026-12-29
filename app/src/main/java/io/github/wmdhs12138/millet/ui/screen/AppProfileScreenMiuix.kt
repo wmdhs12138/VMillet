@@ -60,10 +60,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.wmdhs12138.millet.core.FreezeModeLabels
+import io.github.wmdhs12138.millet.core.AppUidUtils
 import io.github.wmdhs12138.millet.core.OomProtectLevel
 import io.github.wmdhs12138.millet.core.RootHelper
 import io.github.wmdhs12138.millet.ui.component.AppFreezeDiagnosisSheetMiuix
 import io.github.wmdhs12138.millet.ui.component.AppIconImage
+import io.github.wmdhs12138.millet.ui.component.ProcessDecoupleSheetMiuix
 import io.github.wmdhs12138.millet.ui.component.StatusTagMiuix
 import io.github.wmdhs12138.millet.ui.component.WarningCard
 import io.github.wmdhs12138.millet.ui.component.WarningLevel
@@ -150,6 +152,8 @@ fun AppProfileRoute(
         onSetBlockThaw = vm::setBlockThaw,
         onSetForbidSyncBinder = vm::setForbidSyncBinder,
         onSetIgnoreNetworkWake = vm::setIgnoreNetworkWake,
+        onSetProcessDecouple = vm::setProcessDecouple,
+        onSetProcessNeverFreeze = vm::setProcessNeverFreeze,
     )
 }
 
@@ -168,6 +172,8 @@ fun AppProfileContent(
     onSetBlockThaw: (Boolean) -> Unit,
     onSetForbidSyncBinder: (Boolean) -> Unit,
     onSetIgnoreNetworkWake: (Boolean) -> Unit,
+    onSetProcessDecouple: (Boolean) -> Unit = {},
+    onSetProcessNeverFreeze: (String, Boolean) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -181,6 +187,7 @@ fun AppProfileContent(
     val menuAnchor = rememberMenuAnchor()
 
     val app = uiState.app
+    val canManageProcessPolicy = AppUidUtils.isManagedAppUid(app.uid)
     val isDualApp = uiState.isDualApp
     val appProcesses = uiState.appProcesses
     val isScanningProcesses = uiState.isScanningProcesses
@@ -191,6 +198,7 @@ fun AppProfileContent(
     val inForceFreeze = uiState.inForceFreeze
     val inBlockThaw = uiState.inBlockThaw
     val inForbidSync = uiState.inForbidSync
+    val inProcessDecouple = uiState.inProcessDecouple
     val inNotFreezeFgs = uiState.inNotFreezeFgs
     val inIgnoreNetworkWake = uiState.inIgnoreNetworkWake
     val systemUnrestricted = uiState.systemUnrestricted
@@ -199,6 +207,8 @@ fun AppProfileContent(
     val hasRunningProcess = appProcesses.any { it.freezeState == RootHelper.FreezeState.RUNNING }
     val refreshProcesses = onRefreshProcesses
     var showFreezeSheet by remember { mutableStateOf(false) }
+    var showProcessDecoupleSheet by remember { mutableStateOf(false) }
+    val processDecoupleEnabled = inForceFreeze && inProcessDecouple && canManageProcessPolicy
 
     Scaffold(
         topBar = {
@@ -516,6 +526,8 @@ fun AppProfileContent(
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             val isMain = proc.processName == app.packageName
+                                            val isDecoupled = processDecoupleEnabled &&
+                                                proc.processName in uiState.processNeverFreezeNames
                                             Row(
                                                 modifier = Modifier.weight(1f, fill = false),
                                                 verticalAlignment = Alignment.CenterVertically
@@ -539,29 +551,44 @@ fun AppProfileContent(
 
                                             Spacer(Modifier.size(8.dp))
 
-                                            // 冻结状态仅取进程快照，Greeze UID 记账不作为内核事实。
-                                            val modeType = proc.freezerType
-                                            val modeColor = FreezeModeLabels.colorHex(modeType)
-                                            when (proc.freezeState) {
-                                                RootHelper.FreezeState.FROZEN -> {
-                                                    StatusTagMiuix(
-                                                        label = if (modeColor != null) txt(FreezeModeLabels.processLabel(modeType)) else stringResource(R.string.policy_profile_frozen_unknown_mode),
-                                                        backgroundColor = if (modeColor != null) Color(modeColor) else colorScheme.primary,
-                                                        contentColor = Color.White
-                                                    )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                // 冻结状态仅取进程快照，Greeze UID 记账不作为内核事实。
+                                                val modeType = proc.freezerType
+                                                val modeColor = FreezeModeLabels.colorHex(modeType)
+                                                when (proc.freezeState) {
+                                                    RootHelper.FreezeState.FROZEN -> {
+                                                        StatusTagMiuix(
+                                                            label = if (modeColor != null) txt(FreezeModeLabels.processLabel(modeType)) else stringResource(R.string.policy_profile_frozen_unknown_mode),
+                                                            backgroundColor = if (modeColor != null) Color(modeColor) else colorScheme.primary,
+                                                            contentColor = Color.White
+                                                        )
+                                                    }
+                                                    RootHelper.FreezeState.RUNNING -> {
+                                                        StatusTagMiuix(
+                                                            label = stringResource(R.string.policy_profile_not_frozen),
+                                                            backgroundColor = colorScheme.secondaryContainerVariant,
+                                                            contentColor = colorScheme.onSecondaryContainerVariant
+                                                        )
+                                                    }
+                                                    RootHelper.FreezeState.UNKNOWN -> {
+                                                        StatusTagMiuix(
+                                                            label = stringResource(R.string.policy_profile_freeze_state_unknown),
+                                                            backgroundColor = colorScheme.secondaryContainerVariant,
+                                                            contentColor = colorScheme.onSecondaryContainerVariant
+                                                        )
+                                                    }
                                                 }
-                                                RootHelper.FreezeState.RUNNING -> {
+                                                if (isDecoupled) {
                                                     StatusTagMiuix(
-                                                        label = stringResource(R.string.policy_profile_not_frozen),
-                                                        backgroundColor = colorScheme.secondaryContainerVariant,
-                                                        contentColor = colorScheme.onSecondaryContainerVariant
-                                                    )
-                                                }
-                                                RootHelper.FreezeState.UNKNOWN -> {
-                                                    StatusTagMiuix(
-                                                        label = stringResource(R.string.policy_profile_freeze_state_unknown),
-                                                        backgroundColor = colorScheme.secondaryContainerVariant,
-                                                        contentColor = colorScheme.onSecondaryContainerVariant
+                                                        label = stringResource(
+                                                            R.string.policy_profile_process_decouple_badge
+                                                        ),
+                                                        backgroundColor = colorScheme.primary.copy(alpha = 0.14f),
+                                                        contentColor = colorScheme.primary,
+                                                        borderColor = colorScheme.primary.copy(alpha = 0.35f),
                                                     )
                                                 }
                                             }
@@ -620,6 +647,7 @@ fun AppProfileContent(
                                                 color = colorScheme.onSurfaceVariantSummary.copy(alpha = 0.65f)
                                             )
                                         }
+
                                     }
                                 }
                             }
@@ -807,6 +835,47 @@ fun AppProfileContent(
                                 SwitchPreference(
                                     startAction = {
                                         Icon(
+                                            painter = rememberSymbolPainter(MiuixIcons.Symbol.RecentTasks),
+                                            contentDescription = null,
+                                            modifier = Modifier
+                                                .padding(end = 8.dp)
+                                                .size(24.dp),
+                                            tint = colorScheme.onBackground
+                                        )
+                                    },
+                                    title = stringResource(R.string.policy_profile_process_decouple_title),
+                                    summary = stringResource(R.string.policy_profile_process_decouple_summary),
+                                    checked = inProcessDecouple,
+                                    onCheckedChange = onSetProcessDecouple
+                                )
+                                AnimatedVisibility(
+                                    visible = processDecoupleEnabled,
+                                    enter = fadeIn() + expandVertically(),
+                                    exit = fadeOut() + shrinkVertically()
+                                ) {
+                                    val names = uiState.processNeverFreezeNames
+                                    val entrySummary = if (names.isEmpty()) {
+                                        stringResource(R.string.policy_profile_process_decouple_pending)
+                                    } else {
+                                        val preview = names.sorted().take(2).joinToString(", ")
+                                        val suffix = if (names.size > 2) "…" else ""
+                                        stringResource(
+                                            R.string.policy_profile_process_decouple_entry_summary,
+                                            names.size,
+                                            preview + suffix,
+                                        )
+                                    }
+                                    ArrowPreference(
+                                        title = stringResource(
+                                            R.string.policy_profile_process_decouple_editor_title
+                                        ),
+                                        summary = entrySummary,
+                                        onClick = { showProcessDecoupleSheet = true },
+                                    )
+                                }
+                                SwitchPreference(
+                                    startAction = {
+                                        Icon(
                                             painter = rememberSymbolPainter(MiuixIcons.Symbol.NoNetwork1),
                                             contentDescription = null,
                                             modifier = Modifier
@@ -887,6 +956,13 @@ fun AppProfileContent(
                 diagnosisError = uiState.freezeDiagnosisError,
                 onRunDiagnosis = onDiagnoseFreeze,
                 onDismiss = { showFreezeSheet = false },
+            )
+            ProcessDecoupleSheetMiuix(
+                show = showProcessDecoupleSheet,
+                appProcesses = appProcesses,
+                processNames = uiState.processNeverFreezeNames,
+                onSetProcessNeverFreeze = onSetProcessNeverFreeze,
+                onDismiss = { showProcessDecoupleSheet = false },
             )
         }
     }

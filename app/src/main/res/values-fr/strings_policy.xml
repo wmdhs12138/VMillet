@@ -11,11 +11,13 @@
     <string name="policy_flag_block_thaw_label">Bloquer le dégel en arrière-plan</string>
     <string name="policy_flag_block_thaw_summary">Seule l\'ouverture au premier plan est autorisée, et les alarmes hors réveil de cette application gelée sont différées en permanence (nécessite le gel forcé)</string>
     <string name="policy_flag_forbid_sync_label">Bloquer les réveils Binder synchrones</string>
-    <string name="policy_flag_forbid_sync_summary">Intercepte les réveils Sync Binder et MilletHandler (nécessite le gel forcé) ; Check Binder est un dégel de protection déclenché par le système pour les transactions Binder en cours — une fois intercepté, l\'appelant peut attendre jusqu\'à un délai de 5 secondes</string>
+    <string name="policy_flag_forbid_sync_summary">Bloque les réveils Binder synchrones (nécessite le gel forcé) ; si le découplage de processus est aussi activé, les processus de même UID de sa liste en sont exemptés. Les dégels de protection Check Binder sont aussi bloqués ; l\'appelant peut attendre jusqu\'à 5 secondes.</string>
     <string name="policy_flag_ignore_network_wake_label">Ignorer les réveils réseau</string>
     <string name="policy_flag_ignore_network_wake_summary">Les push et changements de réseau ne réveillent plus l\'application ; les messages sont retardés jusqu\'à son ouverture manuelle (nécessite le gel forcé)</string>
     <string name="policy_flag_download_protect_label">Protection des téléchargements</string>
     <string name="policy_flag_download_protect_summary">Mesure le débit réseau montant/descendant avant le gel et le reporte à ≥ 100 Ko/s pour ne pas interrompre les transferts</string>
+    <string name="policy_flag_process_decouple_label">Découplage de processus</string>
+    <string name="policy_flag_process_decouple_summary">Maintient les processus listés actifs pendant le gel de l\'application et leur permet de réveiller le processus principal via Binder/diffusion ; si le blocage des Binder synchrones est activé, les processus de même UID de la liste en sont exemptés. Configurez la liste dans la fiche de l\'application.</string>
     <string name="policy_describe_none">Non configuré</string>
     <string name="policy_describe_oom_default">Rétention par défaut</string>
     <string name="policy_describe_oom_moderate">Rétention moyenne</string>
@@ -26,7 +28,10 @@
     <string name="policy_tpl_message_description">Gel normal, mais conserve les connexions persistantes et dégèle brièvement pour traiter les messages lors d\'un push ou d\'un changement de réseau. Pour les messageries, e-mails, rappels de tâches et autres applications qui doivent recevoir les messages à temps.</string>
     <string name="policy_tpl_force_message_name">Gel forcé, réveil messages</string>
     <string name="policy_tpl_force_message_description">Gelée rapidement après avoir quitté le premier plan, en bloquant les réveils non liés aux messages (Binder synchrone, services en arrière-plan…) ; conserve le réseau en Doze, le maintien des connexions, les paquets réseau du noyau et les réveils push officiels pour que messages et appels passent instantanément, écran éteint comme en veille profonde.</string>
+    <string name="policy_tpl_force_message_decoupled_name">Gel forcé, réveil messages · découplage de processus</string>
+    <string name="policy_tpl_force_message_decoupled_description">Gèle l\'application de force et bloque les réveils Binder synchrones sauf ceux des processus de même UID de la liste de découplage ; ces processus restent actifs et peuvent réveiller le processus principal. Sélectionnez les processus dans la fiche de l\'application après application.</string>
     <string name="policy_tpl_badge_new">Nouveau</string>
+    <string name="policy_tpl_badge_experimental">Expérimental</string>
     <string name="policy_tpl_offline_name">Gel hors ligne</string>
     <string name="policy_tpl_offline_description">Gel forcé avec blocage des dégels en arrière-plan et du Binder synchrone, réveils réseau ignorés et alarmes hors réveil différées en permanence ; reste gelée jusqu\'à une ouverture manuelle ou l\'arrivée d\'une diffusion FCM/MiPush système.</string>
     <string name="policy_tpl_custom_description">Combinaison personnalisée : %1$s</string>
@@ -54,6 +59,18 @@
     <string name="policy_profile_unrestricted_warning_force">L\'économiseur de batterie du système est réglé sur « Aucune restriction (MILLET_NO_RESTRICT_APP) » ; le gel forcé est activé, le module contourne donc cette exemption lors du filtrage du gel et écran éteint.</string>
     <string name="policy_profile_unrestricted_warning">L\'économiseur de batterie du système est réglé sur « Aucune restriction (MILLET_NO_RESTRICT_APP) » : le système ignore nativement la mise en sommeil habituelle ; pour un gel normal, touchez ci-dessous pour ouvrir les paramètres système et passer à « Restrictions intelligentes ».</string>
     <string name="policy_profile_process_snapshot_title">Instantané des processus (%1$d)</string>
+    <string name="policy_profile_process_decouple_title">Découplage de processus</string>
+    <string name="policy_profile_process_decouple_summary">Maintient les processus sélectionnés actifs et leur permet de réveiller le processus principal via Binder/diffusion ; les processus de même UID de la liste sont exemptés du blocage des Binder synchrones. Au moins un processus est requis.</string>
+    <string name="policy_profile_process_decouple_editor_title">Liste de découplage des processus</string>
+    <string name="policy_profile_process_decouple_editor_hint">Sélectionnez les processus à découpler. Les processus listés restent actifs lorsque l\'application est gelée et peuvent réveiller son processus principal.</string>
+    <string name="policy_profile_process_decouple_pending">Aucun processus sélectionné — découplage inactif</string>
+    <string name="policy_profile_process_decouple_entry_summary">%1$d sélectionné(s) · %2$s</string>
+    <string name="policy_profile_process_decouple_current_title">Processus actifs</string>
+    <string name="policy_profile_process_decouple_no_running">Aucun processus actif</string>
+    <string name="policy_profile_process_decouple_badge">Découplé</string>
+    <string name="policy_profile_process_decouple_done">Terminé</string>
+    <string name="policy_profile_process_decouple_empty">Aucun processus sélectionné ; le découplage n\'est pas encore actif.</string>
+    <string name="policy_profile_process_decouple_not_running_title">Configuré, actuellement arrêté</string>
     <string name="policy_cd_refresh_processes">Actualiser l\'état des processus</string>
     <string name="policy_profile_snapshot_failed_kept">Instantané des processus indisponible : cette capture a échoué ; le dernier instantané réussi est conservé.</string>
     <string name="policy_profile_scanning">Analyse des processus…</string>
@@ -97,7 +114,7 @@
     <string name="policy_profile_block_thaw_title">Bloquer le dégel en arrière-plan</string>
     <string name="policy_profile_block_thaw_summary">N\'autorise le dégel que pour le lancement d\'une Activity et le passage au premier plan, en bloquant fortement les autres réveils en arrière-plan</string>
     <string name="policy_profile_forbid_sync_title">Bloquer les réveils Binder synchrones</string>
-    <string name="policy_profile_forbid_sync_summary">Intercepte les réveils Sync Binder et MilletHandler what=13 ; une fois coché, les dégels de protection Check Binder sont aussi bloqués et l\'appelant peut attendre jusqu\'à un délai de 5 secondes</string>
+    <string name="policy_profile_forbid_sync_summary">Bloque les réveils Binder synchrones ; si le découplage de processus est aussi activé, les processus de même UID de sa liste en sont exemptés. Les dégels de protection Check Binder sont aussi bloqués ; l\'appelant peut attendre jusqu\'à 5 secondes.</string>
     <string name="policy_profile_ignore_network_title">Ignorer les réveils réseau</string>
     <string name="policy_profile_ignore_network_summary">Les push et changements de réseau ne réveillent plus cette application ; elle reste gelée jusqu\'à son ouverture manuelle (incompatible avec « Application de messagerie » ; les messages arrivent en retard)</string>
     <string name="policy_profile_section_system_battery">Économiseur de batterie du système</string>
@@ -132,6 +149,7 @@
     <string name="policy_tag_custom">Personnalisé</string>
     <string name="policy_template_warning_white">Après application, l\'économiseur de batterie du système des applications de l\'utilisateur principal passe aussi en « Aucune restriction » ; le retrait ou le passage à un autre modèle rétablit la recommandation intelligente. Nécessite le module actif ou l\'accès Root ; en cas d\'échec, l\'opération est annulée automatiquement.</string>
     <string name="policy_template_warning_ignore_network">Ce modèle inclut « Ignorer les réveils réseau » : le gel dure jusqu\'à l\'ouverture manuelle, et les messages des applications de discussion seront nettement retardés.</string>
+    <string name="policy_template_warning_process_decouple">Ce modèle exige au moins un processus dans la liste de découplage de l\'application. Avec une liste vide, il se comporte comme Gel forcé, réveil messages.</string>
     <string name="policy_template_included">Stratégies incluses</string>
     <string name="policy_state_on">Activé</string>
     <string name="policy_state_off">Désactivé</string>

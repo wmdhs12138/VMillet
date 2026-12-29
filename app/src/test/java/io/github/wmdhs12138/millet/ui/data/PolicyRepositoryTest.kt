@@ -101,4 +101,37 @@ class PolicyRepositoryTest {
         repo.deleteCustomTemplate(created!!.id)
         assertEquals(initialCount, repo.templatesFlow.value.size)
     }
+
+    @Test
+    fun processNeverFreezeEntriesSupportDualAppsAndRemoval() {
+        val prefs = InMemorySharedPreferences()
+        val repo = PolicyRepository(prefs, FakePolicyWriter(prefs))
+
+        repo.setProcessNeverFreeze("com.example.chat", 10100, "com.example.chat:push", true)
+        repo.setProcessNeverFreeze("com.example.chat", 99910100, "com.example.chat:push", true)
+
+        assertTrue("com.example.chat|com.example.chat:push" in repo.prefsFlow.value.processNeverFreezeSet)
+        assertTrue("com.example.chat#999|com.example.chat:push" in repo.prefsFlow.value.processNeverFreezeSet)
+
+        repo.setProcessNeverFreeze("com.example.chat", 10100, "com.example.chat:push", false)
+
+        assertFalse("com.example.chat|com.example.chat:push" in repo.prefsFlow.value.processNeverFreezeSet)
+        assertTrue("com.example.chat#999|com.example.chat:push" in repo.prefsFlow.value.processNeverFreezeSet)
+    }
+
+    @Test
+    fun processDecoupleFlagIsForceDependent() {
+        val prefs = InMemorySharedPreferences()
+        val repo = PolicyRepository(prefs, FakePolicyWriter(prefs))
+
+        repo.toggleAppPolicy("com.example.chat", 10100, PolicyFlag.PROCESS_DECOUPLE, true)
+        assertFalse("com.example.chat" in repo.prefsFlow.value.processDecoupleAppSet)
+
+        repo.toggleAppPolicy("com.example.chat", 10100, PolicyFlag.FORCE_FREEZE, true)
+        repo.toggleAppPolicy("com.example.chat", 10100, PolicyFlag.PROCESS_DECOUPLE, true)
+        assertTrue("com.example.chat" in repo.prefsFlow.value.processDecoupleAppSet)
+
+        repo.toggleAppPolicy("com.example.chat", 10100, PolicyFlag.FORCE_FREEZE, false)
+        assertFalse("com.example.chat" in repo.prefsFlow.value.processDecoupleAppSet)
+    }
 }

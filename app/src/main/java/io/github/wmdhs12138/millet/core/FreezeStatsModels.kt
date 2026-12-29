@@ -206,6 +206,22 @@ object FreezeReasonClassifier {
         "packet",
         "net change",
         "network connect",
+        // vivo fast_freezer 的原生消息/网络唤醒原因：
+        // - net im / net im(not tcp)：FrozenImApp 收到 IM 推送 TCP 数据或 QQ 等推送连接变化时 forceThaw
+        // - connectivity change：网络切换后由 FrozenQuicker 触发的重连解冻
+        // - net boosterd died：NetBooster 进程退出后的消息链路恢复
+        "net im",
+        "net im(not tcp)",
+        "connectivity change",
+        "net boosterd died",
+    )
+
+    /** 只对活跃消息应用放行的 vivo 原生消息唤醒原因（避免压制非消息应用的强冻）。 */
+    private val MESSAGE_WAKE_NORMALIZED_REASONS: Set<String> = setOf(
+        "push",
+        "vivo push",
+        "alarm",
+        "im app exit sleep mode",
     )
 
     fun isSyncBinderThawReason(reason: String): Boolean {
@@ -213,6 +229,20 @@ object FreezeReasonClassifier {
         return norm.startsWith("sync binder") ||
             norm.startsWith("check binder") ||
             norm.startsWith("executing sync binder")
+    }
+
+    /**
+     * 从 vivo 原生同步 Binder 解冻理由中提取调用方 PID。
+     *
+     * 原生格式为 `sync-binder call:<comm>,<callerPid>-><calleePid>`；
+     * 其他 Binder 理由若没有 PID 信息则返回 null。
+     */
+    fun syncBinderCallerPid(reason: String): Int? {
+        if (!isSyncBinderThawReason(reason)) return null
+        return SYNC_BINDER_CALLER_REGEX.find(reason)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.toIntOrNull()
     }
 
     fun isAllowedThawReason(reason: String): Boolean {
@@ -231,6 +261,11 @@ object FreezeReasonClassifier {
             norm.contains("mediabutton") ||
             norm.contains("media button")
     }
+
+    private val SYNC_BINDER_CALLER_REGEX = Regex(""",(\d+)->(\d+)""")
+
+    fun isMessageWakeReason(reason: String): Boolean =
+        normalizeReason(reason) in MESSAGE_WAKE_NORMALIZED_REASONS
 
     /** 广播/接收器触发的解冻：禁止后台解冻 目标默认拦截，避免推送把应用从墓碑里拉起来。 */
     fun isBroadcastThawReason(reason: String): Boolean {

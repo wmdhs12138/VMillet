@@ -380,6 +380,67 @@ class AppProfileViewModelTest {
     }
 
     @Test
+    fun processNeverFreezePolicyIsExposedAndToggleable() = runTest(mainRule.dispatcher) {
+        val prefs = InMemorySharedPreferences()
+        val policyRepo = PolicyRepository(prefs, DirectWriter(prefs))
+        val repoScope = CoroutineScope(SupervisorJob() + mainRule.dispatcher)
+        val runtimeRepo = RuntimeAndAppsRepository(
+            policyRepository = policyRepo,
+            packageSource = FakePackageSource(),
+            environmentSource = FakeRuntimeSource(),
+            scope = repoScope,
+            computeDispatcher = mainRule.dispatcher,
+        )
+        val bridge = FakeBridge().apply {
+            scannedProcesses = listOf(
+                RootHelper.ProcessRawEntry(
+                    uid = 10303,
+                    pid = 3001,
+                    rssKb = 4096L,
+                    vszKb = 8192L,
+                    wchan = "ep_poll",
+                    elapsedStr = "1分钟",
+                    processName = "com.example.chat:push",
+                    packageName = "com.example.chat",
+                    status = "S",
+                    freezerType = RootHelper.FreezerType.UNKNOWN,
+                    freezeState = RootHelper.FreezeState.RUNNING,
+                )
+            )
+        }
+        val vm = AppProfileViewModel(
+            packageName = "com.example.chat",
+            uid = 10303,
+            policyRepo = policyRepo,
+            runtimeRepo = runtimeRepo,
+            bridge = bridge,
+            scanDelayMs = 0L,
+        )
+        val collector = launch { vm.uiState.collect() }
+        testScheduler.advanceUntilIdle()
+
+        vm.setProcessNeverFreeze("com.example.chat:push", true)
+        testScheduler.advanceUntilIdle()
+        assertTrue("com.example.chat:push" in vm.uiState.value.processNeverFreezeNames)
+
+        vm.setProcessNeverFreeze("com.example.chat:push", false)
+        testScheduler.advanceUntilIdle()
+        assertFalse("com.example.chat:push" in vm.uiState.value.processNeverFreezeNames)
+
+        vm.setForceFreeze(true)
+        vm.setProcessDecouple(true)
+        testScheduler.advanceUntilIdle()
+        assertTrue(vm.uiState.value.inProcessDecouple)
+
+        vm.setForceFreeze(false)
+        testScheduler.advanceUntilIdle()
+        assertFalse(vm.uiState.value.inProcessDecouple)
+
+        collector.cancel()
+        repoScope.cancel()
+    }
+
+    @Test
     fun initialProfileReusesLoadedAppWithoutSynchronousFallbackIpc() = runTest(mainRule.dispatcher) {
         val prefs = InMemorySharedPreferences()
         val policyRepo = PolicyRepository(prefs, DirectWriter(prefs))

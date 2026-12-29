@@ -9,6 +9,7 @@ import io.github.wmdhs12138.millet.core.PolicyTemplateCodec
 import io.github.wmdhs12138.millet.core.PrefReader
 import io.github.wmdhs12138.millet.core.PrefsDefaults
 import io.github.wmdhs12138.millet.core.PrefsKeys
+import io.github.wmdhs12138.millet.core.ProcessNeverFreezePolicy
 import io.github.wmdhs12138.millet.core.UiPrefsKeys
 import io.github.wmdhs12138.millet.ui.model.TombSection
 import io.github.wmdhs12138.millet.ui.navigation.BackAnimationMode
@@ -73,7 +74,9 @@ object BackupRestoreHelper {
         PrefsKeys.FORBID_SYNC_BINDER_SET,
         PrefsKeys.NOT_FREEZE_WHEN_HAS_FGS_SET,
         PrefsKeys.IGNORE_NETWORK_WAKE_SET,
-        PrefsKeys.DOWNLOAD_PROTECT_SET
+        PrefsKeys.DOWNLOAD_PROTECT_SET,
+        PrefsKeys.PROCESS_DECOUPLE_APP_SET,
+        PrefsKeys.PROCESS_NEVER_FREEZE_SET
     )
     /** 界面外观的布尔键与缺省值：与 Hook 配置分开收集，互不覆盖。 */
     private val UI_BOOLEAN_KEYS: Map<String, Boolean> = linkedMapOf(
@@ -438,10 +441,10 @@ object BackupRestoreHelper {
             is JSONArray -> {
                 for (index in 0 until raw.length()) {
                     val target = raw.get(index)
-                    require(target is String && AppUidUtils.validPolicyTarget(target)) {
+                    require(target is String && isValidPolicySetEntry(key, target)) {
                         "Invalid policy target for $key at index $index"
                     }
-                    result.add(target)
+                    result.add(normalizePolicySetEntry(key, target))
                 }
             }
             is String -> {
@@ -454,15 +457,34 @@ object BackupRestoreHelper {
                 if (body.isNotEmpty()) {
                     for (item in body.split(',')) {
                         val target = item.trim()
-                        require(AppUidUtils.validPolicyTarget(target)) { "Invalid policy target for $key" }
-                        result.add(target)
+                        require(isValidPolicySetEntry(key, target)) { "Invalid policy target for $key" }
+                        result.add(normalizePolicySetEntry(key, target))
                     }
                 }
             }
             else -> throw IllegalArgumentException("Expected string array for $key")
         }
+        if (key == PrefsKeys.PROCESS_NEVER_FREEZE_SET) {
+            require(result.size <= ProcessNeverFreezePolicy.MAX_ENTRIES) {
+                "Too many process never-freeze entries"
+            }
+        }
         return result
     }
+
+    private fun isValidPolicySetEntry(key: String, value: String): Boolean =
+        if (key == PrefsKeys.PROCESS_NEVER_FREEZE_SET) {
+            ProcessNeverFreezePolicy.isValidEntry(value)
+        } else {
+            AppUidUtils.validPolicyTarget(value)
+        }
+
+    private fun normalizePolicySetEntry(key: String, value: String): String =
+        if (key == PrefsKeys.PROCESS_NEVER_FREEZE_SET) {
+            ProcessNeverFreezePolicy.normalizeEntry(value) ?: value
+        } else {
+            value
+        }
 
     private fun parseOomProtectSet(raw: Any): Set<String> {
         require(raw is JSONArray) { "Expected string array for ${PrefsKeys.OOM_PROTECT_SET}" }

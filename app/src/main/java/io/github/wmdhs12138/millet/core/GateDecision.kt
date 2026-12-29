@@ -284,6 +284,7 @@ internal object GateDecision {
         prefs: PrefsSnapshot,
         pushHandoffActive: Boolean = false,
         proxyNotifyCovered: Boolean = false,
+        trustedProcessIpc: Boolean = false,
     ): ThawGateVerdict {
         val pkgs = ctx.allPackages
         if (!ctx.isFreezerReady ||
@@ -316,10 +317,12 @@ internal object GateDecision {
         val isActiveMessageApp = !AppUidUtils.containsAnyPolicyTarget(prefs.ignoreNetworkWakeSet, pkgs, ctx.uid) &&
             AppUidUtils.containsAnyPolicyTarget(prefs.messageAppSet, pkgs, ctx.uid)
         val normReason = FreezeReasonClassifier.normalizeReason(reason)
-        val allowedForActiveMessage = isActiveMessageApp && (normReason == "push" || normReason == "vivo push" || normReason == "alarm")
+        val allowedForActiveMessage = isActiveMessageApp &&
+            FreezeReasonClassifier.isMessageWakeReason(normReason)
         val isPushDeliveryOrBroadcast = FreezeReasonClassifier.isBroadcastThawReason(reason) || normReason == "push" || normReason == "vivo push"
         val rule = when {
             FreezeReasonClassifier.isSyncBinderThawReason(reason) &&
+                !trustedProcessIpc &&
                 AppUidUtils.containsAnyPolicyTarget(prefs.forbidSyncBinderSet, pkgs, ctx.uid) ->
                 InterceptRule.FORBID_SYNC_BINDER
             FreezeReasonClassifier.isNetworkWakeReason(reason) &&

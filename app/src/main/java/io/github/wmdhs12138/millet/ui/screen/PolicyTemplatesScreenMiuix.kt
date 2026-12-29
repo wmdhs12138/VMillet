@@ -811,6 +811,16 @@ private fun PolicyTemplateDetailContent(
                     level = WarningLevel.Notice
                 )
             }
+            if (PolicyFlag.PROCESS_DECOUPLE in template.flags) {
+                WarningCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .padding(bottom = 12.dp),
+                    message = stringResource(R.string.policy_template_warning_process_decouple),
+                    level = WarningLevel.Notice
+                )
+            }
         }
 
         // 3. 包含的策略
@@ -1186,6 +1196,7 @@ private fun PolicyTemplateEditorSheetMounted(
                         PolicyFlag.FORCE_FREEZE,
                         PolicyFlag.BLOCK_THAW,
                         PolicyFlag.FORBID_SYNC,
+                        PolicyFlag.PROCESS_DECOUPLE,
                         PolicyFlag.IGNORE_NETWORK_WAKE,
                     ).forEach { flag ->
                         val enabled = !flag.dependsOnForceFreeze || PolicyFlag.FORCE_FREEZE in flags

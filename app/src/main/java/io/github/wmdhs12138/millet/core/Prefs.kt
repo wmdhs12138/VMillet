@@ -82,6 +82,21 @@ object PrefsKeys {
      */
     const val DOWNLOAD_PROTECT_SET = "downloadProtectSet"
 
+    /**
+     * 进程解耦的应用级开关集合。
+     *
+     * 只有位于该集合中的应用，才会读取 [PROCESS_NEVER_FREEZE_SET] 中配置的进程名单，
+     * 并为其提供冻结豁免与同应用可信唤醒能力。
+     */
+    const val PROCESS_DECOUPLE_APP_SET = "processDecoupleAppSet"
+
+    /**
+     * 进程解耦名单，条目格式 `<策略目标>|<进程名>`（如 `com.tencent.mm|com.tencent.mm:push`）。
+     * 仅在应用位于 [PROCESS_DECOUPLE_APP_SET] 时生效；命中的进程跳过冻结，
+     * 同应用的其他进程仍按原有策略处理。
+     */
+    const val PROCESS_NEVER_FREEZE_SET = "processNeverFreezeSet"
+
     // 3. 两个 String 日志配置项
     const val LOG_TYPE = "logType"
     const val LOG_LEVEL = "logLevel"
@@ -119,6 +134,8 @@ object PrefsKeys {
         IGNORE_NETWORK_WAKE_SET,
         OOM_PROTECT_SET,
         DOWNLOAD_PROTECT_SET,
+        PROCESS_DECOUPLE_APP_SET,
+        PROCESS_NEVER_FREEZE_SET,
         LOG_TYPE,
         LOG_LEVEL
     )
@@ -159,6 +176,8 @@ object PrefsDefaults {
     val IGNORE_NETWORK_WAKE_SET: Set<String> = emptySet()
     val OOM_PROTECT_SET: Set<String> = emptySet()
     val DOWNLOAD_PROTECT_SET: Set<String> = emptySet()
+    val PROCESS_DECOUPLE_APP_SET: Set<String> = emptySet()
+    val PROCESS_NEVER_FREEZE_SET: Set<String> = emptySet()
 
     // String 默认值
     const val LOG_TYPE = "xposed"
@@ -242,7 +261,9 @@ enum class PrefGroup(val keys: Set<String>) {
             PrefsKeys.NOT_FREEZE_WHEN_HAS_FGS_SET,
             PrefsKeys.IGNORE_NETWORK_WAKE_SET,
             PrefsKeys.OOM_PROTECT_SET,
-            PrefsKeys.DOWNLOAD_PROTECT_SET
+            PrefsKeys.DOWNLOAD_PROTECT_SET,
+            PrefsKeys.PROCESS_DECOUPLE_APP_SET,
+            PrefsKeys.PROCESS_NEVER_FREEZE_SET
         )
     ),
     LOG_CONFIG(
@@ -296,6 +317,8 @@ data class PrefsSnapshot(
     val ignoreNetworkWakeSet: Set<String> = PrefsDefaults.IGNORE_NETWORK_WAKE_SET,
     val oomProtectSet: Set<String> = PrefsDefaults.OOM_PROTECT_SET,
     val downloadProtectSet: Set<String> = PrefsDefaults.DOWNLOAD_PROTECT_SET,
+    val processDecoupleAppSet: Set<String> = PrefsDefaults.PROCESS_DECOUPLE_APP_SET,
+    val processNeverFreezeSet: Set<String> = PrefsDefaults.PROCESS_NEVER_FREEZE_SET,
 
     // 2 个日志属性
     val logType: String = PrefsDefaults.LOG_TYPE,

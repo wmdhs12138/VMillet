@@ -2,10 +2,46 @@ package io.github.wmdhs12138.millet.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GateDecisionTest {
+
+    @Test
+    fun `trusted never freeze process bypasses forbid sync binder for same-app IPC`() {
+        val prefs = PrefsSnapshot(
+            forceFreezeSet = setOf("com.tencent.mm"),
+            blockThawSet = setOf("com.tencent.mm"),
+            forbidSyncBinderSet = setOf("com.tencent.mm"),
+            messageAppSet = setOf("com.tencent.mm"),
+        )
+        val ctx = AppGateContext(10367, "com.tencent.mm", isUidFrozen = { true })
+        val reason = "sync-binder call:tencent.mm:push,7964->7950"
+
+        assertEquals(
+            ThawGateVerdict.Intercept(InterceptRule.FORBID_SYNC_BINDER),
+            GateDecision.decideThaw(ctx, reason, prefs),
+        )
+        assertEquals(
+            ThawGateVerdict.Allow(ThawAllowReason.ALLOWED_BY_POLICY),
+            GateDecision.decideThaw(ctx, reason, prefs, trustedProcessIpc = true),
+        )
+    }
+
+    @Test
+    fun `sync binder caller pid is parsed from native reason`() {
+        assertEquals(
+            7964,
+            FreezeReasonClassifier.syncBinderCallerPid("sync-binder call:tencent.mm:push,7964->7950"),
+        )
+        assertEquals(
+            1234,
+            FreezeReasonClassifier.syncBinderCallerPid("executing sync-binder:worker,1234->5678"),
+        )
+        assertNull(FreezeReasonClassifier.syncBinderCallerPid("sync binder"))
+        assertNull(FreezeReasonClassifier.syncBinderCallerPid("net im"))
+    }
 
     @Test
     fun `decideFreeze enforces 3 layers and allows message apps to freeze normally`() {
@@ -538,6 +574,54 @@ class GateDecisionTest {
                 AppGateContext(10153, "com.example.fgs", isUidFrozen = { true }, hasForegroundService = { true }),
                 prefs,
             ),
+        )
+    }
+
+    @Test
+    fun `vivo IM push thaw reasons pass strong-freeze message policy but respect ignore-network-wake`() {
+        val prefs = PrefsSnapshot(
+            forceFreezeSet = setOf("com.tencent.mm"),
+            blockThawSet = setOf("com.tencent.mm"),
+            forbidSyncBinderSet = setOf("com.tencent.mm"),
+            messageAppSet = setOf("com.tencent.mm"),
+        )
+        val ctx = AppGateContext(10123, "com.tencent.mm", isUidFrozen = { true })
+
+        // vivo FrozenImApp 的 TCP 推送唤醒、网络切换重连与 NetBooster 恢复都使用原生原因字符串。
+        for (reason in listOf(
+            "net im",
+            "net im(not tcp)",
+            "connectivity change",
+            "net boosterd died",
+            "vivo push",
+            "alarm",
+            "broadcast",
+            "im app exit sleep mode",
+        )) {
+            assertEquals(
+                "reason=$reason",
+                ThawGateVerdict.Allow(ThawAllowReason.ALLOWED_BY_POLICY),
+                GateDecision.decideThaw(ctx, reason, prefs),
+            )
+        }
+
+        // 强制冻结/禁止后台解冻仍拦截服务唤醒等非消息通道。
+        assertEquals(
+            ThawGateVerdict.Intercept(InterceptRule.BLOCK_THAW),
+            GateDecision.decideThaw(ctx, "execute_service", prefs),
+        )
+
+        val mutedPrefs = prefs.copy(
+            messageAppSet = emptySet(),
+            ignoreNetworkWakeSet = setOf("com.tencent.mm"),
+        )
+        assertEquals(
+            ThawGateVerdict.Intercept(InterceptRule.IGNORE_NETWORK),
+            GateDecision.decideThaw(ctx, "net im", mutedPrefs),
+        )
+        assertEquals(
+            ThawGateVerdict.Intercept(InterceptRule.IGNORE_NETWORK),
+            GateDecision.decideThaw(ctx, "connectivity change", mutedPrefs),
         )
     }
 
