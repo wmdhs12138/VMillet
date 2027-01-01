@@ -82,6 +82,24 @@ VMillet 是独立维护的 vivo 专用移植版，基于 XMillet 的冻结闸门
 ./gradlew :app:testDebugUnitTest
 ```
 
+## CI 自动构建
+
+推送到 `main` 或向 `main` 提交 Pull Request 时，GitHub Actions 会自动运行单元测试并
+构建 debug APK；仓库配置了签名 Secrets 时还会构建已签名的 release APK。也可以在
+Actions 页面手动触发 `Build VMillet`。
+
+构建产物位于对应 Actions 运行的 Artifacts 中，文件名形如
+`VMillet-debug-v<versionName>+<短提交>.apk`，并附带 `SHA256SUMS.txt`。
+
+只有推送 tag 才会发布 GitHub Release。tag 必须使用 `<versionCode>-<versionName>`
+格式（例如 `1623-1.6.1-vivo.14`），并与 `app/build.gradle.kts` 中的版本一致。
+工作流会构建签名 release APK，并将 `VMillet-<versionName>.apk` 和
+`VMillet-<versionName>.apk.sha256` 上传到对应 tag 的 Release。未配置签名 Secrets
+时 tag 构建会失败，避免发布未签名包；CI 不会创建 tag。
+
+签名 Secrets：`RELEASE_KEYSTORE_B64`、`RELEASE_STORE_PASSWORD`、
+`RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD`。未配置时仅生成 debug APK。
+
 ## 文档
 
 - [vivo 冻结栈与适配架构](docs/vivo-freezer-stack.md)

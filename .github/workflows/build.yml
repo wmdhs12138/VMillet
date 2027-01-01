@@ -1,16 +1,27 @@
-name: Build XMillet
+name: Build VMillet
 
 on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    outputs:
+      version_name: ${{ steps.version.outputs.version_name }}
+      short_sha: ${{ steps.version.outputs.short_sha }}
     steps:
       - uses: actions/checkout@v7
 
@@ -20,7 +31,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # miuix 0.9.5-rc02 需要 compileSdk 37.2；AGP 会按需自动下载，这里先接受许可
+      # compileSdk 37 / minor 2 需要平台 37.2；AGP 会按需自动下载，这里先接受许可
       - name: Accept Android SDK licenses
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -30,12 +41,30 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Read version name
+      - name: Read version info
+        id: version
         run: |
           NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n1)
+          CODE=$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n1)
           [ -n "$NAME" ] || NAME=dev
-          echo "VERSION_NAME=$NAME" >> "$GITHUB_ENV"
-          echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          [ -n "$CODE" ] || CODE=0
+          SHORT_SHA=${GITHUB_SHA::7}
+          echo "version_name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "VERSION_NAME=$NAME"
+            echo "VERSION_CODE=$CODE"
+            echo "SHORT_SHA=$SHORT_SHA"
+          } >> "$GITHUB_ENV"
+
+      - name: Validate release tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          EXPECTED="${VERSION_CODE}-${VERSION_NAME}"
+          if [ "$GITHUB_REF_NAME" != "$EXPECTED" ]; then
+            echo "::error::发布 tag '$GITHUB_REF_NAME' 与版本 '$EXPECTED' 不一致"
+            exit 1
+          fi
 
       - name: Decode release keystore (optional)
         env:
@@ -50,18 +79,24 @@ jobs:
             echo "::notice::未配置 RELEASE_KEYSTORE_B64，只构建 debug APK"
           fi
 
-      - name: Build debug APK
+      - name: Require signing keystore for release tag
+        if: startsWith(github.ref, 'refs/tags/') && env.HAS_RELEASE_KEY != '1'
+        run: |
+          echo "::error::发布 release 需要配置 RELEASE_KEYSTORE_B64 / RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS"
+          exit 1
+
+      - name: Run unit tests and build debug APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug
+          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug
 
-      - name: Build release APK
+      - name: Build signed release APK
         if: env.HAS_RELEASE_KEY == '1'
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon --stacktrace assembleRelease
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
       - name: Remove keystore
         if: always()
@@ -72,25 +107,99 @@ jobs:
           shopt -s nullglob
           mkdir -p dist
           for f in app/build/outputs/apk/debug/*.apk; do
-            cp "$f" "dist/XMillet-debug-v${VERSION_NAME}+${SHORT_SHA}.apk"
+            cp "$f" "dist/VMillet-debug-v${VERSION_NAME}+${SHORT_SHA}.apk"
             break
           done
-          for f in app/build/outputs/apk/release/*.apk; do
-            cp "$f" "dist/XMillet-release-v${VERSION_NAME}+${SHORT_SHA}.apk"
-            break
-          done
+          if [ "$HAS_RELEASE_KEY" = "1" ]; then
+            for f in app/build/outputs/apk/release/*.apk; do
+              cp "$f" "dist/VMillet-release-v${VERSION_NAME}+${SHORT_SHA}.apk"
+              break
+            done
+          fi
+          cd dist
+          sha256sum ./*.apk > SHA256SUMS.txt
+
+      - name: Write build summary
+        run: |
+          {
+            echo "### VMillet 构建结果"
+            echo ""
+            echo "- 版本：\`${VERSION_NAME}\`"
+            echo "- 提交：\`${SHORT_SHA}\`"
+            echo "- Debug APK：已生成"
+            if [ "$HAS_RELEASE_KEY" = "1" ]; then
+              echo "- Release APK：已签名生成"
+            else
+              echo "- Release APK：未生成（未配置签名 Secrets）"
+            fi
+            if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+              echo "- 发布 GitHub Release：\`${GITHUB_REF_NAME}\`"
+            else
+              echo "- 仅上传 Actions artifact，不创建 Release 或 tag"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: XMillet-debug-v${{ env.VERSION_NAME }}+${{ env.SHORT_SHA }}
-          path: dist/XMillet-debug-*.apk
+          name: VMillet-debug-v${{ env.VERSION_NAME }}+${{ env.SHORT_SHA }}
+          path: |
+            dist/VMillet-debug-*.apk
+            dist/SHA256SUMS.txt
           if-no-files-found: error
+          retention-days: 30
 
       - name: Upload release APK
         if: env.HAS_RELEASE_KEY == '1'
         uses: actions/upload-artifact@v7
         with:
-          name: XMillet-release-v${{ env.VERSION_NAME }}+${{ env.SHORT_SHA }}
-          path: dist/XMillet-release-*.apk
-          if-no-files-found: warn
+          name: VMillet-release-v${{ env.VERSION_NAME }}+${{ env.SHORT_SHA }}
+          path: |
+            dist/VMillet-release-*.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download signed release APK
+        uses: actions/download-artifact@v8
+        with:
+          name: VMillet-release-v${{ needs.build.outputs.version_name }}+${{ needs.build.outputs.short_sha }}
+          path: dist
+
+      - name: Prepare release assets
+        env:
+          VERSION_NAME: ${{ needs.build.outputs.version_name }}
+        run: |
+          APK=$(ls dist/VMillet-release-*.apk | head -n1)
+          test -n "$APK"
+          cp "$APK" "dist/VMillet-${VERSION_NAME}.apk"
+          cd dist
+          sha256sum "VMillet-${VERSION_NAME}.apk" > "VMillet-${VERSION_NAME}.apk.sha256"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION_NAME: ${{ needs.build.outputs.version_name }}
+        run: |
+          APK="dist/VMillet-${VERSION_NAME}.apk"
+          SHA="${APK}.sha256"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" "$SHA" --clobber
+            gh release edit "$TAG" --title "VMillet ${VERSION_NAME}" --latest
+          else
+            gh release create "$TAG" "$APK" "$SHA" \
+              --title "VMillet ${VERSION_NAME}" \
+              --verify-tag \
+              --generate-notes \
+              --latest
+          fi
