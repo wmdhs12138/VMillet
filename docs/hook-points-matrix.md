@@ -23,7 +23,7 @@
 | V13 | `com.android.server.am.frozen.FrozenConfig#updateNonFreezableList(String[], String, int)` |
 | V14 | `com.android.server.DeviceIdleController$LocalService#updateVivoPowerSaveWhitelist(String, Bundle)` |
 | V15 | `com.android.server.am.firewall.VivoBackgroundActivityController#getBlackListFromUCS(Uri, String[], ArrayList)` |
-| V16 | `com.android.server.am.VivoAmsImpl#forceStopPackageByRms(String, int, String, boolean)`（保护 `disableKill`/已冻结/免冻白名单三方包） |
+| V16 | `com.android.server.am.VivoAmsImpl#forceStopPackageByRms(String, int, String, boolean)`（`whiteAppSet` 硬保护、`forceFreezeSet` 中已冻结应用的软保护） |
 | V17 | `com.android.server.am.VivoAmsImpl#killProcessByRms(int[], int[], String, boolean)`（批量 PID 强杀按 UID 过滤受保护进程） |
 | V18 | `com.android.server.am.frozen.FrozenConfig#setPackageList(String, Bundle)`（外部刷新后重放 `alarm_app` / `job_app` 消息投影） |
 | V19 | `com.android.server.am.frozen.policy.FrozenImApp#updateImFrozenPushList(ArrayList)`（外部刷新后重放 `im_push` 消息投影） |
@@ -34,7 +34,6 @@
 | --- | --- |
 | VP1 | `com.vivo.pem.UEPPApplication#onCreate`（捕获 Context，连接 system_server 配置回调） |
 | VP2 | `com.ueppp.misc.appstate.FreezeApp#onConfigurationChanged(PluginConfig)`（按开关清空/恢复 white_list 字段 `a`） |
-| VP3 | `com.ueppp.misc.appstate.ForceStopUtils#execute(String, E1/i, p1/b)`（仅拦 `force_stop` 后台清理，保留高温/口袋模式） |
 | VP4 | `com.ueppp.misc.doze.DozeWhiteAppPlugin#d(String)`（按 `blockAddPowerSaveWhitelistApps` 拦截添加 AOSP 白名单） |
 | VP5 | `com.ueppp.misc.doze.DozeWhiteAppPlugin#a(DozeWhiteAppPlugin, String)`（按同开关拦截移除 AOSP 白名单） |
 

@@ -34,8 +34,6 @@
     <string name="settings_section_global_policy">Globale Richtlinien</string>
     <string name="settings_millet_policy">Millet-Tombstone-Richtlinie</string>
     <string name="settings_enabled_count">%1$d/%2$d aktiviert</string>
-    <string name="settings_disable_kill_title">Bereinigung bei Bildschirm aus und nachts blockieren</string>
-    <string name="settings_disable_kill_summary">Automatisches Beenden im Hintergrund durch PowerCheckerController und PowerStateMachine abfangen</string>
     <string name="settings_disable_charge_title">Vollständiges Auftauen beim Laden blockieren</string>
     <string name="settings_disable_charge_summary">Auftauen beim Einstecken durch MilletBrightHandler what=16 und Greezer abfangen</string>
     <string name="settings_screen_on_thaw_title">Bei Bildschirm an eingefroren lassen</string>

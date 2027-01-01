@@ -28,7 +28,6 @@
   - AOSP 通用 S 点位与 `S71/S72` 启动阶段门控。
 - `com.vivo.pem` 作用域：
   - `VP1/VP2`：连接 system_server，按开关清空/重载 `FreezeApp` 内存 `white_list`；
-  - `VP3`：拦截 PEM `ForceStopUtils` 后台 `force_stop`，保留高温/口袋模式；
   - `VP4/VP5`：按独立开关拦截 PEM 后台增删 AOSP 省电白名单。
 - Hook 覆盖账本：
   - system_server 与 PEM 两个进程分别记账，PEM 通过 `TX_REPORT_AUX_HOOK_COVERAGE`
@@ -37,9 +36,10 @@
 
 ### 3.2 查杀保护
 
-- `disableKill` 开启时保护三方应用；
-- 关闭 `disableKill` 时仍保护已冻结应用与 `whiteAppSet` 应用；
-- PEM 的 `ForceStopUtils` 与 RMS 包级/批量执行路径均有兜底；
+- `whiteAppSet` 中的 `uid >= 10000` 应用（含预装/系统应用）硬免杀；
+- `forceFreezeSet` 中当前已冻结的应用软免杀，遇到 PSI 内存压力或一秒内拦截过多时熔断放行；
+- 不再提供全局禁止查杀开关，普通缓存/空进程的内存回收交还系统；
+- RMS 策略判定与包级/批量执行路径均有兜底；
 - 保护的查询路径避免在热路径做阻塞式 PackageManager 查询。
 - 实机日志已记录 `RmsKillingSkipServer` 与 `VivoAmsImpl.killProcessByRms`
   的 `KILL_BLOCKED` 事件（V12/V17 生效）；V16 包级强杀路径仍保留为代码路径验证，
@@ -116,7 +116,7 @@
 
 | 项目 | 状态 | 原因 / 后续 |
 | --- | --- | --- |
-| 小米 PowerKeeper / Greezer / Aurogon / Millet 私有 Hook | 不适用 | vivo 无对应宿主；已由 V2–V19 与 VP1–VP5 替代 |
+| 小米 PowerKeeper / Greezer / Aurogon / Millet 私有 Hook | 不适用 | vivo 无对应宿主；已由 V2–V19 与 VP1/VP2/VP4/VP5 替代 |
 | 小米官方拒冻原因、Greeze 音频/GPS/超级岛诊断 | 不适用 | 依赖小米 Greezer 接口；vivo 无同源一手字段，仅保留模块闸门与实时信号诊断 |
 | `P33_CHARGE_STRATEGY` 插电停止新冻结 | 不适用 | vivo 充电只走 `charging` 解冻原因与豁免限制；V5–V7 已拦截解冻，未发现同名新冻结开关 |
 | DPM `type_request_dpms_persistent` 自动投影 | 未自动写入 | 属企业策略名单；普通用户“无限制”使用 ABE 模式。为避免越权修改企业策略，只做诊断展示 |

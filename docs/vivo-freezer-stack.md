@@ -38,8 +38,10 @@ PEM 的 `FreezeApp` 在 `com.vivo.pem` 进程内读取 `white_list` 并决定是
 - **V9**：`Process#setProcessFrozen` 是最底层落点，统一用于 FAST 路径统计、失败/成功证据与
   传感器、内存压缩、OOM 留存等后处理。
 - **V10/V11**：`FreezeRecord#doFreeze/doThaw` 作为记录路径兜底统计与解冻原因捕获。
-- **V12**：`RmsKillingSkipServer` 在用户开启「禁止息屏与夜间清理后台」时阻止 RMS 查杀受保护应用；
-  白名单应用在总开关关闭时仍由保护逻辑覆盖。
+- **V12**：`RmsKillingSkipServer` 对 `whiteAppSet` 中的 `uid >= 10000` 应用（含系统应用）做硬免查杀；
+  对 `forceFreezeSet` 中当前已冻结的应用做软免查杀。软保护由内存压力/查杀风暴安全阀控制：
+  检测到 PSI 内存压力，或一秒内拦截次数超过阈值时暂时放行系统查杀并进入冷却，随后恢复。
+  普通缓存/空进程的内存回收交还系统；不再提供全局禁止查杀开关。
 - **V13/V14**：捕获并可选屏蔽官方云名单。V13 拦截/记录 `FrozenConfig.updateNonFreezableList`
   的云端来源（`abe_allowed`、`config_file` 等）；V14 拦截/记录 DeviceIdle 的
   `pem_doze_exempt_list`。PEM 的 UEPP 配置（`/system/etc/uepp/plugins` 与
@@ -48,7 +50,7 @@ PEM 的 `FreezeApp` 在 `com.vivo.pem` 进程内读取 `white_list` 并决定是
 - **V15**：在 `VivoBackgroundActivityController#getBlackListFromUCS` 解析 ABE 下发的
   `BackgroundActivityWhite` / `BackgroundActivityBlack` 后抓取后台启动白/黑名单，只读展示。
 - **V16/V17**：`VivoAmsImpl#forceStopPackageByRms` 与批量 `killProcessByRms` 兜底阻止
-  RMS 强杀；保护已冻结应用、`whiteAppSet` 及 `disableKill` 开启时的三方包。
+  RMS 强杀；保护范围与 V12 一致（`whiteAppSet` 硬保护，`forceFreezeSet` 中已冻结应用软保护）。
 - **V18**：`FrozenConfig#setPackageList` 外部刷新后，`VivoKeepAliveSync` 重放模块
   `messageAppSet` 到 `alarm_app` / `job_app` 的投影，保留原生项并只回滚模块新增项。
 - **V19**：`FrozenImApp#updateImFrozenPushList` 外部刷新后，重放 `im_push` 名单投影，
@@ -66,8 +68,6 @@ PEM 的 `FreezeApp` 在 `com.vivo.pem` 进程内读取 `white_list` 并决定是
   `FreezeApp#onConfigurationChanged` 之后当 `blockCloudFrozenWhitelist` 开启时清空内存中的
   `white_list`（字段 `a`），关闭时用最近一次插件配置重新加载。配置开关经
   `SystemBinderService` 的 `VivoPem` 客户端回调热推送。
-- **VP3**：PEM `ForceStopUtils#execute` 的 `force_stop` 后台清理按 `disableKill` 拦截，
-  `high_temp_protect` / `pack_mode` 安全清理保持放行。
 - **VP4/VP5**：`DozeWhiteAppPlugin` 直接增删 AOSP DeviceIdle 白名单的 helper；
   独立的 `blockAddPowerSaveWhitelistApps` 开启时短路，避免绕过 V14 修改用户白名单。
 - **电池策略**：`BatteryPolicyApplier` 除 AOSP 白名单/AppOps 外，通过

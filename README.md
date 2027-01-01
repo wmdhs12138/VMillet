@@ -11,7 +11,7 @@ VMillet 是独立维护的 vivo 专用移植版，基于 XMillet 的冻结闸门
 
 - GitHub Releases：`https://github.com/wmdhs12138/VMillet/releases`
 - 模块内置更新检查读取本仓库的 latest release，发布使用带 versionCode 前缀的 tag
-  （例如 `1624-1.6.1-vivo.15`），APK 优先选择文件名含 `arm64` 或 `VMillet` 的资产。
+  （例如 `1625-1.6.1-vivo.16`），APK 优先选择文件名含 `arm64` 或 `VMillet` 的资产。
 
 ## 安装
 
@@ -57,16 +57,17 @@ VMillet 是独立维护的 vivo 专用移植版，基于 XMillet 的冻结闸门
   一次插件配置重新加载 `white_list`。
 - 省电白名单保护：独立开关 `blockAddPowerSaveWhitelistApps`（默认开启）拦截 PEM
   `DozeWhiteAppPlugin` 后台增删 AOSP 省电白名单，保留用户在系统设置中的手动修改。
-- 保活与查杀：`V16` 保护 `VivoAmsImpl.forceStopPackageByRms`；PEM `VP3` 拦截
-  `ForceStopUtils` 的后台 `force_stop`（放行高温/口袋模式）；`VivoKeepAliveSync`
-  把消息应用投影到 `FrozenConfig` 的 `alarm_app` / `job_app` 与 `FrozenImApp` 的
-  `im_push` 名单；`V17` 过滤 RMS 批量 PID 强杀。`VP4/VP5` 在独立的白名单保护开关开启时
-  阻止 PEM 直接增删 AOSP Doze 白名单。
+- 保活与查杀：`V16` 保护 `VivoAmsImpl.forceStopPackageByRms`，`V17` 过滤 RMS 批量 PID 强杀；
+  `whiteAppSet` 为硬免杀；`forceFreezeSet` 中的已冻结应用为软免杀，遇到 PSI 内存压力
+  或一秒内拦截过多时熔断放行（冷却 30 秒）。两者均仅适用于 `uid >= 10000` 应用（含系统应用），
+  不再提供全局禁止查杀开关。`VivoKeepAliveSync` 把消息应用投影到 `FrozenConfig` 的
+  `alarm_app` / `job_app` 与 `FrozenImApp` 的 `im_push` 名单。`VP4/VP5` 在独立的白名单保护
+  开关开启时阻止 PEM 直接增删 AOSP Doze 白名单。
 - 电池策略：`BatteryPolicyApplier` 同时写 AOSP Doze/AppOps 与 vivo ABE
   `highpower.provider/malicelist` 的「允许后台耗电 / 智能控制」模式；App 侧
   `VivoPowerPolicyJournal` 记录原值并在清理时回滚。单应用诊断会显示 vivo 原生
   `type_request_dpms_persistent` 与企业/用户策略的区别。
-- Hook 覆盖：system_server 与 PEM 两个作用域的安装账本均上报并合并显示（含 VP1–VP5）。
+- Hook 覆盖：system_server 与 PEM 两个作用域的安装账本均上报并合并显示（含 VP1/VP2/VP4/VP5）。
 
 ## 构建
 

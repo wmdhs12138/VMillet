@@ -4,6 +4,10 @@
 
 > 本文保留调查过程；最终落地状态、验证结果与未实现项见
 > [整体适配报告](vivo-xmillet-parity-report.md)。
+>
+> 后续调整：全局 `disableKill`（禁止查杀）开关及 PEM `VP3`（ForceStopUtils `force_stop`）拦截已移除；
+> 查杀保护：`whiteAppSet` 为硬保护，`forceFreezeSet` 中当前已冻结应用为软保护，并有内存压力/查杀风暴熔断。
+> 本文中的相关方案与验证项仅作历史记录。
 
 1. 具体查杀（RMS / PEM / 后台清理）
 2. 充电策略（`disableCharge` 的真实落点）

@@ -34,8 +34,6 @@
     <string name="settings_section_global_policy">全局策略</string>
     <string name="settings_millet_policy">vivo 冻结策略</string>
     <string name="settings_enabled_count">已开启 %1$d/%2$d 项</string>
-    <string name="settings_disable_kill_title">禁止息屏与夜间清理后台</string>
-    <string name="settings_disable_kill_summary">拦截系统息屏与夜间自动清理后台</string>
     <string name="settings_disable_charge_title">禁止插电时全量解冻</string>
     <string name="settings_disable_charge_summary">拦截系统插电时的批量解冻</string>
     <string name="settings_screen_on_thaw_title">亮屏时保持冻结</string>

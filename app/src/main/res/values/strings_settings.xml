@@ -34,8 +34,6 @@
     <string name="settings_section_global_policy">Global policies</string>
     <string name="settings_millet_policy">vivo freeze policy</string>
     <string name="settings_enabled_count">%1$d/%2$d enabled</string>
-    <string name="settings_disable_kill_title">Block screen-off and nightly background cleanup</string>
-    <string name="settings_disable_kill_summary">Intercept automatic background cleanup while the screen is off or at night</string>
     <string name="settings_disable_charge_title">Block full unfreeze when charging</string>
     <string name="settings_disable_charge_summary">Intercept bulk unfreezes while charging</string>
     <string name="settings_screen_on_thaw_title">Keep frozen when screen turns on</string>

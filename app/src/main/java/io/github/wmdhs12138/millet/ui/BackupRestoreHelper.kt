@@ -42,12 +42,12 @@ object BackupRestoreHelper {
         "strictFrozenBroadcast",
         "blockBgServiceWake",
         "protectAutofillCredentialSession",
+        "disableKill",
     )
 
     private val BOOLEAN_KEYS: List<String> = listOf(
         PrefsKeys.IS_LOG,
         PrefsKeys.SIMPLIFY_LOG,
-        PrefsKeys.DISABLE_KILL,
         PrefsKeys.DISABLE_CHARGE,
         PrefsKeys.DISABLE_SCREEN_ON_THAW,
         PrefsKeys.BLOCK_ADD_POWER_SAVE_WHITELIST_APPS,

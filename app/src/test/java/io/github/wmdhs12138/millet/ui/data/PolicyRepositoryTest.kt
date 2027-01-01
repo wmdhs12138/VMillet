@@ -57,9 +57,9 @@ class PolicyRepositoryTest {
         val writer = FakePolicyWriter(prefs)
         val repo = PolicyRepository(prefs, writer)
 
-        assertEquals(PrefsDefaults.DISABLE_KILL, repo.prefsFlow.value.disableKill)
-        repo.setBoolean(PrefsKeys.DISABLE_KILL, false)
-        assertFalse(repo.prefsFlow.value.disableKill)
+        assertEquals(PrefsDefaults.DISABLE_CHARGE, repo.prefsFlow.value.disableCharge)
+        repo.setBoolean(PrefsKeys.DISABLE_CHARGE, false)
+        assertFalse(repo.prefsFlow.value.disableCharge)
 
         repo.setDetailedLogging(true)
         assertTrue(repo.prefsFlow.value.isLog)

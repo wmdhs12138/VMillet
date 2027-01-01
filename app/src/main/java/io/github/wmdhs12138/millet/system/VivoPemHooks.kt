@@ -33,7 +33,6 @@ object VivoPemHooks {
 
     private const val CLS_UEPP_APPLICATION = "com.vivo.pem.UEPPApplication"
     private const val CLS_FREEZE_APP = "com.ueppp.misc.appstate.FreezeApp"
-    private const val CLS_FORCE_STOP_UTILS = "com.ueppp.misc.appstate.ForceStopUtils"
     private const val CLS_DOZE_WHITE_APP = "com.ueppp.misc.doze.DozeWhiteAppPlugin"
 
     @Volatile
@@ -71,7 +70,6 @@ object VivoPemHooks {
     fun buildSpecs(): List<HookSpec> = listOf(
         buildApplicationOnCreateHook(),
         buildFreezeAppConfigHook(),
-        buildForceStopUtilsHook(),
         buildDozeAddWhitelistHook(),
         buildDozeRemoveWhitelistHook(),
     )
@@ -146,43 +144,6 @@ object VivoPemHooks {
             }
             if (PrefReader.pemPrefs.blockCloudFrozenWhitelist) {
                 clearFreezeWhiteList(plugin)
-            }
-        },
-    )
-
-    /**
-     * VP3: PEM 的后台强制停止入口。
-     *
-     * `ForceStopUtils.execute("force_stop", ...)` 会异步构造 uid→包名映射，最终通过
-     * `ActivityManager.forceStopPackageAsUser` 绕过 vivo RMS 的 V12 判定。
-     * 只拦 `force_stop` 这一后台清理分支；`high_temp_protect` / `pack_mode`
-     * （force_stop_with_check）等高热/口袋模式安全清理保持原样。
-     */
-    private fun buildForceStopUtilsHook(): HookSpec = HookSpec(
-        id = "VP3",
-        name = "ForceStopUtils#execute",
-        targetClass = CLS_FORCE_STOP_UTILS,
-        methodName = "execute",
-        paramTypes = emptyList(),
-        paramResolver = { _, clazz ->
-            clazz.declaredMethods
-                .firstOrNull {
-                    it.name == "execute" &&
-                        it.parameterCount == 3 &&
-                        it.parameterTypes.getOrNull(0) == String::class.java
-                }
-                ?.parameterTypes
-                ?.toList()
-        },
-        mode = HookMode.BEFORE,
-        before = { param ->
-            val action = param.args.getOrNull(0) as? String ?: return@HookSpec
-            if (action != "force_stop") return@HookSpec
-            if (!PrefReader.pemPrefs.disableKill) return@HookSpec
-            // execute 返回 boolean；true 表示本次后台清理事件已经处理完毕。
-            param.result = true
-            if (PrefReader.pemPrefs.isLog) {
-                Logger.alwaysInfo("已拦截 PEM ForceStopUtils force_stop 清理")
             }
         },
     )

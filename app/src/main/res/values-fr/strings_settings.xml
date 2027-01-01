@@ -34,8 +34,6 @@
     <string name="settings_section_global_policy">Stratégies globales</string>
     <string name="settings_millet_policy">Stratégie de mise en sommeil Millet</string>
     <string name="settings_enabled_count">%1$d/%2$d activés</string>
-    <string name="settings_disable_kill_title">Bloquer le nettoyage en arrière-plan (écran éteint et nuit)</string>
-    <string name="settings_disable_kill_summary">Intercepte la fermeture automatique en arrière-plan par PowerCheckerController et PowerStateMachine</string>
     <string name="settings_disable_charge_title">Bloquer le dégel complet en charge</string>
     <string name="settings_disable_charge_summary">Intercepte le dégel au branchement de MilletBrightHandler what=16 et de Greezer</string>
     <string name="settings_screen_on_thaw_title">Rester gelé à l\'allumage de l\'écran</string>

@@ -218,7 +218,6 @@ fun SettingsContent(
     val barColor = if (blurActive) Color.Transparent else colorScheme.surface
 
     val prefs = uiState.prefs
-    val disableKill = prefs.disableKill
     val disableCharge = prefs.disableCharge
     val disableScreenOnThaw = prefs.disableScreenOnThaw
     val blockPowerSaveWhitelist = prefs.blockAddPowerSaveWhitelistApps
@@ -454,31 +453,14 @@ fun SettingsContent(
                             FoldablePreferenceSection(
                                 title = stringResource(R.string.settings_millet_policy),
                                 summary = stringResource(R.string.settings_enabled_count, listOf(
-                                    disableKill,
                                     disableCharge,
                                     disableScreenOnThaw,
                                     blockPowerSaveWhitelist,
                                     freezeDualApp,
                                     postFreezeCompact,
-                                ).count { it }, 6),
+                                ).count { it }, 5),
                                 icon = MiuixIcons.Symbol.Power,
                             ) {
-                            SwitchPreference(
-                                startAction = {
-                                    Icon(
-                                        painter = rememberSymbolPainter(MiuixIcons.Symbol.BatteryNew100Normal),
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .padding(end = 8.dp)
-                                            .size(24.dp),
-                                        tint = colorScheme.onBackground
-                                    )
-                                },
-                                title = stringResource(R.string.settings_disable_kill_title),
-                                summary = stringResource(R.string.settings_disable_kill_summary),
-                                checked = disableKill,
-                                onCheckedChange = { onSetBooleanPref(PrefsKeys.DISABLE_KILL, it) }
-                            )
                             SwitchPreference(
                                 startAction = {
                                     Icon(

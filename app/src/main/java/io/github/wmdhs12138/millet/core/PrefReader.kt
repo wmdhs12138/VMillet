@@ -217,7 +217,7 @@ object PrefReader {
     private fun logSnapshot(scene: String, tag: String, snapshot: PrefsSnapshot) {
         Logger.alwaysWarn(
             "配置快照[$scene][$tag]: isLog=${snapshot.isLog}, simplifyLog=${snapshot.simplifyLog}, " +
-                "disableKill=${snapshot.disableKill}, disableCharge=${snapshot.disableCharge}, " +
+                "disableCharge=${snapshot.disableCharge}, " +
                 "disableScreenOnThaw=${snapshot.disableScreenOnThaw}, " +
                 "freezeStats=${snapshot.freezeStats}, freezeDualApp=${snapshot.freezeDualApp}, " +
                 "postFreezeCompact=${snapshot.postFreezeCompact}, " +
@@ -267,7 +267,6 @@ object PrefReader {
             PrefGroup.FREEZE_FLAGS -> base.copy(
                 isLog = getBooleanOrDefault(raw, PrefsKeys.IS_LOG),
                 simplifyLog = getBooleanOrDefault(raw, PrefsKeys.SIMPLIFY_LOG),
-                disableKill = getBooleanOrDefault(raw, PrefsKeys.DISABLE_KILL),
                 disableCharge = getBooleanOrDefault(raw, PrefsKeys.DISABLE_CHARGE),
                 disableScreenOnThaw = getBooleanOrDefault(raw, PrefsKeys.DISABLE_SCREEN_ON_THAW),
                 blockAddPowerSaveWhitelistApps = getBooleanOrDefault(
@@ -497,7 +496,6 @@ object PrefReader {
     private fun readRawUiSnapshot(prefs: SharedPreferences): PrefsSnapshot = PrefsSnapshot(
         isLog = readUiBoolean(prefs, PrefsKeys.IS_LOG),
         simplifyLog = readUiBoolean(prefs, PrefsKeys.SIMPLIFY_LOG),
-        disableKill = readUiBoolean(prefs, PrefsKeys.DISABLE_KILL),
         disableCharge = readUiBoolean(prefs, PrefsKeys.DISABLE_CHARGE),
         disableScreenOnThaw = readUiBoolean(prefs, PrefsKeys.DISABLE_SCREEN_ON_THAW),
         blockAddPowerSaveWhitelistApps = readUiBoolean(

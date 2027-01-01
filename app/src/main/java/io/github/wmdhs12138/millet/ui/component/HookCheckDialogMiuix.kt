@@ -193,7 +193,6 @@ internal val HOOK_ID_TARGET_HINTS: Map<String, String> = mapOf(
     "V19" to "FrozenImApp#updateImFrozenPushList",
     "VP1" to "UEPPApplication#onCreate",
     "VP2" to "FreezeApp#onConfigurationChanged",
-    "VP3" to "ForceStopUtils#execute",
     "VP4" to "DozeWhiteAppPlugin#addWhitelist",
     "VP5" to "DozeWhiteAppPlugin#removeWhitelist",
     "S1" to "ActivityManagerService#registerReceiverWithFeature",

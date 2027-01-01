@@ -13,6 +13,8 @@ import io.github.wmdhs12138.millet.core.GateReason
 import io.github.wmdhs12138.millet.core.HookMode
 import io.github.wmdhs12138.millet.core.HookSpec
 import io.github.wmdhs12138.millet.core.InterceptRule
+import io.github.wmdhs12138.millet.core.KillProtectionPolicy
+import io.github.wmdhs12138.millet.core.KillProtectionTier
 import io.github.wmdhs12138.millet.core.LogThrottle
 import io.github.wmdhs12138.millet.core.Logger
 import io.github.wmdhs12138.millet.core.PrefReader
@@ -346,7 +348,11 @@ object VivoFreezeHooks {
             val uid = VivoFreezer.uidOfPackage(pkg)
             if (uid < 10000) return@HookSpec
             val prefs = PrefReader.systemPrefs
-            if (!isKillProtected(prefs, uid, pkg)) return@HookSpec
+            val tier = killProtectionTier(prefs, uid, pkg)
+            if (tier == KillProtectionTier.NONE) return@HookSpec
+            if (tier == KillProtectionTier.SOFT &&
+                !SoftKillProtectionGuard.shouldBlockSoft(SystemClock.elapsedRealtime())
+            ) return@HookSpec
             if (prefs.freezeStats) FreezeStatsRecorder.recordKillBlocked(uid, "RmsKillingSkipServer", pkg)
             if (prefs.isLog) Logger.debug("阻止 RMS 查杀受保护应用: $pkg($uid)")
             param.result = false
@@ -358,7 +364,7 @@ object VivoFreezeHooks {
      *
      * V12 只覆盖 `RmsKillingSkipServer.isPkgCanBeKilledForRms` 这一策略判定；
      * 一键清理/异常清理若直接调用 `VivoAmsImpl.forceStopPackageByRms`，需要这里兜底。
-     * 只保护普通三方应用，系统包始终放行。
+     * 保护范围与 V12 一致：whiteAppSet 硬保护；forceFreezeSet 中已冻结应用的软保护。
      */
     fun buildVivoForceStopByRmsHook(): HookSpec = HookSpec(
         id = "V16",
@@ -378,7 +384,11 @@ object VivoFreezeHooks {
             val uid = VivoFreezer.uidOfPackage(pkg)
             if (uid < 10000) return@HookSpec
             val prefs = PrefReader.systemPrefs
-            if (!isKillProtected(prefs, uid, pkg)) return@HookSpec
+            val tier = killProtectionTier(prefs, uid, pkg)
+            if (tier == KillProtectionTier.NONE) return@HookSpec
+            if (tier == KillProtectionTier.SOFT &&
+                !SoftKillProtectionGuard.shouldBlockSoft(SystemClock.elapsedRealtime())
+            ) return@HookSpec
             if (prefs.freezeStats) {
                 FreezeStatsRecorder.recordKillBlocked(uid, "VivoAmsImpl.forceStopPackageByRms", pkg)
             }
@@ -391,7 +401,7 @@ object VivoFreezeHooks {
      * V17: vivo RMS 的批量 PID 强杀执行入口。
      *
      * V12 只拦策略判定、V16 只拦包级强杀；RMS 也会把一批 pid 交给
-     * `killProcessByRms` 直接执行。这里按 uid 过滤掉受保护的三方进程，其余进程继续交给原生，
+     * `killProcessByRms` 直接执行。这里按 uid 过滤掉受保护的应用进程（含系统应用），其余进程继续交给原生，
      * 避免为了一个白名单进程阻断整批清理。
      */
     fun buildVivoKillProcessByRmsHook(): HookSpec = HookSpec(
@@ -418,7 +428,11 @@ object VivoFreezeHooks {
             for (i in pids.indices) {
                 val pid = pids[i]
                 val uid = uidForPid(pid)
-                if (uid >= 10000 && isPidKillProtected(prefs, uid)) {
+                val tier = if (uid >= 10000) killProtectionTier(prefs, uid, null) else KillProtectionTier.NONE
+                val block = tier == KillProtectionTier.HARD ||
+                    (tier == KillProtectionTier.SOFT &&
+                        SoftKillProtectionGuard.shouldBlockSoft(SystemClock.elapsedRealtime()))
+                if (block) {
                     changed = true
                     val packages = SystemState.getPackagesForUid(uid).joinToString(",")
                     if (prefs.freezeStats) {
@@ -443,17 +457,6 @@ object VivoFreezeHooks {
             param.args[1] = keptAdjs.toIntArray()
         },
     )
-
-    private fun isPidKillProtected(
-        prefs: io.github.wmdhs12138.millet.core.PrefsSnapshot,
-        uid: Int,
-    ): Boolean {
-        if (uid < 10000) return false
-        if (prefs.disableKill || SystemState.isUidFrozen(uid)) return true
-        val packages = SystemState.getPackagesForUid(uid)
-        return packages.isNotEmpty() &&
-            AppUidUtils.containsAnyPolicyTarget(prefs.whiteAppSet, packages, uid)
-    }
 
     private val getUidForPidMethod: java.lang.reflect.Method? by lazy {
         runCatching {
@@ -482,13 +485,20 @@ object VivoFreezeHooks {
     }
 
     /**
-     * 查杀保护的统一准入：总开关、已冻结应用，以及用户显式加入免冻白名单的应用。
-     * 白名单在 `disableKill` 关闭时也应阻止自动查杀（对齐 XMillet 的 guardKill 语义）。
+     * 查杀保护分级：whiteAppSet 硬保护；forceFreezeSet 中已冻结的应用软保护。
      */
-    private fun isKillProtected(prefs: io.github.wmdhs12138.millet.core.PrefsSnapshot, uid: Int, pkg: String): Boolean {
-        if (prefs.disableKill || SystemState.isUidFrozen(uid)) return true
+    private fun killProtectionTier(
+        prefs: io.github.wmdhs12138.millet.core.PrefsSnapshot,
+        uid: Int,
+        pkg: String?,
+    ): KillProtectionTier {
+        if (uid < 10000) return KillProtectionTier.NONE
         val packages = SystemState.resolvePackagesForUid(uid, pkg)
-        return AppUidUtils.containsAnyPolicyTarget(prefs.whiteAppSet, packages, uid)
+        if (packages.isEmpty()) return KillProtectionTier.NONE
+        val inWhite = AppUidUtils.containsAnyPolicyTarget(prefs.whiteAppSet, packages, uid)
+        val inForceFreeze = AppUidUtils.containsAnyPolicyTarget(prefs.forceFreezeSet, packages, uid)
+        val frozen = inForceFreeze && SystemState.isUidFrozen(uid)
+        return KillProtectionPolicy.resolve(uid, inWhite, inForceFreeze, frozen)
     }
 
 
@@ -672,6 +682,7 @@ object VivoFreezeHooks {
         sideEffectsScheduled.set(false)
         gateArmed = false
         bootCompleted = false
+        SoftKillProtectionGuard.onHotReloading()
     }
 
     /**

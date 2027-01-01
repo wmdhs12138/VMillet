@@ -210,7 +210,7 @@ class ModernHookEntry : XposedModule() {
             val prefs = PrefReader.activePrefs()
             Logger.alwaysWarn(
                 "配置自检[$scene]: isLog=${prefs.isLog}, simplifyLog=${prefs.simplifyLog}, " +
-                    "disableKill=${prefs.disableKill}, disableCharge=${prefs.disableCharge}, " +
+                    "disableCharge=${prefs.disableCharge}, " +
                     "freezeStats=${prefs.freezeStats}, enableDoze=${prefs.enableDoze}, " +
                     "messageAppSet=${prefs.messageAppSet.size}, whiteAppSet=${prefs.whiteAppSet.size}, " +
                     "ignoreNetworkWake=${prefs.ignoreNetworkWakeSet.size}"

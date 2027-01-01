@@ -7,10 +7,9 @@ object PrefsKeys {
     const val MODULE_PACKAGE = "io.github.wmdhs12138.vmillet"
     const val PREFS_FILE_NAME = "Settings"
 
-    // 1. 十一个 Boolean 开关
+    // 1. Boolean 开关
     const val IS_LOG = "isLog"
     const val SIMPLIFY_LOG = "simplifyLog"
-    const val DISABLE_KILL = "disableKill"
     const val DISABLE_CHARGE = "disableCharge"
 
     /**
@@ -108,7 +107,6 @@ object PrefsKeys {
     val ALL_KEYS: Set<String> = linkedSetOf(
         IS_LOG,
         SIMPLIFY_LOG,
-        DISABLE_KILL,
         DISABLE_CHARGE,
         DISABLE_SCREEN_ON_THAW,
         BLOCK_ADD_POWER_SAVE_WHITELIST_APPS,
@@ -148,7 +146,6 @@ object PrefsDefaults {
     // Boolean 默认值
     const val IS_LOG = false
     const val SIMPLIFY_LOG = false
-    const val DISABLE_KILL = true
     const val DISABLE_CHARGE = true
     const val DISABLE_SCREEN_ON_THAW = true
     const val BLOCK_ADD_POWER_SAVE_WHITELIST_APPS = true
@@ -189,7 +186,6 @@ object PrefsDefaults {
     fun booleanDefault(key: String): Boolean = when (key) {
         PrefsKeys.IS_LOG -> IS_LOG
         PrefsKeys.SIMPLIFY_LOG -> SIMPLIFY_LOG
-        PrefsKeys.DISABLE_KILL -> DISABLE_KILL
         PrefsKeys.DISABLE_CHARGE -> DISABLE_CHARGE
         PrefsKeys.DISABLE_SCREEN_ON_THAW -> DISABLE_SCREEN_ON_THAW
         PrefsKeys.BLOCK_ADD_POWER_SAVE_WHITELIST_APPS -> BLOCK_ADD_POWER_SAVE_WHITELIST_APPS
@@ -227,7 +223,6 @@ enum class PrefGroup(val keys: Set<String>) {
         setOf(
             PrefsKeys.IS_LOG,
             PrefsKeys.SIMPLIFY_LOG,
-            PrefsKeys.DISABLE_KILL,
             PrefsKeys.DISABLE_CHARGE,
             PrefsKeys.DISABLE_SCREEN_ON_THAW,
             PrefsKeys.BLOCK_ADD_POWER_SAVE_WHITELIST_APPS,
@@ -287,7 +282,6 @@ data class PrefsSnapshot(
     // 布尔开关
     val isLog: Boolean = PrefsDefaults.IS_LOG,
     val simplifyLog: Boolean = PrefsDefaults.SIMPLIFY_LOG,
-    val disableKill: Boolean = PrefsDefaults.DISABLE_KILL,
     val disableCharge: Boolean = PrefsDefaults.DISABLE_CHARGE,
     val disableScreenOnThaw: Boolean = PrefsDefaults.DISABLE_SCREEN_ON_THAW,
     val blockAddPowerSaveWhitelistApps: Boolean = PrefsDefaults.BLOCK_ADD_POWER_SAVE_WHITELIST_APPS,
