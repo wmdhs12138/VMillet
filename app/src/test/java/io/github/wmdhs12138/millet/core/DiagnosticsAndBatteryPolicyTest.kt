@@ -186,6 +186,56 @@ class DiagnosticsAndBatteryPolicyTest {
     }
 
     @Test
+    fun diagnostics_coreGapNamesMissingCoreHooksAndAvoidsPointlessHotReload() {
+        val sysWire = HookInstallRegistry.Wire(
+            installed = 17,
+            total = 18,
+            unsupported = listOf("V8"),
+        )
+        val caps = mapOf(
+            HookCoverage.CAP_FREEZER_MANAGER to true,
+            HookCoverage.CAP_FREEZE_RECORD to true,
+            HookCoverage.CAP_FREEZER_CORE to false,
+        )
+        val runtime = VivoBinderClient.RuntimeStatusSnapshot(
+            binderAlive = true,
+            freezerReady = true,
+            hookCoverage = HookCoverage(system = sysWire, capabilities = caps),
+        )
+        val freezerEntry = generateHookDiagnostics(runtime).first { it.id == "vivo_freezer" }
+
+        assertEquals(HookDiagnosticLevel.WARNING, freezerEntry.level)
+        assertTrue(
+            freezerEntry.consoleLines.any {
+                it.contains("hookcheck_gap_freezer_core_unregistered_detail") && it.contains("V8")
+            }
+        )
+        assertEquals(Tx.of("hookcheck_freezer_suggestion_unsupported"), freezerEntry.suggestion)
+    }
+
+    @Test
+    fun diagnostics_coreGapWithInstallFailureStillSuggestsRecheck() {
+        val sysWire = HookInstallRegistry.Wire(
+            installed = 17,
+            total = 18,
+            failed = listOf("V9"),
+        )
+        val caps = mapOf(
+            HookCoverage.CAP_FREEZER_MANAGER to true,
+            HookCoverage.CAP_FREEZE_RECORD to true,
+            HookCoverage.CAP_FREEZER_CORE to false,
+        )
+        val runtime = VivoBinderClient.RuntimeStatusSnapshot(
+            binderAlive = true,
+            freezerReady = true,
+            hookCoverage = HookCoverage(system = sysWire, capabilities = caps),
+        )
+        val freezerEntry = generateHookDiagnostics(runtime).first { it.id == "vivo_freezer" }
+
+        assertEquals(Tx.of("hookcheck_freezer_suggestion_recheck"), freezerEntry.suggestion)
+    }
+
+    @Test
     fun parseConsoleDetailRows_formatsCoverageCapabilitiesAndAlertsCleanly() {
         val tk = HookCheckTokens
         val rows = parseConsoleDetailRows(

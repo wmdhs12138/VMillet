@@ -21,6 +21,7 @@ import io.github.wmdhs12138.millet.core.PrefsKeys
 import io.github.wmdhs12138.millet.core.RomCapabilities
 import io.github.wmdhs12138.millet.core.StatsWindow
 import io.github.wmdhs12138.millet.core.VivoCloudListCodec
+import io.github.wmdhs12138.millet.core.VivoFreezerCorePolicy
 import io.github.wmdhs12138.millet.system.AppFreezeDiagnoser
 import io.github.wmdhs12138.millet.system.BatteryPolicyApplier
 import io.github.wmdhs12138.millet.system.BroadcastAndDozeHooks
@@ -429,7 +430,7 @@ class SystemBinderService : Binder() {
         val installed = HookInstallRegistry.snapshot()
             .filter { it.state == HookInstallRegistry.State.INSTALLED }
             .map { it.id }.toSet()
-        val freezerCoreReady = installed.containsAll(RomCapabilities.VIVO_FREEZE_HOOK_IDS)
+        val freezerCoreReady = VivoFreezerCorePolicy.isCoreReady(installed)
         val caps = RomCapabilities.capabilityMap(SystemState.freezerManager?.javaClass?.classLoader) + mapOf(
             HookCoverage.CAP_FREEZER_CORE to freezerCoreReady,
             HookCoverage.CAP_DOZE_OBS to installed.containsAll(RomCapabilities.DOZE_OBSERVATION_HOOKS),

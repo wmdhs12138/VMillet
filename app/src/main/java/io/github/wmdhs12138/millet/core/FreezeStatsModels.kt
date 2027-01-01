@@ -326,6 +326,9 @@ object FreezeReasonClassifier {
         norm.contains("tofront") ||
             norm.startsWith("activity front") ||
             norm.startsWith("activity start") ||
+            norm.startsWith("start activity") ||
+            norm == "resume top activity" ||
+            norm == "real start activity" ||
             norm == "activity resume" ||
             norm == "fg activity" ||
             norm == "multitask" ||

@@ -161,10 +161,12 @@
     <string name="hookcheck_freezer_detail_pending">FreezerManager 尚未就绪或核心 Hook 账本未确认。先点「重新检测」；仍为未确认时用「热重载」重装 system_server 钩子（无需重启）。</string>
     <string name="hookcheck_freezer_detail_failed">未能获取 vivo FreezerManager，请确认模块已注入 system_server。</string>
     <string name="hookcheck_freezer_suggestion_recheck">点「重新检测」；仍为未确认时用「热重载」重装 system_server 钩子（无需重启）</string>
+    <string name="hookcheck_freezer_suggestion_unsupported">当前 ROM 未提供部分冻结栈核心入口，热重载无法补齐；可查看「Hook 安装点覆盖」中的缺失点位</string>
     <string name="hookcheck_freezer_suggestion_check_scope">请在 LSPosed 作用域中勾选「系统框架 (system)」与「com.vivo.pem」并重启系统</string>
     <string name="hookcheck_gap_freezer_no_system_server">system_server 未连接，无法读取 vivo 冻结器状态</string>
     <string name="hookcheck_gap_freezer_not_ready">FreezerManager 尚未就绪 (freezerReady=false)</string>
     <string name="hookcheck_gap_freezer_core_unregistered">vivo 冻结栈核心 Hook 未注册 (coreReg=%1$s)</string>
+    <string name="hookcheck_gap_freezer_core_unregistered_detail">vivo 冻结栈核心 Hook 未注册 (coreReg=%1$s，缺口: %2$s)</string>
     <string name="hookcheck_gap_freezer_ledger">系统侧 Hook 账本异常</string>
     <string name="hookcheck_coverage_title">Hook 安装点覆盖</string>
     <string name="hookcheck_coverage_detail_no_data">当前连接的模块尚未回传安装点账本（该字段随模块升级加入）。这里保持未知而不是显示 0，避免把「查不到」误报成「一个都没装上」。</string>

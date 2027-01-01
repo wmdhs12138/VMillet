@@ -365,6 +365,53 @@ class GateDecisionTest {
     }
 
     @Test
+    fun `decideThaw allows vivo native activity launch thaw reasons under blockThaw`() {
+        val prefs = PrefsSnapshot(
+            forceFreezeSet = setOf("com.twitter.android"),
+            blockThawSet = setOf("com.twitter.android"),
+            forbidSyncBinderSet = setOf("com.twitter.android"),
+            ignoreNetworkWakeSet = setOf("com.twitter.android"),
+            disableCharge = true,
+            disableScreenOnThaw = true,
+        )
+        val ctx = AppGateContext(10370, "com.twitter.android", isUidFrozen = { true })
+
+        // 切回前台：vivo 在 Task/ActivityStarter/ActivityTaskSupervisor 中传入的原生理由。
+        for (reason in listOf("resume top activity", "Start activity", "real start activity")) {
+            assertEquals(
+                "Expected USER_OPEN for reason=$reason",
+                ThawGateVerdict.Allow(ThawAllowReason.USER_OPEN),
+                GateDecision.decideThaw(ctx, reason, prefs),
+            )
+        }
+
+        // 非 Activity 启动/切换前台路径的可见性、进程状态与屏幕理由保持拦截，
+        // 避免扩大 blockThawSet 的放行面、背离强冻初衷。
+        for (reason in listOf(
+            "critical process state",
+            "client foreground to unfreeze process",
+            "unfreeze foreground app when screen on",
+            "show window",
+            "finish win draw",
+        )) {
+            assertEquals(
+                "Expected BLOCK_THAW for reason=$reason",
+                ThawGateVerdict.Intercept(InterceptRule.BLOCK_THAW),
+                GateDecision.decideThaw(ctx, reason, prefs),
+            )
+        }
+
+        // 真正来自后台的定时/绑定/网络唤醒继续被强冻策略拦截。
+        for (reason in listOf("unfreeze sns", "bind service", "start timeOut", "finishDrawing")) {
+            assertEquals(
+                "Expected BLOCK_THAW for reason=$reason",
+                ThawGateVerdict.Intercept(InterceptRule.BLOCK_THAW),
+                GateDecision.decideThaw(ctx, reason, prefs),
+            )
+        }
+    }
+
+    @Test
     fun `decideThaw allows vivo freeze snake_case and multitask foreground thaws under blockThaw`() {
         val prefs = PrefsSnapshot(
             forceFreezeSet = setOf("com.example.app"),

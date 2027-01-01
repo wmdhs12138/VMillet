@@ -76,13 +76,39 @@ object RomCapabilities {
 
     /**
      * 判断一条 [HookSpec] 在当前宿主版本上是否可安装。
-     * 构造器点位（[HookSpec.methodName] 为 null）只要求目标类存在；
-     * 普通方法点位额外要求同名方法存在。
+     *
+     * 这里必须按完整参数签名判断，而不是只看同名方法是否存在：vivo 各代 ROM 中
+     * `FreezerManager` / `FreezeRecord` 等同名方法的重载可能变化，若这里只看方法名，
+     * 安装阶段精确查找签名失败会被记成 FAILED，而非「本版本不支持」的 SKIPPED_UNSUPPORTED，
+     * 导致覆盖账本和冻结栈核心能力被误判。
      */
     fun isInstallable(spec: HookSpec, loader: ClassLoader?): Boolean {
-        if (!hasClass(spec.targetClass, loader)) return false
-        val method = spec.methodName ?: return true
-        return hasMethod(spec.targetClass, method, loader)
+        val clazz = XReflect.findClassIfExists(spec.targetClass, loader) ?: return false
+        val effectiveLoader = loader ?: clazz.classLoader ?: ClassLoader.getSystemClassLoader()
+        val rawParams = spec.paramResolver?.let { resolver ->
+            runCatching { resolver.invoke(effectiveLoader, clazz) }.getOrNull()
+        } ?: spec.paramTypes
+        val paramClasses = try {
+            rawParams.map { resolveParamClass(it, effectiveLoader) }.toTypedArray()
+        } catch (_: Throwable) {
+            return false
+        }
+        return try {
+            if (spec.methodName == null) {
+                XReflect.findConstructorExact(clazz, *paramClasses)
+            } else {
+                XReflect.findMethodExact(clazz, spec.methodName, *paramClasses)
+            }
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun resolveParamClass(raw: Any, loader: ClassLoader?): Class<*> = when (raw) {
+        is Class<*> -> raw
+        is String -> XReflect.findClass(raw, loader)
+        else -> throw IllegalArgumentException("Unsupported param type descriptor: $raw")
     }
 
     /** 按能力过滤一组点位，被跳过的点位记为 SKIPPED_UNSUPPORTED / SKIPPED_GATED。 */
@@ -113,18 +139,13 @@ object RomCapabilities {
             .filter { it.state == HookInstallRegistry.State.INSTALLED }
             .map { it.id }.toSet()
         val capabilities = capabilityMap(loader) + mapOf(
-            HookCoverage.CAP_FREEZER_CORE to installed.containsAll(VIVO_FREEZE_HOOK_IDS),
+            HookCoverage.CAP_FREEZER_CORE to VivoFreezerCorePolicy.isCoreReady(installed),
             HookCoverage.CAP_DOZE_OBS to installed.containsAll(DOZE_OBSERVATION_HOOKS),
         )
         return capabilities.entries.joinToString(",") { (key, value) ->
             "$key=${if (value) 1 else 0}"
         }
     }
-
-    /** vivo 冻结栈核心 Hook 编号（与 VivoFreezeHooks 保持一致）。 */
-    internal val VIVO_FREEZE_HOOK_IDS = setOf(
-        "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"
-    )
 
     /** 本进程可见的能力位，键名与 ipc.HookCoverage 的 CAP_* 保持一致。 */
     fun capabilityMap(loader: ClassLoader?): Map<String, Boolean> = linkedMapOf(

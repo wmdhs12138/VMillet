@@ -27,6 +27,14 @@ PEM 的 `FreezeApp` 在 `com.vivo.pem` 进程内读取 `white_list` 并决定是
   `net im(not tcp)`（`FrozenImApp` 的 IM TCP 推送唤醒）、`connectivity change`（切网重连）
   与 `net boosterd died`（网络加速进程恢复），避免「强冻消息唤醒」模板的禁止后台解冻误拦消息；
   `ignoreNetworkWakeSet` 仍可按策略压制这些网络唤醒。
+- **前台解冻理由**：`blockThawSet` 只放行 Activity 启动与切换前台，因此
+  `FreezeReasonClassifier` 将 vivo 在 Activity 启动/切回前台路径传出的
+  `resume top activity`、`Start activity`、`real start activity` 按用户打开处理。
+  其它如 `critical process state`、`client foreground to unfreeze process`、
+  `unfreeze foreground app when screen on`、`show window`、`finish win draw` 不作为
+  无条件豁免：它们可由后台前台服务、绑定或窗口事件触发，放行会扩大强冻缺口。
+  若只放行上述 Activity 理由，切回前台仍被拦截，应用会停在前台冻结态（卡死），
+  直到亮屏等其它路径恢复。
 - **V9**：`Process#setProcessFrozen` 是最底层落点，统一用于 FAST 路径统计、失败/成功证据与
   传感器、内存压缩、OOM 留存等后处理。
 - **V10/V11**：`FreezeRecord#doFreeze/doThaw` 作为记录路径兜底统计与解冻原因捕获。
@@ -89,3 +97,16 @@ App 通过粘性广播 `VMillet-Binder`（`ActivityManagerService#registerReceiv
 - 推送代理去重：`/data/system/VMillet/push_proxy.v1`
 - 卸载时由 `ModuleCleanupManager` 监听精确包名卸载广播，释放 Doze、还原 AOSP 电池优化改动并删除数据目录；
   App 侧账本同时保存原 vivo 后台耗电模式，手动清理时逐项恢复。
+
+## 6. 冻结栈核心检测口径
+
+`freezer_core` 能力位用于判断冻结闸门的关键链路是否已注册，不要求 ROM 提供所有重载与增强点位：
+
+- `V9`（`Process#setProcessFrozen`）必须注册，它是所有冻结/解冻路径的最终落点；
+- 冻结入口 `V2 / V3 / V4 / V10` 至少注册一个；
+- 解冻入口 `V5 / V6 / V7 / V8 / V11` 至少注册一个。
+
+不同 OriginOS 版本可能缺少特定 `thaw` 重载或 `FreezeRecord` 方法签名；`V12`（RMS 查杀跳过）以及
+云名单、保活等增强点位不参与核心判定。它们仍会计入「Hook 安装点覆盖」，缺失时在冻结栈缺口行中
+给出具体 id，而不是只显示 `coreReg=0`。若缺口全部来自宿主缺失（`unsupported` / `gated`），
+热重载无法补齐，界面会改为提示查看 Hook 覆盖明细。

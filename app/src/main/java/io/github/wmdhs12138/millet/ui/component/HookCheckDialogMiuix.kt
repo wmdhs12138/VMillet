@@ -31,6 +31,7 @@ import io.github.wmdhs12138.millet.core.RootHelper
 import io.github.wmdhs12138.millet.core.Tx
 import io.github.wmdhs12138.millet.core.TxInline
 import io.github.wmdhs12138.millet.core.VersionGate
+import io.github.wmdhs12138.millet.core.VivoFreezerCorePolicy
 import io.github.wmdhs12138.millet.core.XposedPrefsBridge
 import io.github.wmdhs12138.millet.R
 import io.github.wmdhs12138.millet.ipc.HookCoverage
@@ -471,6 +472,11 @@ fun generateHookDiagnostics(
     val capSupervisor = coverage.capability(HookCoverage.CAP_FREEZE_SUPERVISOR)
     val capHandle = coverage.capability(HookCoverage.CAP_FREEZER_HANDLE)
     val capRmsKillSkip = coverage.capability(HookCoverage.CAP_RMS_KILL_SKIP)
+    val systemMissingIds = coverage.system.let { it.unsupported + it.gated + it.failed }
+    val missingCoreHookIds = VivoFreezerCorePolicy.missingCoreHookIds(systemMissingIds)
+    val missingCoreHasInstallFailure = coverage.system.failed.any {
+        it in VivoFreezerCorePolicy.CORE_HOOK_IDS
+    }
     val freezerLevel = when {
         runtimeStatus.binderAlive && runtimeStatus.freezerReady &&
             freezerCoreRegistered == true && hasPositiveCoverage(coverage.system) -> HookDiagnosticLevel.PASSED
@@ -484,7 +490,15 @@ fun generateHookDiagnostics(
         freezerLevel == HookDiagnosticLevel.PASSED -> null
         !runtimeStatus.binderAlive -> "${tk.GAP}: " + inl("hookcheck_gap_freezer_no_system_server")
         !runtimeStatus.freezerReady -> "${tk.GAP}: " + inl("hookcheck_gap_freezer_not_ready")
-        freezerCoreRegistered != true -> "${tk.GAP}: " + inl("hookcheck_gap_freezer_core_unregistered", triFlag(freezerCoreRegistered))
+        freezerCoreRegistered != true -> if (missingCoreHookIds.isNotEmpty()) {
+            "${tk.GAP}: " + inl(
+                "hookcheck_gap_freezer_core_unregistered_detail",
+                triFlag(freezerCoreRegistered),
+                missingCoreHookIds.joinToString(",")
+            )
+        } else {
+            "${tk.GAP}: " + inl("hookcheck_gap_freezer_core_unregistered", triFlag(freezerCoreRegistered))
+        }
         else -> "${tk.GAP}: " + inl("hookcheck_gap_freezer_ledger")
     }
     entries.add(
@@ -504,7 +518,15 @@ fun generateHookDiagnostics(
                 HookDiagnosticLevel.FAILED -> tx("hookcheck_freezer_detail_failed")
             },
             suggestion = when (freezerLevel) {
-                HookDiagnosticLevel.WARNING -> tx("hookcheck_freezer_suggestion_recheck")
+                HookDiagnosticLevel.WARNING -> if (
+                    freezerCoreRegistered != true &&
+                    missingCoreHookIds.isNotEmpty() &&
+                    !missingCoreHasInstallFailure
+                ) {
+                    tx("hookcheck_freezer_suggestion_unsupported")
+                } else {
+                    tx("hookcheck_freezer_suggestion_recheck")
+                }
                 HookDiagnosticLevel.FAILED -> tx("hookcheck_freezer_suggestion_check_scope")
                 else -> null
             },

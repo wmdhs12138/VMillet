@@ -42,6 +42,29 @@ class FreezeStatsRecorderTest {
         assertTrue(FreezeReasonClassifier.isToFrontReason("Activity Resume"))
         assertTrue(FreezeReasonClassifier.isToFrontReason("Activity Front"))
         assertTrue(FreezeReasonClassifier.isToFrontReason("Launching com.tencent.mobileqq/.Main from 1000 com.vivo.launcher"))
+        // vivo OriginOS 原生切前台/启动 Activity 解冻理由。
+        assertTrue(FreezeReasonClassifier.isToFrontReason("resume top activity"))
+        assertTrue(FreezeReasonClassifier.isToFrontReason("Start activity"))
+        assertTrue(FreezeReasonClassifier.isToFrontReason("real start activity"))
+        assertTrue(FreezeReasonClassifier.isUserOpenReason("resume top activity"))
+        assertEquals(
+            WakeCategory.USER_OPEN,
+            FreezeReasonClassifier.classifyWakeCategory("resume top activity"),
+        )
+        // 非 Activity 启动/切换前台路径的理由保持不放行，避免扩大强冻豁免面。
+        for (reason in listOf(
+            "critical process state",
+            "client foreground to unfreeze process",
+            "unfreeze foreground app when screen on",
+            "show window",
+            "finish win draw",
+        )) {
+            assertFalse(
+                "Expected blocked thaw reason: $reason",
+                FreezeReasonClassifier.isAllowedThawReason(reason),
+            )
+        }
+        assertFalse(FreezeReasonClassifier.isAllowedThawReason("unfreeze sns"))
         assertFalse(FreezeReasonClassifier.isToFrontReason("Bright new_process"))
         assertFalse(FreezeReasonClassifier.isToFrontReason("PendingNotify"))
         assertTrue(FreezeReasonClassifier.isNotificationOpenReason("PendingNotify"))

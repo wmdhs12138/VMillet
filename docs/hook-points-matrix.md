@@ -1,7 +1,9 @@
 # Hook 点位矩阵
 
-所有点位由 `HookSpec` 声明，安装前经 `RomCapabilities` 做类/方法存在性探测；类或方法不存在时
-记为 `SKIPPED_UNSUPPORTED`，门控不满足记为 `SKIPPED_GATED`，安装异常记为 `FAILED`。
+所有点位由 `HookSpec` 声明，安装前经 `RomCapabilities` 做类/方法存在性探测；类不存在或同名方法
+参数签名不匹配时记为 `SKIPPED_UNSUPPORTED`，门控不满足记为 `SKIPPED_GATED`，安装异常记为 `FAILED`。
+冻结栈核心能力只要求最终落点 `V9` 以及冻结/解冻入口各至少一个，判定口径见
+[vivo 冻结栈与适配架构](vivo-freezer-stack.md#6-冻结栈核心检测口径)。
 
 ## vivo 冻结栈（V*）
 

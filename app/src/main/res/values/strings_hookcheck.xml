@@ -161,10 +161,12 @@
     <string name="hookcheck_freezer_detail_pending">FreezerManager is not ready or the core hook ledger is unconfirmed. Tap “Check again”; if still pending, use “Hot reload” to reinstall system_server hooks (no reboot).</string>
     <string name="hookcheck_freezer_detail_failed">Could not obtain vivo FreezerManager; make sure the module is injected into system_server.</string>
     <string name="hookcheck_freezer_suggestion_recheck">Tap “Check again”; if still pending, use “Hot reload” to reinstall system_server hooks (no reboot)</string>
+    <string name="hookcheck_freezer_suggestion_unsupported">This ROM does not expose some core freezer entry points; hot reload cannot add them. Check the missing hook IDs under Hook coverage</string>
     <string name="hookcheck_freezer_suggestion_check_scope">Check the “System Framework (system)” and “com.vivo.pem” scopes in LSPosed and reboot</string>
     <string name="hookcheck_gap_freezer_no_system_server">system_server is not connected; cannot read vivo freezer state</string>
     <string name="hookcheck_gap_freezer_not_ready">FreezerManager is not ready (freezerReady=false)</string>
     <string name="hookcheck_gap_freezer_core_unregistered">vivo freezer core hooks not registered (coreReg=%1$s)</string>
+    <string name="hookcheck_gap_freezer_core_unregistered_detail">vivo freezer core hooks not registered (coreReg=%1$s; missing: %2$s)</string>
     <string name="hookcheck_gap_freezer_ledger">System-side hook ledger is invalid</string>
     <string name="hookcheck_coverage_title">Hook coverage</string>
     <string name="hookcheck_coverage_detail_no_data">The connected module has not reported its hook ledger yet. Shown as unknown rather than 0.</string>
